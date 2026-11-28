@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v32';
+  var BUILD = 'v33';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1266,13 +1266,21 @@
   .cx-frame-new .cx-g{width:12px; height:12px;}
   .cx-pasi-more{display:block; width:100%; padding:12px 0; border:none; border-top:1px solid var(--cx-line); background:none; color:var(--cx-dim); font-size:13px; text-align:left; cursor:pointer;}
   .cx-pasi-more:hover{color:var(--cx-chalk);}
+  .cx-notat-row{padding:12px 0; border-top:1px solid var(--cx-line);}
+  .cx-notat-row:first-of-type{border-top:none;}
+  .cx-notat-t{display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:14px; font-weight:500; color:var(--cx-chalk); min-width:0;}
+  .cx-notat-t .cx-g{color:var(--fc);} .cx-notat-t .cx-truncate{flex:1; min-width:0;}
+  .cx-notat-in{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .cx-notat-in label{display:flex; flex-direction:column; gap:4px;}
+  .cx-notat-in .cx-input{min-height:42px;}
+  .cx-pasi-res-ico.gaps{background:var(--cx-orange-soft); color:var(--cx-orange);}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v32</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v33</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1307,7 +1315,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v32</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v33</p>
       </div>
     </div>
   </aside>
@@ -7850,7 +7858,22 @@ function cxFilmareHtml(){
 function cxRezultateHtml(){
   let inner = '';
   try { inner = resultsSectionHtml(); } catch(e) { inner = '<div class="cx-panel cx-empty">Rezultatele nu s-au putut încărca.</div>'; }
-  return cxTopHtml() + '<div class="cx-results">' + inner + '</div>';
+  return cxDeNotatHtml() + cxTopHtml() + '<div class="cx-results">' + inner + '</div>';
+}
+/* rezultatele lipsă, de completat pe loc (fără să deschizi fiecare postare) */
+function cxDeNotatHtml(){
+  const t = todayISO(), from = isoAddDays(t, -30);
+  const list = (state.calendar.posts || []).filter(p => cxSi(p) >= 3 && p.date >= from && p.date < t && !(p.metrics && Number(p.metrics.views) > 0))
+    .sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!list.length) return '';
+  const vis = list.slice(0, 8), val = (p, k) => p.metrics && p.metrics[k] !== undefined && p.metrics[k] !== null ? cxA(String(p.metrics[k])) : '';
+  return '<section class="cx-section" style="margin-top:6px;"><div class="cx-section-head"><h3 class="cx-h">De notat</h3><span class="cx-tiny cx-mute">'+cxE(list.length === 1 ? 'o postare' : cxDe(list.length, 'postare', 'postări'))+'</span></div>' +
+    '<div class="cx-panel cx-notat"><p class="cx-small cx-dim" style="margin:0 0 6px;">Vizionările și urmăririle, la 24–48 de ore după postare. Le iei din Instagram, de la Statistici.</p>' +
+    vis.map(p => { const F = CX_FORMATS[cxFmt(p)];
+      return '<div class="cx-notat-row" style="--fc:'+F.color+'"><p class="cx-notat-t">'+cxGlyph(cxFmt(p))+'<span class="cx-truncate">'+cxE(cxTitle(p))+'</span><span class="cx-tiny cx-mute">'+cxE(cxDateShort(p.date))+'</span></p>' +
+        '<div class="cx-notat-in"><label><span class="cx-tiny cx-mute">Vizionări</span><input class="cx-input" type="number" inputmode="numeric" min="0" placeholder="0" data-cx="metric-row" data-id="'+p.id+'" data-k="views" value="'+val(p, 'views')+'" /></label>' +
+        '<label><span class="cx-tiny cx-mute">Urmăriri</span><input class="cx-input" type="number" inputmode="numeric" min="0" placeholder="0" data-cx="metric-row" data-id="'+p.id+'" data-k="follows" value="'+val(p, 'follows')+'" /></label></div></div>';
+    }).join('') + (list.length > vis.length ? '<p class="cx-tiny cx-mute" style="margin:10px 0 0;">Și încă '+(list.length - vis.length)+' mai vechi.</p>' : '') + '</div></section>';
 }
 
 /* =========================================================
@@ -9083,7 +9106,7 @@ function cxFeedAccs(add){
 
 /* ---------- clic ---------- */
 function cxClick(action, el, e){
-  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all') && cxPasiClick(action, el)) return;
+  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next') && cxPasiClick(action, el)) return;
   if (action.indexOf('cx-m-') === 0 && cxMotorClick(action, el, e)) return;
   if ((action.indexOf('cx-tr-') === 0 || action.indexOf('cx-tc-') === 0 || action === 'cx-kw-cta') && cxTrialClick(action, el)) return;
   const d = el.dataset;
@@ -9408,6 +9431,13 @@ function cxInput(t){
   if (cxMotorInput(t)) return true;
   const k = t.dataset && t.dataset.cx;
   if (!k) return false;
+  if (k === 'metric-row') {
+    const rp = cxPost(t.dataset.id), mk = t.dataset.k; if (!rp || !mk) return true;
+    rp.metrics = rp.metrics || {};
+    if (t.value === '') delete rp.metrics[mk]; else rp.metrics[mk] = Math.max(0, Math.round(Number(t.value) || 0));
+    if (!Object.keys(rp.metrics).length) delete rp.metrics;
+    cxSaveSoon(); return true;
+  }
   const p = cxPost(cxEditId); if (!p) return true;
   const v = t.value;
   if (k === 'idea') {
@@ -9968,7 +9998,7 @@ function cxJobCardHtml(j){
   let h = '<article class="cx-job" id="cx-job-'+cxA(j.id)+'" style="--jc:'+S.color+'">' +
     '<div class="cx-job-head"><span class="cx-job-ico">'+(F ? cxGlyph(cxFmt(p || { format: j.fmt })) : cxIco('bolt'))+'</span><div class="cx-grow" style="min-width:0;">' +
       '<p class="cx-job-title">'+cxE(j.titlu)+'</p>' +
-      '<p class="cx-tiny cx-mute" style="margin:2px 0 0;"><span class="cx-job-state">'+cxE(S.label)+'</span> · '+cxE(CX_JOB_TYPES[j.tip] || j.tip)+(stepName && j.stare !== 'gata' ? ', ' + cxE(stepName.toLowerCase()) : '')+' · '+cxE(cxAgo(j.act))+'</p></div>' +
+      '<p class="cx-tiny cx-mute" style="margin:2px 0 0;"><span class="cx-job-state">'+cxE(S.label)+'</span> · '+cxE(CX_JOB_TYPES[j.tip] || j.tip)+(stepName && j.stare !== 'gata' && stepName.toLowerCase() !== String(CX_JOB_TYPES[j.tip] || j.tip).toLowerCase() ? ', ' + cxE(stepName.toLowerCase()) : '')+' · '+cxE(cxAgo(j.act))+'</p></div>' +
       (p ? '<button type="button" class="cx-iconbtn" data-action="cx-open" data-id="'+cxA(p.id)+'" aria-label="Deschide postarea">'+cxIco('next')+'</button>' : '') +
     '</div>' + cxJobStepsHtml(j);
   if (j.stare === 'de-aprobat') {
@@ -11404,10 +11434,11 @@ let cxPasiAll = false;
 function cxPasiHtml(){
   const t = todayISO(), rows = cxPasiList();
   const mine = rows.filter(x => x.n.tone !== 'wait'), at = rows.filter(x => x.n.tone === 'wait');
-  const todayAll = cxPostsOn(t), tm = mine.length ? [] : cxPasiTomorrow(), res = cxPasiResults();
-  if (!rows.length && !tm.length && !res.length) return '';
+  const todayAll = cxPostsOn(t), tm = mine.length ? [] : cxPasiTomorrow(), res = cxPasiResults(), gaps = cxPasiGaps();
+  if (!rows.length && !tm.length && !res.length && !gaps) return '';
   let head, sub;
-  if (!rows.length && !tm.length && !todayAll.length) { head = 'Rezultate de notat'; sub = 'Vizionările și urmăririle îți arată ce merge. Le notezi o dată, la 24–48 de ore după postare.'; }
+  if (!rows.length && !tm.length && !todayAll.length && !res.length) { head = 'Planifică zilele următoare'; sub = 'Ideile de la Claude au textele scrise. Le pui în plan dintr-un tap.'; }
+  else if (!rows.length && !tm.length && !todayAll.length) { head = 'Rezultate de notat'; sub = 'Vizionările și urmăririle îți arată ce merge. Le notezi o dată, la 24–48 de ore după postare.'; }
   else if (mine.length) { head = 'Ce urmează'; sub = (mine.length === 1 ? 'O postare' : cxDe(mine.length, 'postare', 'postări')) + ' așteaptă un pas de la tine. Butonul îl face.'; }
   else if (at.length) { head = 'Ai făcut tot ce ține de tine'; sub = 'Claude lucrează la ' + (at.length === 1 ? 'o postare' : cxDe(at.length, 'postare', 'postări')) + '. Te anunță aici când e de aprobat.'; }
   else if (todayAll.length) { head = 'Azi e gata'; sub = todayAll.length === 1 ? 'Postarea de azi a plecat. Poți pregăti de acum ziua de mâine.' : 'Toate cele ' + todayAll.length + ' postări au plecat. Poți pregăti de acum ziua de mâine.'; }
@@ -11424,8 +11455,15 @@ function cxPasiHtml(){
   }
   if (at.length) h += '<button type="button" class="cx-pasi-claude" data-action="cx-m-goto"'+(at[0].n.job ? ' data-job="'+cxA(at[0].n.job)+'"' : '')+'><span class="cx-pasi-dot" aria-hidden="true"></span><span class="cx-grow cx-truncate"><b>La Claude:</b> ' + at.map(x => cxE(cxTitle(x.p))).join(', ') + '</span>'+cxIco('next')+'</button>';
   if (tm.length) h += '<p class="cx-pasi-sep">Mâine, '+cxE(cxDateShort(isoAddDays(t, 1)))+'</p><div class="cx-pasi-list">' + tm.map((x, i) => cxPasiRowHtml(x, i === 0)).join('') + '</div>';
-  if (res.length) h += '<button type="button" class="cx-pasi-claude cx-pasi-res" data-action="cx-open-at" data-id="'+res[0].id+'" data-blk="rezultate"><span class="cx-pasi-res-ico" aria-hidden="true">'+cxIco('wave')+'</span><span class="cx-grow cx-truncate">'+(onlyRes ? '' : '<b>Rezultate de notat:</b> ') + res.map(p => cxE(cxTitle(p))).join(', ') + '</span>'+cxIco('next')+'</button>';
+  if (res.length) h += '<button type="button" class="cx-pasi-claude cx-pasi-res" data-action="cx-view" data-view="rezultate"><span class="cx-pasi-res-ico" aria-hidden="true">'+cxIco('wave')+'</span><span class="cx-grow cx-truncate">'+(onlyRes ? '' : '<b>Rezultate de notat:</b> ') + res.map(p => cxE(cxTitle(p))).join(', ') + '</span>'+cxIco('next')+'</button>';
+  if (gaps) h += '<button type="button" class="cx-pasi-claude cx-pasi-gaps" data-action="cx-plan-next"><span class="cx-pasi-res-ico gaps" aria-hidden="true">'+cxIco('cal')+'</span><span class="cx-grow cx-truncate"><b>'+(gaps === 1 ? 'Un loc gol' : cxDe(gaps, 'loc gol', 'locuri goale'))+'</b> în următoarele 7 zile</span>'+cxIco('next')+'</button>';
   return h + '</section>';
+}
+/* câte locuri (carusel, B-roll, voiceover) sunt goale de mâine încolo, 7 zile; sub 3 nu deranjez */
+function cxPasiGaps(){
+  const t = todayISO(); let n = 0;
+  for (let i = 1; i <= 7; i++) { const iso = isoAddDays(t, i), ps = cxPostsOn(iso); CX_LANES.forEach(f => { if (!ps.some(p => cxFmt(p) === f)) n++; }); }
+  return n >= 3 ? n : 0;
 }
 /* postările de acum 1–3 zile fără vizionări notate (Meta le aduce singur doar când tokenul e pus) */
 function cxPasiResults(){
@@ -11546,6 +11584,13 @@ function cxPasiClick(action, el){
     return true;
   }
   if (action === 'cx-pasi-all') { cxPasiAll = true; renderStudio(); return true; }
+  if (action === 'cx-plan-next') {
+    const tm = isoAddDays(todayISO(), 1);
+    cxView = 'plan'; cxWeek = cxWeekDays(0).indexOf(tm) >= 0 ? 0 : 1;
+    renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' });
+    const b = document.querySelector('#content [data-action="cx-fill"]'); if (b) { b.classList.add('cx-flash'); setTimeout(() => b.classList.remove('cx-flash'), 1700); }
+    return true;
+  }
   if (action === 'cx-move-today') {
     const p = cxPost(d.id); if (!p) return true;
     pushUndo(); p.date = todayISO(); cxSave(false); renderStudio(); toast('Am mutat-o pe azi.'); return true;
