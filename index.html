@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v31';
+  var BUILD = 'v32';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1264,13 +1264,15 @@
   .cx-frame-new{font-size:11.5px; color:var(--cx-orange); margin-top:-4px;}
   .cx-frame-new{display:inline-flex; align-items:center; gap:4px;}
   .cx-frame-new .cx-g{width:12px; height:12px;}
+  .cx-pasi-more{display:block; width:100%; padding:12px 0; border:none; border-top:1px solid var(--cx-line); background:none; color:var(--cx-dim); font-size:13px; text-align:left; cursor:pointer;}
+  .cx-pasi-more:hover{color:var(--cx-chalk);}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v31</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v32</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1305,7 +1307,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v31</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v32</p>
       </div>
     </div>
   </aside>
@@ -7523,7 +7525,9 @@ function cxAziHtml(){
       '<span class="ico">'+cxIco('spark')+'</span><span class="cx-grow"><span style="display:block; font-weight:600; font-size:15px;">'+roCount(feed.length, 'idee nouă', 'idei noi')+' de la Claude</span>' +
       '<span class="cx-tiny cx-dim">Validate, cu texte gata. Alegi tu ce intră în plan.</span></span>'+cxIco('next')+'</button>';
   }
-  const pend = cxJobsPending();
+  // aprobările postărilor din „Ce urmează” apar acolo; bannerul rămâne pentru restul (trial reels, alte zile)
+  const shown = new Set(cxPasiList().map(x => x.p.id));
+  const pend = cxMotor().jobs.filter(j => j.stare === 'de-aprobat' && !(j.postId && shown.has(j.postId))).length;
   if (pend) {
     h += '<button type="button" class="cx-feed cx-feed-amber" data-action="cx-view" data-view="automat">' +
       '<span class="ico">'+cxIco('bolt')+'</span><span class="cx-grow"><span style="display:block; font-weight:600; font-size:15px;">'+roCount(pend, 'pas așteaptă', 'pași așteaptă')+' aprobarea ta</span>' +
@@ -9079,7 +9083,7 @@ function cxFeedAccs(add){
 
 /* ---------- clic ---------- */
 function cxClick(action, el, e){
-  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go') && cxPasiClick(action, el)) return;
+  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all') && cxPasiClick(action, el)) return;
   if (action.indexOf('cx-m-') === 0 && cxMotorClick(action, el, e)) return;
   if ((action.indexOf('cx-tr-') === 0 || action.indexOf('cx-tc-') === 0 || action === 'cx-kw-cta') && cxTrialClick(action, el)) return;
   const d = el.dataset;
@@ -11368,9 +11372,9 @@ function cxPasiList(){
   const lane = (p) => { const i = CX_LANES.indexOf(cxFmt(p)); return i < 0 ? 9 : i; };
   const rows = (state.calendar.posts || []).filter(p => p.date >= from && p.date <= t && cxSi(p) < 3)
     .map(p => ({ p: p, n: cxNext(p), late: p.date < t }));
-  // aprobările primele după erori: cât scrii tu, Claude lucrează mai departe
+  // erorile, apoi aprobările (cât scrii tu, Claude lucrează mai departe); apoi azi; apoi rămasele, cele mai noi întâi
   const rank = (x) => x.n.tone === 'warn' ? 0 : x.n.tone === 'do' && x.n.act === 'goto' ? 1 : x.n.tone === 'do' ? 2 : 3;
-  rows.sort((a, b) => (rank(a) - rank(b)) || ((a.late ? 0 : 1) - (b.late ? 0 : 1)) || (a.p.date < b.p.date ? -1 : a.p.date > b.p.date ? 1 : 0) || (lane(a.p) - lane(b.p)));
+  rows.sort((a, b) => (rank(a) - rank(b)) || ((a.late ? 1 : 0) - (b.late ? 1 : 0)) || (a.p.date > b.p.date ? -1 : a.p.date < b.p.date ? 1 : 0) || (lane(a.p) - lane(b.p)));
   return rows;
 }
 function cxPasiRowHtml(x, first){
@@ -11396,6 +11400,7 @@ function cxNextPostFor(id){
   if (rows.length) return rows[0];
   return cxPasiTomorrow(id)[0] || null;
 }
+let cxPasiAll = false;
 function cxPasiHtml(){
   const t = todayISO(), rows = cxPasiList();
   const mine = rows.filter(x => x.n.tone !== 'wait'), at = rows.filter(x => x.n.tone === 'wait');
@@ -11410,7 +11415,13 @@ function cxPasiHtml(){
   const onlyRes = head === 'Rezultate de notat';
   const badge = mine.length ? '<span class="cx-pasi-n" aria-hidden="true">'+mine.length+'</span>' : onlyRes ? '' : '<span class="cx-pasi-ok" aria-hidden="true">'+cxIco('check')+'</span>';
   let h = '<section class="cx-pasi'+(mine.length ? '' : ' calm')+'" aria-label="'+cxA(head)+'"><div class="cx-pasi-head"><div class="cx-grow"><h3 class="cx-h">'+cxE(head)+'</h3><p class="cx-small cx-dim" style="margin:3px 0 0;">'+cxE(sub)+'</p></div>' + badge + '</div>';
-  if (mine.length) h += '<div class="cx-pasi-list">' + mine.map((x, i) => cxPasiRowHtml(x, i === 0)).join('') + '</div>';
+  if (mine.length) {
+    // multe rămase din urmă: arăt întâi azi și primele, restul la cerere
+    const cap = cxPasiAll ? mine.length : Math.max(5, mine.filter(x => !x.late).length + 2);
+    const vis = mine.slice(0, cap), more = mine.length - vis.length;
+    h += '<div class="cx-pasi-list">' + vis.map((x, i) => cxPasiRowHtml(x, i === 0)).join('') + '</div>';
+    if (more > 0) h += '<button type="button" class="cx-pasi-more" data-action="cx-pasi-all">Arată încă '+(more === 1 ? 'o postare' : cxDe(more, 'postare', 'postări'))+'</button>';
+  }
   if (at.length) h += '<button type="button" class="cx-pasi-claude" data-action="cx-m-goto"'+(at[0].n.job ? ' data-job="'+cxA(at[0].n.job)+'"' : '')+'><span class="cx-pasi-dot" aria-hidden="true"></span><span class="cx-grow cx-truncate"><b>La Claude:</b> ' + at.map(x => cxE(cxTitle(x.p))).join(', ') + '</span>'+cxIco('next')+'</button>';
   if (tm.length) h += '<p class="cx-pasi-sep">Mâine, '+cxE(cxDateShort(isoAddDays(t, 1)))+'</p><div class="cx-pasi-list">' + tm.map((x, i) => cxPasiRowHtml(x, i === 0)).join('') + '</div>';
   if (res.length) h += '<button type="button" class="cx-pasi-claude cx-pasi-res" data-action="cx-open-at" data-id="'+res[0].id+'" data-blk="rezultate"><span class="cx-pasi-res-ico" aria-hidden="true">'+cxIco('wave')+'</span><span class="cx-grow cx-truncate">'+(onlyRes ? '' : '<b>Rezultate de notat:</b> ') + res.map(p => cxE(cxTitle(p))).join(', ') + '</span>'+cxIco('next')+'</button>';
@@ -11490,9 +11501,9 @@ function cxEdBlock(blk){
   return [...ed.querySelectorAll('.cx-block')].find(b => { const h = b.querySelector('.cx-h-sm'); return h && h.textContent.trim().indexOf(title) === 0; }) || null;
 }
 function cxReduceMotion(){ try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) { return false; } }
-function cxEdScrollTo(blk, focus){
+function cxEdScrollTo(blk, focus, instant){
   const el = cxEdBlock(blk); if (!el) return false;
-  try { el.scrollIntoView({ behavior: cxReduceMotion() ? 'auto' : 'smooth', block: 'start' }); } catch(e) { el.scrollIntoView(); }
+  try { el.scrollIntoView({ behavior: instant || cxReduceMotion() ? 'auto' : 'smooth', block: 'start' }); } catch(e) { el.scrollIntoView(); }
   el.classList.remove('cx-flash'); void el.offsetWidth; el.classList.add('cx-flash');
   setTimeout(() => el.classList.remove('cx-flash'), 1700);
   if (focus) {
@@ -11520,7 +11531,7 @@ function cxPasiClick(action, el){
     if (cxEditId === d.id) { cxEdScrollTo(blk, write); return true; }
     cxFlush();
     cxOpen(d.id);
-    setTimeout(() => cxEdScrollTo(blk, false), 60);
+    cxEdScrollTo(blk, write, true);   // în același tap, ca telefonul să deschidă tastatura
     return true;
   }
   if (action === 'cx-next-status') {
@@ -11534,6 +11545,7 @@ function cxPasiClick(action, el){
     if (cxEditId) cxRenderRoot(); else renderStudio();
     return true;
   }
+  if (action === 'cx-pasi-all') { cxPasiAll = true; renderStudio(); return true; }
   if (action === 'cx-move-today') {
     const p = cxPost(d.id); if (!p) return true;
     pushUndo(); p.date = todayISO(); cxSave(false); renderStudio(); toast('Am mutat-o pe azi.'); return true;
