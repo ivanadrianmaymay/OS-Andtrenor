@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v28';
+  var BUILD = 'v29';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1167,7 +1167,7 @@
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v28</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v29</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1202,7 +1202,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v28</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v29</p>
       </div>
     </div>
   </aside>
@@ -9855,11 +9855,13 @@ function cxMacHtml(){
   const mac = cxMotor().mac;
   const head = '<p class="cx-label" style="margin:0 0 10px;">Starea Macului</p>';
   if (!mac || !mac.la) return '<div class="cx-panel cx-mac">' + head + '<p class="cx-small cx-dim" style="margin:0;">Încă n-a dat semn. Apare după prima rulare a sarcinii programate pe Mac.</p></div>';
-  const ore = (Date.now() - Date.parse(mac.la)) / 3600000;
+  const ore = (Date.now() - Date.parse(mac.la)) / 3600000, acum = new Date().getHours();
+  // sarcina rulează din oră în oră, între 7 și 23: noaptea, ultima rulare e cea de la 23
+  const viu = ore < 2.5 || (acum < 8 && ore < 10);
   const dr = mac.drive || {}, tk = mac.tokenuri || {}, n = Number(mac.clipuri) || 0;
   const driveOk = !!(dr.reel_raw && dr.de_aprobat && dr.gata && dr.top);
   const rows = [
-    [ore < 4, 'MacBook', ore < 4 ? 'a rulat ' + cxAgo(mac.la) : 'n-a mai dat semn de ' + cxDurata(mac.la)],
+    [viu, 'MacBook', viu ? (acum < 7 && ore >= 2.5 ? 'doarme până la 7, a rulat ' + cxAgo(mac.la) : 'a rulat ' + cxAgo(mac.la)) : 'n-a mai dat semn de ' + cxDurata(mac.la) + '. Să fie pornit, treaz, cu aplicația Claude deschisă'],
     [driveOk, 'Google Drive', driveOk ? 'cele 4 foldere sunt la locul lor' : 'lipsește un folder din OS Antrenor'],
     [n > 0, 'Reel Raw', n > 0 ? cxDe(n, 'clip', 'clipuri') : 'gol: mută aici clipurile filmate'],
     [!!mac.ffmpeg, 'Montaj', mac.ffmpeg ? 'ffmpeg pregătit' : 'lipsește ffmpeg'],
