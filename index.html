@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v35';
+  var BUILD = 'v36';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1296,13 +1296,15 @@
   /* meniul: câți pași de conținut te așteaptă */
   .nav-badge-cx{margin-left:auto; font-size:10px; font-weight:700; background:#F26B1F; color:#160A02; border-radius:999px; min-width:18px; height:18px; display:flex; align-items:center; justify-content:center; padding:0 5px;}
   .bottom-badge-cx{position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:#F26B1F; color:#160A02; font-size:10px; font-weight:700; line-height:17px; text-align:center; box-shadow:0 0 0 2px #0b0b0b;}
+  .cx-ed .cx-field{scroll-margin-top:84px; scroll-margin-bottom:110px;}
+  .cx-pas-min{color:var(--cx-dim); font-variant-numeric:tabular-nums;}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v35</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v36</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1337,7 +1339,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v35</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v36</p>
       </div>
     </div>
   </aside>
@@ -8005,6 +8007,7 @@ function cxCaptionBlockHtml(p){
     '<button type="button" class="cx-btn cx-btn-xs" data-action="cx-copy-caption">'+cxIco('copy')+'Copiază tot</button></div>' +
     '<div class="cx-field"><label class="cx-label" for="cx-cap"><span>Textul de sub postare</span><span class="cx-count" id="cx-cap-count">'+cap.length+' / 2.200</span></label>' +
     '<textarea id="cx-cap" class="cx-textarea" data-cx="caption" rows="6" placeholder="Prima linie reia hook-ul. Apoi 3–5 paragrafe scurte și CTA-ul.">'+cxE(cap)+'</textarea></div>' +
+    (!String(cap).trim() && cxCaptionDraft(p) ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-cap-draft" style="margin-top:8px;">'+cxIco('spark')+'Pornește de la textele tale</button>' : '') +
     cxKwPillsHtml(p) +
     '<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="cx-tags"><span>Hashtag-uri</span><span class="cx-count'+(nTags > 5 ? ' over' : '')+'" id="cx-tags-count">'+nTags+' (3–5 ajung)</span></label>' +
     '<input id="cx-tags" class="cx-input" data-cx="hashtags" value="'+cxA(tags)+'" placeholder="#slabit #fitnessromania" /></div></div>';
@@ -9136,9 +9139,9 @@ function cxFeedAccs(add){
 
 /* ---------- clic ---------- */
 function cxClick(action, el, e){
-  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next' || action === 'cx-stage-pick' || action === 'cx-status-pick' || action === 'cx-dash-go') && cxPasiClick(action, el)) return;
+  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next' || action === 'cx-stage-pick' || action === 'cx-status-pick' || action === 'cx-dash-go' || action === 'cx-cap-draft') && cxPasiClick(action, el)) return;
   if (action.indexOf('cx-m-') === 0 && cxMotorClick(action, el, e)) return;
-  if ((action.indexOf('cx-tr-') === 0 || action.indexOf('cx-tc-') === 0 || action === 'cx-kw-cta') && cxTrialClick(action, el)) return;
+  if ((action.indexOf('cx-tr-') === 0 || action.indexOf('cx-tc-') === 0 || action === 'cx-kw-cta' || action === 'cx-kw-none') && cxTrialClick(action, el)) return;
   const d = el.dataset;
   const p = cxEditId ? cxPost(cxEditId) : null;
   switch (action) {
@@ -11165,7 +11168,8 @@ function cxKwPillsHtml(p){
   const cur = CX_KEYWORDS.find(k => new RegExp('\\b' + k + '\\b').test(cap)) || '';
   const missing = cur && !String(cxKwStore()[cur] || '').trim();
   return '<div class="cx-field" style="margin-top:10px;"><span class="cx-label"><span>Cuvânt ManyChat</span><button type="button" class="cx-btn cx-btn-xs cx-btn-quiet" data-action="cx-sheet" data-type="kw" style="min-height:24px;">Ce primesc</button></span>' +
-    '<div class="cx-fx">' + CX_KEYWORDS.map(k => '<button type="button" class="cx-chip'+(cur === k ? ' on' : '')+'" data-action="cx-kw-cta" data-k="'+k+'" aria-pressed="'+(cur === k ? 'true' : 'false')+'">'+k+'</button>').join('') + '</div>' +
+    '<div class="cx-fx">' + CX_KEYWORDS.map(k => '<button type="button" class="cx-chip'+(cur === k ? ' on' : '')+'" data-action="cx-kw-cta" data-k="'+k+'" aria-pressed="'+(cur === k ? 'true' : 'false')+'">'+k+'</button>').join('') +
+      (cur ? '' : '<button type="button" class="cx-chip'+(p.faraKw ? ' on' : '')+'" data-action="cx-kw-none" aria-pressed="'+(p.faraKw ? 'true' : 'false')+'">Fără cuvânt</button>') + '</div>' +
     (missing ? '<p class="cx-tiny" style="color:var(--cx-amber); margin:6px 0 0;">Scrie la „Ce primesc” ce primește omul pentru '+cxE(cur)+', ca descrierea, mesajul din DM și pagina să spună același lucru.</p>' : '') + '</div>';
 }
 
@@ -11238,7 +11242,13 @@ function cxTrialClick(action, el){
       const line = cxKwCtaLine(d.k);
       if (idx !== undefined && idx >= 0) lines[idx] = line; else { while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); lines.push('', line); }
       p.caption = lines.join('\n').replace(/^\n+/, '');
+      delete p.faraKw;
       cxSave(false); cxRenderRoot(); toast('CTA-ul cu ' + d.k + ' e în descriere.'); return true;
+    }
+    case 'cx-kw-none': {
+      const p = cxEditId ? cxPost(cxEditId) : null; if (!p) return true;
+      if (p.faraKw) delete p.faraKw; else p.faraKw = true;
+      cxSave(false); cxRenderRoot(); return true;
     }
   }
   return false;
@@ -11292,6 +11302,17 @@ const CX_RAIL_BLK = {
 const CX_BLOCK_TITLES = { rezultate: 'Rezultate', texte: 'Texte pe ecran', clipuri: 'Clipuri', descriere: 'Descriere', publicare: 'Publicare', script: 'Scriptul', voce: 'Înregistrare', carpasi: 'Pași' };
 const CX_JOB_ASK = { fisa: 'fișa de montaj', montaj: 'montajul', efecte: 'efectele', final: 'varianta finală', publicare: 'publicarea', carusel: 'slide-urile', alegere: 'planul zilei' };
 
+function cxKwOf(p){ const cap = String((p && p.caption) || ''); return CX_KEYWORDS.find(k => new RegExp('\\b' + k + '\\b').test(cap)) || ''; }
+/* ciorna descrierii, din textele lui (nimic inventat): prima linie, mijlocul, CTA-ul */
+function cxCaptionDraft(p){
+  cxEnsure(p);
+  const f = cxFmt(p), t = (x) => String(x || '').trim(), dot = (x) => /[.!?…]$/.test(x) ? x : x + '.';
+  let parts = [];
+  if (f === 'broll') { const tx = p.broll.texts.map(x => t(x.t)).filter(Boolean); parts = [dot(tx[0] || t(p.idea))].concat(tx.length > 1 ? [tx.slice(1).map(dot).join(' ')] : []); }
+  else if (f === 'voiceover') { const ls = p.vo.lines.map(l => t(l.t)); parts = [dot(ls[0] || t(p.idea)), ls.slice(1, 4).filter(Boolean).map(dot).join(' '), ls[4] ? dot(ls[4]) : '']; }
+  else { parts = [dot(t(p.hook) || t(p.idea)), t(p.body), t(p.cta)]; }
+  return parts.filter(x => x && x !== '.').join('\n\n');
+}
 function cxRailOf(p){ const f = cxFmt(p); return CX_RAIL[f] ? f : 'alt'; }
 function cxJobOfPost(p){
   if (cxFmt(p) === 'carusel') return cxJobForPost(p.id, 'carusel');
@@ -11353,7 +11374,11 @@ function cxNext(p){
       const vi = p.vo.lines.findIndex(l => !(l.clip && has(l.clip.name)));
       step(ok('Clipuri'), { label: 'Alege clipurile', sub: vi >= 0 ? 'sub replica ' + (vi + 1) : 'din biblioteca B-roll', act: 'open', blk: 'vo-clip', ed: { action: 'cx-sheet', type: 'clip', target: 'vo', i: Math.max(0, vi) } });
     }
-    step(ok('Descriere'), { label: 'Scrie descrierea', sub: 'prima linie reia hook-ul, la final CTA-ul', act: 'open', blk: 'descriere' });
+    // descrierea e gata când are și cuvântul ManyChat (sau ai ales „Fără cuvânt”)
+    const kw = cxKwOf(p);
+    step(ok('Descriere') && (!!kw || !!p.faraKw), ok('Descriere')
+      ? { label: 'Alege cuvântul ManyChat', sub: 'GHID, CARDIO, MITURI sau PROTOCOL: oamenii îți scriu singuri', act: 'open', blk: 'cuvant' }
+      : { label: 'Scrie descrierea', sub: 'prima linie reia hook-ul, la final CTA-ul', act: 'open', blk: 'descriere' });
     if (next) return out(Object.assign({ done: done }, next));
     const base = rail.indexOf('Montaj'), job = cxJobOfPost(p);
     if (job) return out(Object.assign({ done: base + Math.min(cxJobPhase(job), 2) }, cxJobNext(job)));
@@ -11426,6 +11451,18 @@ function cxNextBtnHtml(p, n, cls){
   return '<button type="button" class="'+cls+'" data-action="cx-open-at" data-id="'+p.id+'" data-blk="'+cxA(n.blk || '')+'">'+(n.send ? cxIco('bolt') : '')+lab+'</button>';
 }
 
+/* cât durează, cam, pasul următor (ca să știi dacă îl faci acum) */
+function cxStepMin(p, n){
+  if (!n || n.tone === 'wait' || n.tone === 'done') return 0;
+  if (n.act === 'rec') { const miss = p.vo ? p.vo.lines.filter((l, i) => !p.vo.pick[i]).length : 5; return Math.max(1, Math.round(miss * 0.8)); }
+  if (n.act === 'goto') return 2;
+  if (n.send) return 1;
+  const byBlk = { texte: 2, clipuri: 2, 'vo-clip': 2, descriere: 3, cuvant: 1, replici: 5, unghi: 2, titlu: 1, script: 8, carpasi: 1 };
+  if (n.blk && byBlk[n.blk]) return byBlk[n.blk];
+  if (n.act === 'status') return n.label === 'Am filmat' ? 15 : n.label === 'Am montat' ? 20 : 1;
+  return 2;
+}
+
 /* ---------- Azi: ce urmează ---------- */
 function cxPasiList(){
   const t = todayISO(), from = isoAddDays(t, -14);
@@ -11442,7 +11479,7 @@ function cxPasiRowHtml(x, first){
   return '<div class="cx-pas" style="--fc:'+F.color+'">' +
     '<button type="button" class="cx-pas-main" data-action="cx-open" data-id="'+p.id+'" aria-label="Deschide: '+cxA(cxTitle(p))+'">' +
       '<span class="cx-pas-title">'+cxGlyph(f)+'<span class="cx-truncate">'+cxE(cxTitle(p))+'</span></span>' +
-      '<span class="cx-pas-meta">'+cxRailHtml(n, F.color)+'<span class="cx-pas-sub cx-truncate">'+(x.late ? '<b>din '+cxE(cxDateShort(p.date))+'</b> · ' : '')+cxE(n.sub || '')+'</span></span>' +
+      '<span class="cx-pas-meta">'+cxRailHtml(n, F.color)+'<span class="cx-pas-sub cx-truncate">'+(x.late ? '<b>din '+cxE(cxDateShort(p.date))+'</b> · ' : '')+(cxStepMin(p, n) ? '<span class="cx-pas-min">~'+cxStepMin(p, n)+' min</span> · ' : '')+cxE(n.sub || '')+'</span></span>' +
     '</button>' +
     '<div class="cx-pas-act">' + cxNextBtnHtml(p, n, 'cx-btn cx-btn-sm' + (first ? ' cx-btn-primary' : '')) +
       (x.late ? '<span class="cx-pas-links"><button type="button" class="cx-pas-move" data-action="cx-move-today" data-id="'+p.id+'">Mută pe azi</button>' +
@@ -11469,7 +11506,10 @@ function cxPasiHtml(){
   let head, sub;
   if (!rows.length && !tm.length && !todayAll.length && !res.length) { head = 'Planifică zilele următoare'; sub = 'Ideile de la Claude au textele scrise. Le pui în plan dintr-un tap.'; }
   else if (!rows.length && !tm.length && !todayAll.length) { head = 'Rezultate de notat'; sub = 'Vizionările și urmăririle îți arată ce merge. Le notezi o dată, la 24–48 de ore după postare.'; }
-  else if (mine.length) { head = 'Ce urmează'; sub = (mine.length === 1 ? 'O postare' : cxDe(mine.length, 'postare', 'postări')) + ' așteaptă un pas de la tine. Butonul îl face.'; }
+  else if (mine.length) {
+    const mins = mine.reduce((a, x) => a + cxStepMin(x.p, x.n), 0);
+    head = 'Ce urmează'; sub = (mine.length === 1 ? 'O postare' : cxDe(mine.length, 'postare', 'postări')) + ' așteaptă un pas de la tine' + (mins ? ', cam ' + (mins === 1 ? 'un minut' : cxDe(mins, 'minut', 'minute')) + ' în total' : '') + '. Butonul îl face.';
+  }
   else if (at.length) { head = 'Ai făcut tot ce ține de tine'; sub = 'Claude lucrează la ' + (at.length === 1 ? 'o postare' : cxDe(at.length, 'postare', 'postări')) + '. Te anunță aici când e de aprobat.'; }
   else if (todayAll.length) { head = 'Azi e gata'; sub = todayAll.length === 1 ? 'Postarea de azi a plecat. Poți pregăti de acum ziua de mâine.' : 'Toate cele ' + todayAll.length + ' postări au plecat. Poți pregăti de acum ziua de mâine.'; }
   else { head = 'Pregătește mâine'; sub = 'Azi nu ai nimic planificat. Mâine te așteaptă ' + (tm.length === 1 ? 'o postare' : cxDe(tm.length, 'postare', 'postări')) + '.'; }
@@ -11557,6 +11597,7 @@ function cxEdBlock(blk){
   const ed = document.querySelector('.cx-ed-wrap'); if (!ed || !blk) return null;
   const p = cxEditId ? cxPost(cxEditId) : null;
   if (blk === 'titlu') return ed.querySelector('.cx-title-input');
+  if (blk === 'cuvant') { const k = ed.querySelector('[data-action="cx-kw-cta"]'); return k ? k.closest('.cx-field') : null; }
   if (blk === 'auto') return ed.querySelector('.cx-auto');
   if (blk === 'publicare') return ed.querySelector('.cx-pub') || ed.querySelector('.cx-auto');
   if (blk === 'unghi') { const a = document.getElementById('cx-car-angle'); return a ? a.closest('.cx-block') : null; }
@@ -11583,6 +11624,14 @@ function cxEdScrollTo(blk, focus, instant){
 
 function cxPasiClick(action, el){
   const d = el.dataset;
+  if (action === 'cx-cap-draft') {
+    const p = cxPost(cxEditId); if (!p) return true;
+    const dr = cxCaptionDraft(p); if (!dr) { toast('Scrie întâi textele postării.', 'error'); return true; }
+    pushUndo(); p.caption = dr; cxSave(false); cxRenderRoot();
+    const c = document.getElementById('cx-cap'); if (c) { try { c.focus({ preventScroll: true }); } catch(e) {} }
+    cxEdScrollTo('descriere', false, true);
+    toast('Am pus textele tale în descriere. Ajustează-le cum vrei.'); return true;
+  }
   if (action === 'cx-stage-pick') {
     const p = cxPost(cxEditId); if (!p) return true;
     if (cxStageOf(p) !== d.stage) { pushUndo(); p.stage = d.stage; if (p.pillar === 'vanzare' || p.pillar === 'tehnic' || p.pillar === 'mindset') p.pillar = CX_STAGE_PILLAR[d.stage] || p.pillar; cxSave(false); }
