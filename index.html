@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v33';
+  var BUILD = 'v34';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1274,13 +1274,19 @@
   .cx-notat-in label{display:flex; flex-direction:column; gap:4px;}
   .cx-notat-in .cx-input{min-height:42px;}
   .cx-pasi-res-ico.gaps{background:var(--cx-orange-soft); color:var(--cx-orange);}
+  @media(min-width:1180px){
+    .cx-azi-top.two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+    .cx-azi-top.two .cx-pasi{margin-top:0;}
+    .cx-azi-top.two .cx-frame{min-height:300px;}
+    .cx-azi-top.two .cx-frame-title{font-size:19px;}
+  }
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v33</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v34</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1315,7 +1321,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v33</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v34</p>
       </div>
     </div>
   </aside>
@@ -7541,11 +7547,13 @@ function cxAziHtml(){
       '<span class="ico">'+cxIco('bolt')+'</span><span class="cx-grow"><span style="display:block; font-weight:600; font-size:15px;">'+roCount(pend, 'pas așteaptă', 'pași așteaptă')+' aprobarea ta</span>' +
       '<span class="cx-tiny cx-dim">Claude a lucrat în spate. Verifici și aprobi dintr-un tap.</span></span>'+cxIco('next')+'</button>';
   }
-  h += '<div class="cx-contact">' + CX_LANES.map(f => cxFrameHtml(f, lanes[f], t)).join('') + '</div>';
+  // pe ecran lat, cadrele zilei și „Ce urmează” stau alături
+  const pasi = cxPasiHtml();
+  h += '<div class="cx-azi-top'+(pasi ? ' two' : '')+'"><div class="cx-azi-day"><div class="cx-contact">' + CX_LANES.map(f => cxFrameHtml(f, lanes[f], t)).join('') + '</div>';
   if (alt.length) {
     h += '<div class="cx-panel" style="padding:4px 14px;"><div class="cx-list">' + alt.map(p => cxPostRowHtml(p)).join('') + '</div></div>';
   }
-  h += cxPasiHtml();
+  h += '</div>' + pasi + '</div>';
   h += '<div style="margin-top:12px;">' + cxStoryRowHtml(t) + '</div>';
 
   h += '<section class="cx-section"><div class="cx-section-head"><h3 class="cx-h">De filmat azi</h3>' +
