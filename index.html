@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v34';
+  var BUILD = 'v35';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -568,7 +568,7 @@
   .cx{
     --cx-panel:#141413; --cx-raised:#1D1C1A; --cx-sunk:#0F0F0E;
     --cx-line:rgba(237,234,228,.09); --cx-line2:rgba(237,234,228,.16);
-    --cx-chalk:#EDEAE4; --cx-dim:rgba(237,234,228,.64); --cx-mute:rgba(237,234,228,.40); --cx-faint:rgba(237,234,228,.22);
+    --cx-chalk:#EDEAE4; --cx-dim:rgba(237,234,228,.68); --cx-mute:rgba(237,234,228,.50); --cx-faint:rgba(237,234,228,.26);
     --cx-orange:#F26B1F; --cx-orange-soft:rgba(242,107,31,.14);
     --cx-paper:#E8E1D3; --cx-steel:#7FB2D9; --cx-amber:#F4B740; --cx-pink:#F27DB5; --cx-mint:#4CC38A; --cx-violet:#A78BFA;
     --cx-ok:#4CC38A; --cx-warn:#F4B740; --cx-bad:#F2705B;
@@ -1280,13 +1280,29 @@
     .cx-azi-top.two .cx-frame{min-height:300px;}
     .cx-azi-top.two .cx-frame-title{font-size:19px;}
   }
+
+  /* v35 · editorul mai curat: etapa și starea ca butoane mici */
+  .cx-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .cx-meta-chip{display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 10px 0 12px; border-radius:999px; border:1px solid var(--cx-line2); background:transparent; color:var(--cx-chalk); font-size:13px; font-weight:500; cursor:pointer;}
+  .cx-meta-chip:hover{background:rgba(237,234,228,.05);}
+  .cx-meta-chip .cx-g{width:14px; height:14px; color:var(--cx-mute);}
+  .cx-meta-k{color:var(--cx-mute); font-weight:400;}
+  .cx-stage-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--cx-mute);}
+  .cx-stage-dot.st-TOFU{background:#4CC38A;} .cx-stage-dot.st-MOFU{background:#A78BFA;} .cx-stage-dot.st-BOFU{background:var(--cx-orange);}
+  .cx-pick.on{border-color:var(--cx-line2); background:rgba(237,234,228,.05);}
+  .cx-pick.on > .cx-g{color:var(--cx-ok);}
+  .cx-status-n{width:28px; height:28px; border-radius:50%; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-family:var(--cx-display); font-weight:600; font-size:15px; border:1px solid var(--cx-line2); color:var(--cx-dim);}
+  .cx-status-n.on{background:var(--fc); border-color:var(--fc); color:#141413;}
+  /* meniul: câți pași de conținut te așteaptă */
+  .nav-badge-cx{margin-left:auto; font-size:10px; font-weight:700; background:#F26B1F; color:#160A02; border-radius:999px; min-width:18px; height:18px; display:flex; align-items:center; justify-content:center; padding:0 5px;}
+  .bottom-badge-cx{position:absolute; top:4px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:#F26B1F; color:#160A02; font-size:10px; font-weight:700; line-height:17px; text-align:center; box-shadow:0 0 0 2px #0b0b0b;}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v34</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v35</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1321,7 +1337,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v34</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v35</p>
       </div>
     </div>
   </aside>
@@ -6034,6 +6050,7 @@ function renderNav(){
       let badge = '';
       if (item.id === 'checklist') badge = '<span class="nav-badge tabular '+(active?'muted':'mute3')+'">'+stats.pct+'%</span>';
       if (item.id === 'crm' && urgent > 0) badge = '<span class="nav-badge-alert">'+urgent+'</span>';
+      if (item.id === 'calendar') { const cxn = cxPasiCount(); if (cxn) badge = '<span class="nav-badge-cx">'+cxn+'</span>'; }
       const hotkey = HOTKEYS[item.id];
       if (navCustomizeMode) {
         return '<div class="nav-item'+(item.desktopOnly?' desktop-only-item':'')+'" style="display:flex; align-items:center; gap:6px; cursor:default;">' +
@@ -6047,8 +6064,9 @@ function renderNav(){
     }).join('');
   document.getElementById('bottom-nav').innerHTML = BOTTOM_NAV.map(item => {
     const active = item.id === activeTab;
+    const cxn = item.id === 'calendar' ? cxPasiCount() : 0;
     return '<button data-action="goto-tab" data-tab="'+item.id+'" class="bottom-nav-item'+(active?' active':'')+'" style="position:relative;">' +
-      icon(item.icon, 'icon') + '<span>'+item.label+'</span></button>';
+      icon(item.icon, 'icon') + '<span>'+item.label+'</span>' + (cxn ? '<span class="bottom-badge-cx" aria-label="'+cxn+' pași de conținut">'+cxn+'</span>' : '') + '</button>';
   }).join('') +
   '<button data-action="open-more" class="bottom-nav-item'+(BOTTOM_NAV.some(b => b.id === activeTab)?'':' active')+'" aria-label="Toate secțiunile">' +
     icon('grid', 'icon') + '<span>Mai mult</span></button>';
@@ -6219,17 +6237,7 @@ function todayFocusCardHtml(){
       '</div>' +
     '</div>';
   };
-  const postRow = (p) => {
-    const pl = getCategoryInfo(p.pillar);
-    return '<div class="today-row">' +
-      '<div class="flex items-center justify-between gap-2">' +
-        '<button data-action="open-post-detail" data-id="'+p.id+'" class="today-name" style="font-weight:500;" title="Vezi scriptul">' +
-          '<span class="dot" style="background:'+pl.color+'; margin-right:7px; vertical-align:middle;"></span>' + escapeHtml(p.idea || p.hook || '(fără titlu)') +
-        '</button>' +
-        '<button data-action="cycle-status" data-id="'+p.id+'" class="badge shrink-0" style="cursor:pointer; color:'+POST_STATUS_COLORS[p.status]+'; border-color:'+POST_STATUS_COLORS[p.status]+'55;" title="Apasă ca să treci la pasul următor">'+POST_STATUS_LABELS[p.status]+' →</button>' +
-      '</div>' +
-    '</div>';
-  };
+  const postRow = (p) => cxDashPostRow(p);
   const section = (title, count, bodyHtml) =>
     '<div style="margin-top:14px;">' +
       '<p class="eyebrow" style="margin-bottom:2px;">'+title+(count !== null ? ' <span class="tabular" style="color:var(--text-dim);">('+count+')</span>' : '')+'</p>' +
@@ -7202,6 +7210,7 @@ const CX_ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',
+  down: '<path d="M7 10l5 5 5-5"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>',
@@ -7966,9 +7975,11 @@ function cxEditorHtml(p){
   '</div>';
   h += '<div class="cx-ed-wrap">';
   h += '<textarea class="cx-title-input" data-cx="idea" rows="1" enterkeyhint="done" placeholder="Despre ce e postarea?" aria-label="Titlul postării">'+cxE(p.idea || '')+'</textarea>';
-  h += '<div class="cx-row cx-wrap" style="gap:6px; margin-top:6px;">' + CX_STAGES.map(s => '<button type="button" class="cx-pill'+(stg === s.id ? ' on' : '')+'" data-action="cx-stage" data-stage="'+s.id+'">'+s.label+'</button>').join('') + '</div>';
-  h += '<div class="cx-steps" style="--fc:'+F.color+'" role="group" aria-label="Stadiul postării">' + F.steps.map((lab, i) =>
-    '<button type="button" class="cx-step'+(i <= si ? ' on' : '')+(i === si ? ' cur' : '')+'" data-action="cx-status" data-s="'+i+'" aria-pressed="'+(i === si ? 'true' : 'false')+'"><i></i>'+lab+'</button>').join('') + '</div>';
+  // sus rămân doar titlul, etapa și starea (ca butoane mici) și pasul următor
+  h += '<div class="cx-meta">' +
+    '<button type="button" class="cx-meta-chip" data-action="cx-sheet" data-type="stage" aria-label="Etapa: '+cxA(cxStageLabel(stg))+'. Schimbă"><i class="cx-stage-dot st-'+stg+'"></i>'+cxE(cxStageLabel(stg))+cxIco('down')+'</button>' +
+    '<button type="button" class="cx-meta-chip" data-action="cx-sheet" data-type="status" style="--fc:'+F.color+'" aria-label="Starea: '+cxA(F.steps[si])+'. Schimbă"><span class="cx-meta-k">Starea</span>'+cxE(F.steps[si])+cxIco('down')+'</button>' +
+  '</div>';
   h += cxEdNextHtml(p);
   h += '<div style="height:18px;"></div>';
   if (si === 3) h += cxMetricsHtml(p);
@@ -8351,6 +8362,17 @@ function cxSheetHtml(){
     const cur = cxFmt(p);
     return cxModal('Formatul postării', CX_FORMAT_ORDER.map(f => '<button type="button" class="cx-pick" data-action="cx-set-format" data-format="'+f+'" style="--fc:'+CX_FORMATS[f].color+'"><span style="color:'+CX_FORMATS[f].color+'">'+cxGlyph(f, 'cx-g cx-g-lg')+'</span><span class="cx-grow" style="font-weight:600;">'+CX_FORMATS[f].label+'</span>'+(f === cur ? cxIco('check') : '')+'</button>').join('') +
       '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Titlul, hook-ul, CTA-ul și descrierea rămân când schimbi formatul.</p>');
+  }
+  if (S.type === 'stage' && p) {
+    const stg = cxStageOf(p);
+    const why = { TOFU: 'Oameni noi. Idei care opresc scroll-ul și aduc urmăritori.', MOFU: 'Cei care te urmăresc deja. Dovezi, povești, explicații.', BOFU: 'Cei pregătiți. Invitația la Audit Rapid.' };
+    return cxModal('Etapa', '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">Pentru cine e postarea. Planul ține socoteala: cam 6 din 10 atragere, 3 încredere, 1 vânzare.</p>' +
+      CX_STAGES.map(x => '<button type="button" class="cx-pick'+(stg === x.id ? ' on' : '')+'" data-action="cx-stage-pick" data-stage="'+x.id+'"><i class="cx-stage-dot st-'+x.id+'" style="margin:0 2px;"></i><span class="cx-grow"><span style="display:block; font-weight:600; font-size:15px;">'+cxE(x.label)+'</span><span class="cx-tiny cx-dim">'+cxE(why[x.id])+'</span></span>'+(stg === x.id ? cxIco('check') : '')+'</button>').join(''));
+  }
+  if (S.type === 'status' && p) {
+    const F = CX_FORMATS[cxFmt(p)], si = cxSi(p);
+    return cxModal('Starea', '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">Se bifează singură pe măsură ce lucrezi. O schimbi aici doar dacă ai făcut ceva în afara aplicației, de exemplu ai montat tu.</p>' +
+      F.steps.map((lab, i) => '<button type="button" class="cx-pick'+(si === i ? ' on' : '')+'" data-action="cx-status-pick" data-s="'+i+'" style="--fc:'+F.color+'"><span class="cx-status-n'+(i <= si ? ' on' : '')+'">'+(i + 1)+'</span><span class="cx-grow" style="font-weight:600; font-size:15px;">'+cxE(lab)+'</span>'+(si === i ? cxIco('check') : '')+'</button>').join(''));
   }
   if (S.type === 'more' && p) {
     return cxModal('Postarea', '<button type="button" class="cx-pick" data-action="cx-copy-all">'+cxIco('copy', 'cx-g cx-g-lg')+'<span class="cx-grow" style="font-weight:600;">Copiază tot textul</span></button>' +
@@ -9114,7 +9136,7 @@ function cxFeedAccs(add){
 
 /* ---------- clic ---------- */
 function cxClick(action, el, e){
-  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next') && cxPasiClick(action, el)) return;
+  if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next' || action === 'cx-stage-pick' || action === 'cx-status-pick' || action === 'cx-dash-go') && cxPasiClick(action, el)) return;
   if (action.indexOf('cx-m-') === 0 && cxMotorClick(action, el, e)) return;
   if ((action.indexOf('cx-tr-') === 0 || action.indexOf('cx-tc-') === 0 || action === 'cx-kw-cta') && cxTrialClick(action, el)) return;
   const d = el.dataset;
@@ -11561,6 +11583,28 @@ function cxEdScrollTo(blk, focus, instant){
 
 function cxPasiClick(action, el){
   const d = el.dataset;
+  if (action === 'cx-stage-pick') {
+    const p = cxPost(cxEditId); if (!p) return true;
+    if (cxStageOf(p) !== d.stage) { pushUndo(); p.stage = d.stage; if (p.pillar === 'vanzare' || p.pillar === 'tehnic' || p.pillar === 'mindset') p.pillar = CX_STAGE_PILLAR[d.stage] || p.pillar; cxSave(false); }
+    cxSheet = null; cxRenderRoot(); return true;
+  }
+  if (action === 'cx-status-pick') {
+    cxSheet = null; cxStatus(Number(d.s) || 0); cxRenderRoot(); return true;
+  }
+  if (action === 'cx-dash-go') {
+    const p = cxPost(d.id); if (!p) return true;
+    const n = cxNext(p);
+    if (!d.open && n.act === 'status') return cxPasiClick('cx-next-status', { dataset: { id: p.id, s: String(n.s) } });
+    if (activeTab !== 'calendar') switchTab('calendar');
+    cxView = 'azi';
+    if (!d.open && n.act === 'goto') { cxClick('cx-m-goto', { dataset: { job: n.job || '' } }, null); return true; }
+    cxFlush(); cxOpen(p.id);
+    if (d.open) return true;
+    if (n.act === 'rec') { cxRecOpen(p.id, undefined, true); cxRenderRoot(); return true; }
+    if (n.ed && n.ed.action === 'cx-sheet') { cxSheet = { type: n.ed.type, target: n.ed.target, i: n.ed.i }; cxRenderRoot(); return true; }
+    cxEdScrollTo(n.blk, false, true);
+    return true;
+  }
   if (action === 'cx-rec-go') {
     const p = cxPost(d.id); if (!p) return true;
     cxRecClose();
@@ -11588,7 +11632,8 @@ function cxPasiClick(action, el){
     if (s === 3) cxMarkUsage(p);
     setPostStatus(p.id, POST_STATUSES[s]);
     if (s < 3) toast(CX_FORMATS[cxFmt(p)].steps[s] + ': bifat.');
-    if (cxEditId) cxRenderRoot(); else renderStudio();
+    try { vibrate(s >= 3 ? [12, 40, 12] : 10); } catch(e) {}
+    if (cxEditId) cxRenderRoot(); else if (activeTab === 'calendar') renderStudio();
     return true;
   }
   if (action === 'cx-pasi-all') { cxPasiAll = true; renderStudio(); return true; }
@@ -11616,6 +11661,27 @@ if (typeof document !== 'undefined') {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     cxFlush(); nb.click();
   });
+}
+
+/* ---------- în afara studioului: Dashboard și meniul ---------- */
+function cxDashPostRow(p){
+  const f = cxFmt(p), F = CX_FORMATS[f], n = cxNext(p);
+  // un singur buton plin: primul pas de făcut din zi
+  const first = computeTodayPosts().find(x => { const t = cxNext(x).tone; return t === 'do' || t === 'warn'; });
+  const right = n.tone === 'done' ? '<span class="badge shrink-0" style="color:#4CC38A; border-color:rgba(76,195,138,.35);">Postat</span>'
+    : '<button data-action="cx-dash-go" data-id="'+p.id+'" class="btn btn-sm shrink-0'+(first && first.id === p.id ? ' btn-primary' : '')+'">'+cxE(n.tone === 'wait' ? 'La Claude' : n.label)+'</button>';
+  return '<div class="today-row"><div class="flex items-center justify-between gap-2">' +
+      '<button data-action="cx-dash-go" data-open="1" data-id="'+p.id+'" class="today-name" style="font-weight:500;" title="Deschide în Conținut">' +
+        '<span class="dot" style="background:'+F.color+'; margin-right:7px; vertical-align:middle;"></span>'+cxE(cxTitle(p))+'</button>' + right +
+    '</div>' +
+    (n.tone === 'done' ? '' : '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">'+cxRailHtml(n, F.color)+'<span class="text-xs mute3" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+cxE(n.sub || '')+'</span></div>') +
+  '</div>';
+}
+/* câți pași te așteaptă azi (fără restanțele vechi, ca numărul să nu sperie) */
+function cxPasiCount(){
+  try {
+    return cxPasiList().filter(x => (x.n.tone === 'warn') || (x.n.tone === 'do' && (!x.late || x.n.act === 'goto'))).length;
+  } catch(e) { return 0; }
 }
 
 /* =========================================================
