@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v39';
+  var BUILD = 'v41';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1550,13 +1550,31 @@
     .cx-comp-av{width:34px; height:34px; font-size:14px;}
     .cx-comp-acts .cx-iconbtn{width:34px; min-width:34px; height:40px;}
   }
+
+/* v40: de unde e luată postarea */
+.cx-ref { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:8px 0 2px; padding:8px 10px; border-radius:10px; border:1px solid color-mix(in srgb, var(--pc, #E1306C) 35%, transparent); background:color-mix(in srgb, var(--pc, #E1306C) 8%, transparent); font-size:13px; line-height:1.3; }
+.cx-ref-ed { margin:12px 0 0; padding:10px 12px; font-size:14px; }
+.cx-ref-k { color:var(--cx-mute); }
+.cx-ref-h { font-weight:700; overflow-wrap:anywhere; }
+.cx-ref-p { color:var(--cx-mute); font-size:12px; }
+.cx-ref-go { margin-left:auto; display:inline-flex; align-items:center; gap:5px; min-height:32px; padding:0 10px; border-radius:8px; color:inherit; text-decoration:none; font-weight:600; background:color-mix(in srgb, var(--pc, #E1306C) 16%, transparent); }
+.cx-ref-go:hover { background:color-mix(in srgb, var(--pc, #E1306C) 26%, transparent); }
+.cx-ref-go:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.cx-ref-go svg { width:14px; height:14px; }
+.cx-ref-t { color:#E1306C; font-weight:600; }
+.cx-slot-ref { flex-shrink:0; font-size:11px; font-weight:700; color:#E1306C; }
+@media (max-width:389px){ .cx-ref-go { margin-left:0; } }
+  /* v41: descrierea butoanelor, după 1,5 secunde cu mouse-ul pe ele */
+  .cx-tip{position:fixed; z-index:2147483000; max-width:280px; padding:8px 11px; border-radius:8px; background:#F4F1EA; color:#17140F; font:500 13px/1.4 Inter, system-ui, sans-serif; box-shadow:0 6px 24px rgba(0,0,0,.45); pointer-events:none; opacity:0; transform:translateY(-2px); transition:opacity .12s, transform .12s; visibility:hidden;}
+  .cx-tip.on{opacity:1; transform:none; visibility:visible;}
+  @media (prefers-reduced-motion: reduce){ .cx-tip{transition:none;} }
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v39</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v41</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1591,7 +1609,7 @@
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M5 21h14"/></svg>
           Importă backup
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v39</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v41</p>
       </div>
     </div>
   </aside>
@@ -7925,7 +7943,7 @@ function cxPostRowHtml(p){
   const f = cxFmt(p), F = CX_FORMATS[f], si = cxSi(p), n = cxNext(p);
   return '<div class="cx-li" style="--fc:'+F.color+'"><span class="cx-edge"></span>' +
     '<div class="cx-li-main" data-action="cx-open" data-id="'+p.id+'"><p class="cx-li-title cx-truncate">'+cxE(cxTitle(p))+'</p>' +
-    '<p class="cx-li-meta">'+cxGlyph(f)+' '+F.label+', '+cxE(si === 3 ? 'postat' : n.tone === 'wait' ? 'la Claude' : n.label.toLowerCase())+'</p></div>' +
+    '<p class="cx-li-meta">'+cxGlyph(f)+' '+F.label+', '+cxE(si === 3 ? 'postat' : n.tone === 'wait' ? 'la Claude' : n.label.toLowerCase())+cxSafe(() => { const r = cxRefOf(p); return r ? ', <span class="cx-ref-t">de la @'+cxE(r.handle)+'</span>' : ''; }, '')+'</p></div>' +
     cxRailHtml(n, F.color)+'</div>';
 }
 function cxSlotHtml(fmt, p, iso){
@@ -7933,8 +7951,9 @@ function cxSlotHtml(fmt, p, iso){
   if (!p) return '<button type="button" class="cx-slot empty" style="--fc:'+F.color+'" data-action="cx-pick" data-date="'+iso+'" data-format="'+fmt+'" data-drop-date="'+iso+'" data-drop-format="'+fmt+'">'+cxGlyph(fmt)+'<span class="t">'+F.short+'</span>'+cxIco('plus')+'</button>';
   const si = cxSi(p), n = cxNext(p), PF = CX_FORMATS[cxFmt(p)] || F;
   const hint = si === 3 ? 'Postat' : n.tone === 'wait' ? 'La Claude' : 'Urmează: ' + n.label;
-  return '<button type="button" class="cx-slot'+(si === 3 ? ' posted' : '')+(n.tone === 'warn' ? ' warn' : '')+'" style="--fc:'+PF.color+'" data-action="cx-open" data-id="'+p.id+'" draggable="true" data-drag-id="'+p.id+'" data-drop-date="'+iso+'" data-drop-format="'+fmt+'" title="'+cxA(cxTitle(p) + ' · ' + hint)+'" aria-label="'+cxA(cxTitle(p) + '. ' + hint)+'">' +
-    cxGlyph(cxFmt(p))+'<span class="t">'+cxE(cxTitle(p))+'</span>'+cxRailHtml(n, PF.color, 'mini')+'</button>';
+  const ref = cxSafe(() => cxRefOf(p), null);
+  return '<button type="button" class="cx-slot'+(si === 3 ? ' posted' : '')+(n.tone === 'warn' ? ' warn' : '')+'" style="--fc:'+PF.color+'" data-action="cx-open" data-id="'+p.id+'" draggable="true" data-drag-id="'+p.id+'" data-drop-date="'+iso+'" data-drop-format="'+fmt+'" title="'+cxA(cxTitle(p) + ' · ' + hint + (ref ? ' · de la @' + ref.handle : ''))+'" aria-label="'+cxA(cxTitle(p) + '. ' + hint + (ref ? '. Luată de la @' + ref.handle : ''))+'">' +
+    cxGlyph(cxFmt(p))+'<span class="t">'+cxE(cxTitle(p))+'</span>'+(ref ? '<span class="cx-slot-ref" aria-hidden="true">@</span>' : '')+cxRailHtml(n, PF.color, 'mini')+'</button>';
 }
 
 /* ---------- PLAN ---------- */
@@ -8177,6 +8196,8 @@ function cxPostFromIdea(it, pillar, iso, format){
   const fmt = format || cxIdeaFormat(it);
   const p = { id: uid(), date: iso, pillar: pillar || CX_STAGE_PILLAR[it.stage] || 'tehnic', idea: it.text || '', status: 'idee', sourceIdeaId: it.id, format: fmt };
   if (it.stage) p.stage = it.stage;
+  const ref = typeof cxRefOf === 'function' ? cxSafe(() => cxRefOf(it), null) : null;
+  if (ref) p.ref = { handle: ref.handle, plat: ref.plat, link: ref.link };
   if (it.scope) p.scope = it.scope;
   if (it.hook) p.hook = it.hook;
   if (it.body) p.body = it.body;
@@ -8251,6 +8272,7 @@ function cxIdeaCardHtml(x, uses){
   return '<article class="cx-idea" style="--fc:'+F.color+'"><span class="cx-edge"></span><div class="cx-idea-main">' +
     '<p class="cx-idea-title" data-action="cx-idea-edit" data-id="'+it.id+'">'+cxE(it.text || '(fără text)')+'</p>' +
     (it.hook ? '<p class="cx-idea-hook">„'+cxE(it.hook)+'”</p>' : '') +
+    cxSafe(() => cxRefHtml(cxRefOf(it), 'card'), '') +
     (uses.length ? '' : (cxSimilarTag([it.text, it.hook].join(' ')) || cxSafe(() => cxBankDupTag(it), ''))) +
     '<div class="cx-idea-meta"><span style="color:'+F.color+'; display:inline-flex; align-items:center; gap:5px;">'+cxGlyph(f)+F.short+'</span>' +
       '<span class="cx-stage">'+cxStageLabel(stg)+'</span>' +
@@ -8518,6 +8540,7 @@ function cxEditorHtml(p){
     '<button type="button" class="cx-meta-chip" data-action="cx-sheet" data-type="stage" aria-label="Etapa: '+cxA(cxStageLabel(stg))+'. Schimbă"><i class="cx-stage-dot st-'+stg+'"></i>'+cxE(cxStageLabel(stg))+cxIco('down')+'</button>' +
     '<button type="button" class="cx-meta-chip" data-action="cx-sheet" data-type="status" style="--fc:'+F.color+'" aria-label="Starea: '+cxA(F.steps[si])+'. Schimbă"><span class="cx-meta-k">Starea</span>'+cxE(F.steps[si])+cxIco('down')+'</button>' +
   '</div>';
+  h += cxSafe(() => cxRefHtml(cxRefOf(p), 'ed'), '');
   h += cxSafe(() => cxEdNextHtml(p), '');
   h += '<div style="height:18px;"></div>';
   if (si === 3) h += cxMetricsHtml(p);
@@ -8850,6 +8873,7 @@ function cxSheetHtml(){
         return '<button type="button" class="cx-pick" data-action="cx-pick-feed" data-id="'+cxA(it.id)+'" style="--fc:'+FF.color+'"><span class="cx-edge"></span><span class="cx-grow"><span style="display:block; font-weight:600; font-size:14.5px;">'+cxE(it.text || '')+'</span>' +
           (it.hook ? '<span class="cx-tiny cx-dim" style="display:block; margin-top:2px;">„'+cxE(it.hook)+'”</span>' : '') +
           (it.why ? '<span class="cx-tiny cx-pick-why"><b>De ce:</b> '+cxE(it.why)+'</span>' : '') +
+          cxSafe(() => { const r = cxRefFromFeed(it); return r ? '<span class="cx-tiny" style="display:block;">'+cxRefHtml(r, 'txt')+'</span>' : ''; }, '') +
           cxSimilarTag([it.text, it.hook].join(' ')) +
           '<span class="cx-tiny cx-mute">'+FF.short+', '+cxStageLabel(it.stage || 'TOFU').toLowerCase()+(it.date === S.date ? ', gândită pentru ziua aleasă' : '')+'</span></span>'+cxIco('plus')+'</button>';
       }).join('') + (ideas.length ? '<p class="cx-label" style="margin:14px 0 8px;">Din banca ta de idei</p>' : '');
@@ -8857,6 +8881,7 @@ function cxSheetHtml(){
     inner += ideas.length ? ideas.map(x => {
       const f = cxIdeaFormat(x.it), FF = CX_FORMATS[f];
       return '<button type="button" class="cx-pick" data-action="cx-pick-idea" data-id="'+x.it.id+'" style="--fc:'+FF.color+'"><span class="cx-edge"></span><span class="cx-grow"><span style="display:block; font-weight:600; font-size:14.5px;">'+cxE(x.it.text)+'</span>' +
+        cxSafe(() => { const r = cxRefOf(x.it); return r ? '<span class="cx-tiny" style="display:block;">'+cxRefHtml(r, 'txt')+'</span>' : ''; }, '') +
         cxSimilarTag([x.it.text, x.it.hook].join(' ')) +
         '<span class="cx-tiny cx-mute">'+FF.short+', '+cxStageLabel(cxIdeaStageOf(x.it, x.pillar)).toLowerCase()+(x.it.src === 'claude' ? ', de la Claude' : '')+'</span></span>'+cxIco('plus')+'</button>';
     }).join('') : fresh.length ? '' : '<div class="cx-empty">Nu ai idei nefolosite pentru '+F.short.toLowerCase()+'. Scrie una mai sus sau cere-i lui Claude la Idei.</div>';
@@ -9696,6 +9721,8 @@ function cxFeedToIdea(fi){
   state.content.ideas[pl] = state.content.ideas[pl] || [];
   const it = { id: uid(), text: fi.text || '', src: 'claude', claudeId: fi.id, format: CX_FORMATS[fi.format] ? fi.format : 'carusel', stage: fi.stage || 'TOFU', scope: fi.scope || '', score: Number(fi.score) || 0 };
   ['hook', 'cta', 'why', 'caption', 'hashtags', 'broll', 'vo', 'car', 'hook_variants'].forEach(k => { if (fi[k] !== undefined && fi[k] !== null) it[k] = JSON.parse(JSON.stringify(fi[k])); });
+  const ref = typeof cxRefFromFeed === 'function' ? cxSafe(() => cxRefFromFeed(fi), null) : null;
+  if (ref) it.ref = ref;
   state.content.ideas[pl].push(it);
   return { it: it, pillar: pl };
 }
@@ -13101,7 +13128,7 @@ function cxCompClick(action, el){
     const stage = det.stage || 'TOFU', pillar = CX_STAGE_PILLAR[stage] || 'tehnic';
     pushUndo();
     state.content.ideas[pillar] = state.content.ideas[pillar] || [];
-    state.content.ideas[pillar].push({ id: uid(), text: x.subiect || 'Idee de la @' + c.handle, format: fmt, stage: stage, src: 'claude', why: 'A mers la @' + c.handle + (x.comentarii !== undefined ? ' (' + x.comentarii + ' comentarii)' : '') + '. Scrie-o pe unghiul tău.' });
+    state.content.ideas[pillar].push({ id: uid(), text: x.subiect || 'Idee de la @' + c.handle, format: fmt, stage: stage, src: 'claude', ref: cxRefClean({ handle: c.handle, plat: c.plat, link: x.link }), why: 'A mers la @' + c.handle + (x.comentarii !== undefined ? ' (' + x.comentarii + ' comentarii)' : '') + '. Scrie-o pe unghiul tău.' });
     st.compIdeas.push(c.handle + ':' + (x.link || d.i)); cxCompOpen.add(c.id);
     saveKey('content', state.content); cxSave(false); renderStudio();
     cxToastUndo('Pusă în banca de idei'); return true;
@@ -13256,6 +13283,438 @@ function cxBusyClick(action, el){
   if (action === 'cx-busy-clear') { pushUndo(); delete cxStore().busy; cxSave(false); cxSheet = null; renderStudio(); toast('Fără zile pline'); return true; }
   return false;
 }
+
+/* ---------- de unde e luată o postare: competitorul și linkul postării lui ---------- */
+function cxRefClean(r){
+  if (!r) return null;
+  const h = String(r.handle || r.cont || '').trim().replace(/^@/, '').replace(/\/+$/, '');
+  if (!h) return null;
+  const plat = CX_COMP_PLAT[r.plat] ? r.plat : (/tiktok\.com/i.test(r.link || '') ? 'tiktok' : 'instagram');
+  return { handle: h, plat: plat, link: cxSafeUrl(r.link) };
+}
+/* feed-ul lui Claude poate trimite: ref {handle, link, plat} sau competitor + link_sursa */
+function cxRefFromFeed(fi){
+  if (!fi) return null;
+  if (fi.ref && typeof fi.ref === 'object') return cxRefClean(fi.ref);
+  const h = fi.competitor || fi.sursa_cont || fi.cont_sursa;
+  if (h) return cxRefClean({ handle: h, link: fi.link_sursa || fi.sursa_link || fi.link || '', plat: fi.plat_sursa });
+  const m = /\bla @([a-z0-9._]+)/i.exec(String(fi.why || ''));
+  if (!m || !cxComp().some(c => String(c.handle).toLowerCase() === m[1].toLowerCase())) return null;
+  return cxRefLookup(m[1], fi.text);
+}
+/* idei mai vechi: doar „A mers la @x” în motiv; linkul îl caut în analiza competitorului */
+function cxRefLookup(handle, subj){
+  const c = cxComp().find(x => String(x.handle).toLowerCase() === String(handle).toLowerCase());
+  let link = '';
+  if (c) {
+    const an = cxCompAnaliza(c), s = String(subj || '').trim().toLowerCase();
+    const t = an && s ? an.top.find(t => t && String(t.subiect || '').trim().toLowerCase() === s) : null;
+    if (t) link = cxSafeUrl(t.link);
+  }
+  return cxRefClean({ handle: handle, plat: c ? c.plat : 'instagram', link: link });
+}
+/* x = postare sau idee */
+function cxRefOf(x){
+  if (!x) return null;
+  if (x.ref && x.ref.handle) return x.ref;
+  if (x.sourceIdeaId && typeof cxFindIdea === 'function') { const f = cxFindIdea(x.sourceIdeaId); if (f && f.it && f.it !== x) { const r = cxRefOf(f.it); if (r) return r; } }
+  const m = /^A mers la @([a-z0-9._]+)/i.exec(String(x.why || ''));
+  return m ? cxRefLookup(m[1], x.text || x.idea) : null;
+}
+function cxRefUrl(r){ return r ? (r.link || (CX_COMP_PLAT[r.plat] || CX_COMP_PLAT.instagram).url(r.handle)) : ''; }
+/* mode: 'ed' (în editor), 'card' (idee), 'txt' (fără link, pentru butoane) */
+function cxRefHtml(r, mode){
+  if (!r) return '';
+  const P = CX_COMP_PLAT[r.plat] || CX_COMP_PLAT.instagram;
+  if (mode === 'txt') return '<span class="cx-ref-t">De la @'+cxE(r.handle)+'</span>';
+  const go = '<a class="cx-ref-go" href="'+cxA(cxRefUrl(r))+'" target="_blank" rel="noopener noreferrer">'+cxIco('ext')+(r.link ? 'Vezi postarea' : 'Vezi profilul')+'</a>';
+  return '<div class="cx-ref'+(mode === 'ed' ? ' cx-ref-ed' : '')+'" style="--pc:'+P.color+'"><span class="cx-ref-k">Luată de la</span>' +
+    '<b class="cx-ref-h">@'+cxE(r.handle)+'</b><span class="cx-ref-p">'+P.label+'</span>'+go+'</div>';
+}
+
+/* ---------- descrieri la butoane: țin mouse-ul 1,5 secunde pe un buton și apare ce face ---------- */
+const CX_TIP_DELAY = 1500;
+const CX_VIEW_TIP = {
+  azi: 'Ce ai de făcut azi la conținut: pașii, în ordine, și cadrele zilei.',
+  plan: 'Săptămâna pe zile și formate. Aici pui, muți și cauți postări.',
+  idei: 'Banca de idei, plus ideile noi de la Claude. De aici le pui în plan.',
+  filmare: 'Lista de cadre de filmat și biblioteca de clipuri B-roll.',
+  automat: 'Motorul de pe Mac: montaje, trial reels, postare automată.',
+  rezultate: 'Cum au mers postările: vizionări, urmăriri, ce format și ce zi merg.',
+  competitori: 'Conturile analizate de Claude. Adaugi, ștergi, pui pe pauză, vezi ce a mers la ei.',
+};
+const CX_SHEET_TIP = {
+  clip: 'Alege clipul din bibliotecă pentru locul respectiv.',
+  fisa: 'Fișa motorului: setările pe care le citește Mac-ul.',
+  format: 'Schimbă formatul postării (carusel, B-roll, voiceover…). Textele rămân.',
+  kw: 'Alege cuvântul ManyChat din descriere.',
+  more: 'Alte acțiuni: duplică, refolosește, șterge postarea.',
+  move: 'Mută postarea pe altă zi.',
+  paste: 'Lipește răspunsul primit de la Claude în postare.',
+  reuse: 'Fă din postare una nouă, în alt format, cu textele preluate.',
+  stage: 'Schimbă etapa: atragere, încredere sau vânzare.',
+  status: 'Schimbă starea postării, de la idee până la postat.',
+  tagsets: 'Seturile tale de hashtag-uri: adaugi, modifici, ștergi.',
+  'tc-ads': 'Alege ce postări din Top conținut promovezi.',
+  'tc-help': 'Cum exporți fișierul CSV din Instagram.',
+  'trial-rules': 'Regulile pentru trial reels: câte, când, ce format.',
+};
+const CX_TAB_TIP = {
+  dashboard: 'Panoul zilei: ce ai de făcut azi, pe scurt, din toată afacerea.',
+  flow: 'Fluxul afacerii: drumul unui client, de la conținut la testimonial, cu pașii fiecărei etape.',
+  checklist: 'Execuția zilnică: obiceiurile și sarcinile de bifat azi.',
+  progress: 'Progresul: seria de zile, obiectivele și cât ai avansat.',
+  calendar: 'Conținutul: plan, idei, filmare, montaj, rezultate și competitori.',
+  library: 'Inspirația: materiale salvate și conturile pe care le urmărești.',
+  crm: 'Leadurile: cine ți-a scris, unde e fiecare și cui îi dai follow-up.',
+  testimonials: 'Testimonialele și rezultatele clienților.',
+  quickdesk: 'Sales Call Desk: scriptul și notițele pentru apelurile de vânzare.',
+  reports: 'Rapoartele: cifrele pe zi, săptămână și lună.',
+  resources: 'Resursele: șabloane de mesaje, răspunsuri la obiecții, linkuri utile.',
+  linkshub: 'Linkurile tale importante, într-un singur loc.',
+  settings: 'Setările aplicației: meniul, datele, sincronizarea.',
+};
+const CX_TIPS = {
+  'cx-view': el => CX_VIEW_TIP[el.dataset.view],
+  'cx-sheet': el => CX_SHEET_TIP[el.dataset.type],
+  'goto-tab': el => CX_TAB_TIP[el.dataset.tab],
+  'cx-open': 'Deschide postarea în editor.',
+  'cx-open-at': 'Deschide postarea direct la pasul de făcut.',
+  'cx-close': 'Închide editorul. Ce ai scris e deja salvat.',
+  'cx-dash-go': 'Deschide postarea la pasul următor.',
+  'cx-pick': 'Alege ce pui în locul gol: o idee de la Claude, din bancă sau una nouă.',
+  'cx-pick-all': 'Arată ideile din toate formatele, nu doar din formatul locului.',
+  'cx-pick-feed': 'Pune ideea lui Claude pe ziua aleasă, cu textele deja scrise.',
+  'cx-pick-idea': 'Pune ideea din bancă pe ziua aleasă.',
+  'cx-pick-new': 'Creează o postare din ideea scrisă și o pune pe ziua aleasă.',
+  'cx-fill': 'Umple locurile goale din săptămână cu cele mai bune idei, după amestecul pe etape.',
+  'cx-fill-day': 'Umple golurile de azi cu ideile lui Claude, dintr-un tap.',
+  'cx-week': 'Trece la altă săptămână.',
+  'cx-week-today': 'Revine la săptămâna de acum.',
+  'cx-week-go': 'Sare la săptămâna respectivă.',
+  'cx-month-toggle': 'Arată sau ascunde luna dintr-o privire.',
+  'cx-ics': 'Descarcă postările săptămânii ca fișier de calendar, cu memento cu o oră înainte.',
+  'cx-shift-day': 'Mută tot ce n-a plecat azi pe prima zi liberă, întâi pe zilele care nu sunt pline.',
+  'cx-busy-open': 'Setează zilele pline, în care n-ai timp de conținut.',
+  'cx-busy-day': 'Marchează sau demarchează ziua ca plină.',
+  'cx-busy-alt': 'Alternează programul pe două săptămâni.',
+  'cx-busy-save': 'Salvează zilele pline.',
+  'cx-busy-clear': 'Șterge toate zilele pline.',
+  'cx-move-day': 'Mută postarea pe ziua respectivă.',
+  'cx-move-today': 'Mută postarea pe azi.',
+  'cx-move-tomorrow': 'Mută postarea pe mâine.',
+  'cx-move-date': 'Mută postarea pe ziua aleasă.',
+  'cx-dup': 'Face o copie a postării pe mâine.',
+  'cx-del': 'Șterge postarea. Poți anula imediat după.',
+  'cx-next-status': 'Trece postarea la starea următoare.',
+  'cx-status': 'Schimbă starea postării.',
+  'cx-status-pick': 'Alege starea aleasă pentru postare.',
+  'cx-stage-pick': 'Alege etapa pentru postare.',
+  'cx-set-format': 'Schimbă formatul postării.',
+  'cx-pasi-all': 'Arată și restul pașilor de azi.',
+  'cx-plan-next': 'Deschide planul săptămânii viitoare.',
+  'cx-dismiss-new': 'Ascunde anunțul cu noutățile.',
+  'cx-batch-start': 'Pornește sesiunea de scris prin toate postările din 7 zile care așteaptă texte.',
+  'cx-batch-next': 'Trece la următoarea postare din sesiune.',
+  'cx-batch-end': 'Oprește sesiunea de scris.',
+  'cx-recbatch-start': 'Pornește înregistrarea tuturor vocilor din următoarele 7 zile, una după alta.',
+  'cx-recbatch-next': 'Trece la următoarea voce de înregistrat.',
+  'cx-recbatch-end': 'Oprește sesiunea de înregistrare.',
+  'cx-send-all': 'Trimite la Claude toate montajele și caruselele gata din 7 zile.',
+  'cx-ever-go': 'Pune din nou în plan o postare veche care a mers bine.',
+  'cx-ever-skip': 'Nu mai propune postarea respectivă acum.',
+  'cx-reuse-open': 'Fă din postare una nouă, în alt format.',
+  'cx-reuse-go': 'Creează postarea nouă în formatul ales, cu textele preluate.',
+  'cx-pack-copy': 'Copiază descrierea, gata de lipit în aplicație.',
+  'cx-pack-goto': 'Deschide aplicația ca să postezi.',
+  'cx-copy-caption': 'Copiază descrierea cu hashtag-urile.',
+  'cx-copy-all': 'Copiază tot textul postării.',
+  'cx-copy-lines': 'Copiază replicile voiceover-ului.',
+  'cx-copy-texts': 'Copiază textele B-roll cu secundele lor.',
+  'cx-cap-draft': 'Face ciorna descrierii din textele postării.',
+  'cx-cta-put': 'Pune CTA-ul ales la finalul descrierii.',
+  'cx-kw-cta': 'Pune cuvântul ManyChat în descriere.',
+  'cx-kw-none': 'Descrierea rămâne fără cuvânt ManyChat.',
+  'cx-tagset': 'Pune setul de hashtag-uri în descriere.',
+  'cx-tagset-new': 'Creează un set nou de hashtag-uri.',
+  'cx-tagset-save': 'Salvează setul de hashtag-uri.',
+  'cx-tagset-saveall': 'Salvează toate seturile.',
+  'cx-tagset-del': 'Șterge setul de hashtag-uri.',
+  'cx-hooks': 'Copiază cererea de variante de hook pentru Claude.',
+  'cx-hooks-again': 'Cere alte variante de hook.',
+  'cx-hooks-parse': 'Transformă răspunsul lipit într-o listă de hook-uri din care alegi.',
+  'cx-hook-pick': 'Folosește hook-ul ales.',
+  'cx-hook-own': 'Folosește un hook de-al tău care a mers.',
+  'cx-ask': 'Copiază cererea pentru Claude, ca să scrie textele.',
+  'cx-ask-ideas': 'Copiază cererea de idei noi pentru Claude.',
+  'cx-paste': 'Lipește răspunsul primit de la Claude.',
+  'cx-paste-apply': 'Pune în postare textul lipit.',
+  'cx-feed': 'Arată ideile noi de la Claude.',
+  'cx-feed-plan': 'Pune ideea lui Claude în plan, pe ziua propusă.',
+  'cx-feed-bank': 'Pune ideea lui Claude în banca de idei, pentru mai târziu.',
+  'cx-feed-skip': 'Sari peste ideea respectivă. Nu mai apare.',
+  'cx-feed-all': 'Pune în plan toate ideile noi de la Claude.',
+  'cx-feed-accs': 'Ia lista de competitori trimisă de Claude.',
+  'cx-feed-accs-skip': 'Păstrează lista ta de competitori.',
+  'cx-add-idea': 'Adaugă ideea în bancă.',
+  'cx-save-idea': 'Salvează ideea.',
+  'cx-idea-edit': 'Modifică ideea.',
+  'cx-idea-save': 'Salvează modificările ideii.',
+  'cx-idea-del': 'Șterge ideea din bancă.',
+  'cx-idea-first': 'Pune ideea pe prima zi liberă pentru formatul ei.',
+  'cx-idea-studio': 'Pune ideea pe azi și deschide editorul.',
+  'cx-idea-unused': 'Arată doar ideile pe care nu le-ai folosit.',
+  'cx-idea-comp': 'Arată doar ideile luate de la competitori.',
+  'cx-idea-fmt': 'Filtrează ideile după format.',
+  'cx-idea-stage': 'Filtrează ideile după etapă.',
+  'cx-idea-setfmt': 'Schimbă formatul ideii.',
+  'cx-idea-setstage': 'Schimbă etapa ideii.',
+  'cx-new-fmt': 'Alege formatul ideii noi.',
+  'cx-new-stage': 'Alege etapa ideii noi.',
+  'cx-schedule': 'Alege ziua în care pui ideea.',
+  'cx-sched-fmt': 'Alege formatul pentru ziua aleasă.',
+  'cx-sched-go': 'Pune ideea în plan pe ziua aleasă.',
+  'cx-comp-add': 'Adaugă competitorul. Dacă numele pare greșit, îl adaug oricum și îți arăt varianta corectă.',
+  'cx-comp-plat': 'Alege platforma: Instagram sau TikTok.',
+  'cx-comp-setplat': 'Schimbă platforma competitorului.',
+  'cx-comp-fix': 'Înlocuiește numele cu varianta corectă.',
+  'cx-comp-keep': 'Numele e bun așa. Nu mai e semnalat.',
+  'cx-comp-edit': 'Modifică competitorul: nume, platformă, notă.',
+  'cx-comp-save': 'Salvează modificările competitorului.',
+  'cx-comp-pause': 'Pune competitorul pe pauză (Claude nu-l mai analizează) sau îl pornește din nou.',
+  'cx-comp-del': 'Șterge competitorul. Poți anula imediat după.',
+  'cx-comp-copy': 'Copiază lista de competitori, pentru competitori.md sau pentru Claude.',
+  'cx-comp-go': 'Deschide lista de competitori.',
+  'cx-comp-idea': 'Pune subiectul postării competitorului în banca ta de idei, cu linkul spre ea.',
+  'cx-comp-ask': 'Copiază cererea de analiză pentru Claude, când Mac-ul e oprit.',
+  'cx-rec': 'Înregistrează vocea pentru postare.',
+  'cx-rec-line': 'Înregistrează replica respectivă.',
+  'cx-rec-go': 'Pornește înregistrarea vocii.',
+  'cx-rec-toggle': 'Pornește sau oprește înregistrarea.',
+  'cx-rec-prev': 'Revine la replica de dinainte.',
+  'cx-rec-skip': 'Sari la replica următoare.',
+  'cx-rec-close': 'Închide înregistrarea. Ce ai înregistrat rămâne.',
+  'cx-take-play': 'Ascultă varianta înregistrată.',
+  'cx-take-pick': 'Folosește varianta respectivă în montaj.',
+  'cx-take-del': 'Șterge varianta înregistrată.',
+  'cx-vo-listen': 'Ascultă toate replicile la rând.',
+  'cx-vo-wav': 'Descarcă vocea ca fișier audio.',
+  'cx-vo-srt': 'Descarcă subtitrarea vocii.',
+  'cx-vo-share': 'Trimite vocea din telefon (de exemplu în Edits).',
+  'cx-srt-broll': 'Descarcă subtitrarea textelor B-roll.',
+  'cx-prompter': 'Deschide teleprompterul cu textul postării.',
+  'cx-play': 'Pornește sau oprește previzualizarea.',
+  'cx-video': 'Pune clipul tău în previzualizare, să vezi cum arată textele peste el.',
+  'cx-dur': 'Alege cât durează Reel-ul.',
+  'cx-bt-add': 'Adaugă un text pe ecran.',
+  'cx-bt-del': 'Șterge textul de pe ecran.',
+  'cx-bt-fit': 'Împarte secundele după cât durează citirea fiecărui text.',
+  'cx-bt-pos': 'Unde stă textul pe ecran: sus, la mijloc sau jos.',
+  'cx-bt-st': 'Stilul textului de pe ecran.',
+  'cx-bcheck': 'Bifează pasul de verificare.',
+  'cx-car-check': 'Bifează pasul de verificare al caruselului.',
+  'cx-car-cta': 'Alege ce cere ultimul slide: urmărire, salvare sau comentariu.',
+  'cx-car-kw': 'Alege cuvântul lead magnetului pentru comentariu.',
+  'cx-car-send': 'Copiază cererea pentru skill-ul de carusel și deschide Claude.',
+  'cx-clip-add': 'Adaugă un clip în bibliotecă.',
+  'cx-clip-del': 'Scoate clipul.',
+  'cx-clip-use': 'Folosește clipul în postare.',
+  'cx-clip-custom': 'Folosește numele de clip scris de tine.',
+  'cx-clip-save': 'Salvează clipul.',
+  'cx-clip-import': 'Importă biblioteca de clipuri dintr-un fișier CSV.',
+  'cx-clip-slot-add': 'Adaugă încă un loc de clip în montaj.',
+  'cx-clip-slot-del': 'Scoate locul de clip din montaj.',
+  'cx-shot': 'Bifează cadrul ca filmat (L = larg, D = detaliu).',
+  'cx-raion': 'Deschide sau închide raionul din bibliotecă.',
+  'cx-tick': 'Bifează cadrul ca filmat azi.',
+  'cx-shoot': 'Pornește filmarea ghidată, cadru cu cadru.',
+  'cx-shoot-step': 'Trece la cadrul următor sau de dinainte.',
+  'cx-shoot-close': 'Închide filmarea ghidată.',
+  'cx-film-session': 'Alege câte cadre filmezi acum.',
+  'cx-shotlist-done': 'Bifează cadrul ca filmat.',
+  'cx-shotlist-del': 'Scoate cadrul din listă.',
+  'cx-story': 'Deschide story-urile zilei.',
+  'cx-story-gen': 'Face o secvență de story-uri pentru ziua respectivă.',
+  'cx-story-copy': 'Copiază secvența de story-uri.',
+  'cx-story-del': 'Șterge secvența de story-uri.',
+  'cx-story-ask': 'Copiază cererea de story pentru Claude.',
+  'cx-m-send': 'Trimite postarea la motor, să facă montajul pe Mac.',
+  'cx-m-approve': 'Aprobă montajul. Motorul îl duce mai departe.',
+  'cx-m-change': 'Spune ce trebuie schimbat la montaj.',
+  'cx-m-change-go': 'Trimite modificările la Claude.',
+  'cx-m-cancel': 'Anulează cererea trimisă la motor.',
+  'cx-m-retry': 'Trimite din nou cererea la motor.',
+  'cx-m-copy': 'Copiază cererea, ca s-o dai manual lui Claude.',
+  'cx-m-copyfisa': 'Copiază fișa motorului (JSON).',
+  'cx-m-goto': 'Deschide cererea în Automat.',
+  'cx-m-settings': 'Setările motorului de pe Mac.',
+  'cx-m-save': 'Salvează setările și verifică legătura cu motorul.',
+  'cx-m-forget': 'Deconectează motorul de la aplicație.',
+  'cx-m-auto': 'Alege dacă motorul cere aprobarea ta sau merge singur.',
+  'cx-m-unde': 'Alege unde ajunge montajul gata.',
+  'cx-m-pub': 'Alege unde se postează montajul respectiv.',
+  'cx-m-pubdef': 'Alege unde se postează montajele, de obicei.',
+  'cx-m-music': 'Alege muzica pentru montaj.',
+  'cx-m-fx': 'Pune sau scoate efectul din montaj.',
+  'cx-m-trial-on': 'Pornește sau oprește trial reels zilnice.',
+  'cx-m-sync': 'Verifică dacă datele sunt la zi pe toate dispozitivele.',
+  'cx-m-sync-now': 'Sincronizează acum datele cu celelalte dispozitive.',
+  'cx-m-sync-start': 'Pornește sincronizarea între dispozitive.',
+  'cx-m-sync-off': 'Oprește sincronizarea.',
+  'cx-m-sync-conflict': 'Alege care date păstrezi când diferă.',
+  'cx-m-sync-keep': 'Păstrează datele de pe dispozitivul curent.',
+  'cx-m-sync-take': 'Ia datele de pe celălalt dispozitiv.',
+  'cx-tr-add': 'Adaugă un șablon de trial reel.',
+  'cx-tr-del': 'Scoate șablonul.',
+  'cx-tr-pause': 'Pune șablonul pe pauză sau îl pornește din nou.',
+  'cx-tr-pick': 'Alege postarea pentru trial reel.',
+  'cx-tr-rec': 'Înregistrează vocea pentru trial reel.',
+  'cx-tr-rotate': 'Alternează B-roll și voiceover la trial reels.',
+  'cx-tr-n': 'Câte trial reels pe zi.',
+  'cx-tr-s1': 'Marchează cum a mers trial reel-ul.',
+  'cx-tr-skip': 'Scoate sau pune înapoi trial reel-ul.',
+  'cx-tr-src': 'Pornește sau oprește sursa de idei pentru trial reels.',
+  'cx-tr-top': 'Deschide Top conținut: postările care au mers cel mai bine.',
+  'cx-tr-tpl': 'Deschide șablonul.',
+  'cx-tc-ad': 'Marchează postarea pentru promovare.',
+  'cx-tc-copyads': 'Copiază linkurile postărilor marcate pentru promovare.',
+  'cx-tc-import': 'Importă statisticile din fișierul CSV exportat din Instagram.',
+  'cx-tc-tpl': 'Face un șablon B-roll din postarea care a mers.',
+  'cx-sheet-close': 'Închide fereastra.',
+  'cx-sheet-bg': 'Închide fereastra.',
+  undo: 'Anulează ultima modificare.',
+  redo: 'Refă ce ai anulat.',
+  'open-sync': 'Sincronizarea între telefon și PC.',
+  'open-notes': 'Deschide notițele.',
+  'export-data': 'Descarcă o copie de siguranță cu toate datele (.json).',
+  'import-data': 'Încarcă datele dintr-o copie de siguranță.',
+  'open-instagram-dm': 'Deschide conversația pe Instagram.',
+  'quick-followup': 'Programează rapid următorul mesaj pentru lead.',
+  'open-qualify': 'Deschide calificarea leadului.',
+  'toggle-nav-customize': 'Alege ce secțiuni apar în meniu și în ce ordine.',
+  'add-testimonial': 'Adaugă testimonialul.',
+  'reset-followup-reasons': 'Pune la loc motivele de follow-up de la început.',
+  'add-followup-reason': 'Adaugă un motiv de follow-up.',
+  'save-current-cta': 'Salvează CTA-ul de mai sus, ca să-l refolosești.',
+  'reset-qualify-field': 'Pune la loc opțiunile de la început pentru câmpul respectiv.',
+  'add-qualify-option': 'Adaugă o opțiune la calificare.',
+  'reset-all': 'Șterge toate datele din aplicație. Fă întâi o copie de siguranță.',
+  'copy-monthly-report': 'Copiază raportul lunii.',
+  'download-monthly-report': 'Descarcă raportul lunii ca fișier text.',
+  'report-period': 'Alege perioada raportului.',
+  'add-link': 'Adaugă linkul în listă.',
+  'fl-copy': 'Copiază ghidul fluxului ca text.',
+  'fl-print': 'Printează ghidul fluxului.',
+  'fl-goto': 'Sare la etapa respectivă din flux.',
+  'fl-link': 'Deschide secțiunea din aplicație pentru etapa respectivă.',
+  'fl-add': 'Adaugă un pas nou în etapă.',
+  'fl-reset': 'Pune la loc ciorna inițială a fluxului.',
+  'fl-edit': 'Modifică pasul.', 'fl-del': 'Șterge pasul.', 'fl-save': 'Salvează pasul.', 'fl-cancel': 'Renunță la modificări.',
+  'fl-tick': 'Bifează pasul ca făcut.', 'fl-move': 'Mută pasul mai sus sau mai jos.',
+  'reset-day': 'Debifează tot ce ai bifat azi și începi ziua de la zero.',
+  'edit-category': 'Modifică categoria.',
+  'toggle-task': 'Bifează sau debifează sarcina.',
+  'edit-task': 'Modifică sarcina.',
+  'remove-task': 'Șterge sarcina.',
+  'toggle-qualify-config': 'Arată sau ascunde opțiunile și punctajul pentru calificarea leadurilor.',
+  'toggle-resource-group': 'Arată sau ascunde grupul de resurse.',
+  'add-template': 'Adaugă un șablon de mesaj nou.',
+  'open-add-group': 'Creează o categorie nouă.',
+  'add-mindset-note': 'Salvează nota.',
+  'toggle-savedlink-form': 'Deschide formularul pentru un link nou.',
+  'switch-library-view': 'Schimbă între materiale și conturile urmărite.',
+  'set-group-mode': 'Arată lista pe categorii sau simplă.',
+  'toggle-crm-view': 'Arată leadurile arhivate și pierdute, sau revine la cele active.',
+  'toggle-urgent': 'Arată doar leadurile care au nevoie de tine azi.',
+  'toggle-add-lead-form': 'Deschide formularul pentru un lead nou.',
+  'delete-lead': 'Șterge leadul.', 'duplicate-lead': 'Face o copie a leadului.', 'toggle-archive-lead': 'Arhivează leadul sau îl scoate din arhivă.',
+  'set-lead-status': 'Schimbă etapa leadului.', 'complete-followup': 'Marchează follow-up-ul ca făcut.',
+  'goto-urgent-leads': 'Deschide leadurile care au nevoie de tine azi.',
+  'open-payments': 'Deschide plățile clientului.', 'add-payment': 'Adaugă o plată.', 'mark-full-paid': 'Marchează clientul ca plătit integral.',
+  'open-client-summary': 'Deschide rezumatul clientului.', 'send-onboarding': 'Copiază mesajul de bun venit pentru client.',
+  'week-prev': 'Săptămâna de dinainte.', 'week-next': 'Săptămâna următoare.',
+  'open-prompter': 'Deschide teleprompterul.', 'close-prompter': 'Închide teleprompterul.',
+  'open-more': 'Mai multe opțiuni.', 'toggle-fab-menu': 'Adaugă rapid: lead, idee, notă.',
+  'dismiss-whatsnew': 'Ascunde anunțul cu noutățile.', 'share-backup-file': 'Trimite copia de siguranță (de exemplu pe Drive).',
+  'retry-save': 'Încearcă din nou să salvezi.', 'retry-data-load': 'Încearcă din nou să încarci datele.',
+};
+/* pentru butoanele fără descriere scrisă: verbul din numele acțiunii + eticheta */
+const CX_TIP_FAMILY = [
+  [/^(delete|remove)-/, 'Șterge'], [/^save-/, 'Salvează'], [/^edit-/, 'Modifică'], [/^toggle-/, 'Arată sau ascunde'],
+  [/^(open|goto)-/, 'Deschide'], [/^close-/, 'Închide'], [/^(copy|export)-/, 'Copiază'], [/^(generate|plan-regenerate)/, 'Generează'],
+  [/^(set|switch|select)-/, 'Alege'], [/^add-/, 'Adaugă'], [/^paste-/, 'Lipește'], [/^download-/, 'Descarcă'],
+];
+function cxTipFold(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function cxTipLabel(el){ return String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(); }
+function cxTipText(el){
+  if (!el || !el.getAttribute) return '';
+  if (el.dataset.hint) return el.dataset.hint;
+  const a = el.dataset.action || '', vis = cxTipLabel(el);
+  let t = CX_TIPS[a];
+  if (typeof t === 'function') { try { t = t(el); } catch(e) { t = ''; } }
+  if (t) return t;
+  const own = el.dataset.cxTitle || el.getAttribute('title') || el.getAttribute('aria-label') || '';
+  if (own && cxTipFold(own) !== cxTipFold(vis)) return own;
+  if (el.tagName === 'A' && /^https?:/i.test(el.getAttribute('href') || '')) {
+    try { return 'Deschide ' + new URL(el.href).hostname.replace(/^www\./, '') + ' într-o filă nouă.'; } catch(e) {}
+  }
+  const label = vis || own;
+  if (a && label && label.length <= 40) {
+    const f = CX_TIP_FAMILY.find(x => x[0].test(a));
+    const clean = label.replace(/^[^\p{L}\p{N}]+/u, '');
+    const first = clean.split(' ')[0];
+    const lab = (first.length > 1 && first === first.toUpperCase()) || /^[A-ZĂÂÎȘȚ][a-zăâîșț]*[A-Z]/.test(first) ? clean : clean.charAt(0).toLowerCase() + clean.slice(1);
+    if (f && clean && cxTipFold(clean).indexOf(cxTipFold(f[1])) !== 0) return f[1] + ': ' + lab + (/[.!?]$/.test(lab) ? '' : '.');
+  }
+  return '';
+}
+const CX_TIP_SEL = 'button, a[href], [data-action], [role="button"], [role="switch"], summary';
+let cxTipT = 0, cxTipFor = null, cxTipBox = null, cxTipXY = [0, 0];
+function cxTipRestore(el){ if (el && el.dataset && el.dataset.cxTitle !== undefined) { el.setAttribute('title', el.dataset.cxTitle); delete el.dataset.cxTitle; } }
+function cxTipHide(){
+  clearTimeout(cxTipT); cxTipT = 0;
+  if (cxTipBox) cxTipBox.classList.remove('on');
+  if (cxTipFor) { cxTipFor.removeAttribute('aria-describedby'); cxTipRestore(cxTipFor); }
+  cxTipFor = null;
+}
+function cxTipShow(el){
+  if (!el.isConnected) {   // pagina s-a redesenat între timp: iau butonul nou de sub mouse
+    const n = document.elementFromPoint(cxTipXY[0], cxTipXY[1]); el = n && n.closest ? n.closest(CX_TIP_SEL) : null;
+    if (!el) return; cxTipFor = el;
+  }
+  const t = cxTipText(el); if (!t) return;
+  if (!cxTipBox) { cxTipBox = document.createElement('div'); cxTipBox.id = 'cx-tip'; cxTipBox.className = 'cx-tip'; cxTipBox.setAttribute('role', 'tooltip'); document.body.appendChild(cxTipBox); }
+  cxTipBox.textContent = t;
+  cxTipBox.style.left = '0px'; cxTipBox.style.top = '0px'; cxTipBox.classList.add('on');
+  const r = el.getBoundingClientRect(), b = cxTipBox.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, g = 8;
+  let x = Math.round(r.left + r.width / 2 - b.width / 2); x = Math.max(g, Math.min(x, vw - b.width - g));
+  let y = Math.round(r.bottom + g); if (y + b.height > vh - g) y = Math.round(r.top - b.height - g); if (y < g) y = g;
+  cxTipBox.style.left = x + 'px'; cxTipBox.style.top = y + 'px';
+  el.setAttribute('aria-describedby', 'cx-tip');
+}
+(function(){
+  if (typeof document === 'undefined') return;
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    cxTipXY = [e.clientX, e.clientY];
+    const el = e.target && e.target.closest ? e.target.closest(CX_TIP_SEL) : null;
+    if (el === cxTipFor) return;
+    cxTipHide(); if (!el || el.disabled) return;
+    if (!cxTipText(el)) return;
+    if (el.getAttribute('title') !== null) { el.dataset.cxTitle = el.getAttribute('title'); el.removeAttribute('title'); }   // fără bula browserului, care apare mai repede
+    cxTipFor = el; cxTipT = setTimeout(() => cxTipShow(el), CX_TIP_DELAY);
+  }, true);
+  document.addEventListener('pointermove', e => { cxTipXY = [e.clientX, e.clientY]; }, { passive: true, capture: true });
+  document.addEventListener('pointerout', e => {
+    if (!cxTipFor) return;
+    const to = e.relatedTarget;
+    if (to && cxTipFor.contains && cxTipFor.contains(to)) return;
+    if (!to || !(to.closest && to.closest(CX_TIP_SEL) === cxTipFor)) cxTipHide();
+  }, true);
+  ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, cxTipHide, { capture: true, passive: true }));
+  window.addEventListener('scroll', cxTipHide, { capture: true, passive: true });
+  window.addEventListener('blur', cxTipHide);
+})();
 
 /* =========================================================
    FLUXUL AFACERII · v25
