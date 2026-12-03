@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v49';
+  var BUILD = 'v50';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1451,6 +1451,8 @@
   .cx-comp-fresh{display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:12.5px; color:var(--cx-dim);}
   .cx-comp-fresh i{width:8px; height:8px; border-radius:50%; background:var(--cx-ok); flex-shrink:0;}
   .cx-comp-fresh.old{color:var(--cx-amber);}
+  .cx-research{margin-top:12px;}
+  .cx-research-st{font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; color:var(--jc); border:1px solid var(--jc);}
   .cx-comp-fresh.old i{background:var(--cx-amber);}
   /* v39: luna dintr-o privire */
   .cx-month{margin:0 0 14px; border:1px solid var(--cx-line); border-radius:16px; background:var(--cx-panel); padding:0 12px;}
@@ -1867,7 +1869,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v49</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v50</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1898,7 +1900,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v49</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v50</p>
       </div>
     </div>
   </aside>
@@ -8001,6 +8003,7 @@ function cxReadiness(p){
 
 /* ---------- feed de la Claude ---------- */
 function cxFeedItems(){
+  if (typeof cxResearchMerge === 'function') cxSafe(cxResearchMerge, false);
   const s = cxStore();
   const all = [];
   const seen = new Set();
@@ -8024,7 +8027,7 @@ function cxFetchRemoteFeed(){
   try {
     fetch('./claude-feed.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
-      .then(j => { if (j && (Array.isArray(j.ideas) || Array.isArray(j.accounts))) { cxRemoteFeed = j; if (activeTab === 'calendar') renderStudio(); } })
+      .then(j => { if (j && (Array.isArray(j.ideas) || Array.isArray(j.accounts))) { const cur = cxRemoteFeed && Date.parse(cxRemoteFeed.generatedAt || '') || 0; if (cur && Date.parse(j.generatedAt || '') <= cur) return; cxRemoteFeed = j; if (activeTab === 'calendar') renderStudio(); } })
       .catch(() => {});
   } catch(e) {}
 }
@@ -8113,7 +8116,7 @@ function renderStudio(){
   if (!el) return;
   const feedN = cxFeedItems().length;
   cxMotorLoop();
-  if (cxView === 'automat') cxMotorSync(false);
+  if (cxView === 'automat' || (cxView === 'competitori' && typeof cxResearchBusy === 'function' && cxResearchBusy(cxResearchLast()))) cxMotorSync(false);
   const nav = [
     ['azi', 'Azi', 0], ['plan', 'Plan', 0], ['idei', 'Idei', feedN], ['filmare', 'Filmare', 0], ['automat', 'Automat', cxJobsPending()], ['rezultate', 'Rezultate', 0],
   ];
@@ -10988,8 +10991,9 @@ const CX_JOB_STEPS = {
   publicare: [['final', 'Verificare'], ['publicare', 'Publicare']],
   trial:     [['alegere', 'Planul zilei'], ['final', 'Verificare'], ['publicare', 'Publicare']],
   carusel:   [['carusel', 'Carusel'], ['final', 'Verificare']],
+  cercetare: [['cercetare', 'Cercetare']],
 };
-const CX_JOB_TYPES = { montaj: 'Montaj și publicare', publicare: 'Publicare', trial: 'Trial reels', carusel: 'Carusel' };
+const CX_JOB_TYPES = { montaj: 'Montaj și publicare', publicare: 'Publicare', trial: 'Trial reels', carusel: 'Carusel', cercetare: 'Cercetare competitori' };
 const CX_JOB_STATES = {
   trimis:      { label: 'Trimis', color: '#9AA3AE' },
   'in-lucru':  { label: 'În lucru', color: '#7FB2D9' },
@@ -11001,7 +11005,7 @@ const CX_JOB_STATES = {
 };
 const CX_GH_LABELS = {
   motor: 'F26B1F', trimis: '9AA3AE', 'in-lucru': '7FB2D9', 'de-aprobat': 'F4B740', aprobat: '4CC38A', modifica: 'F27DB5',
-  programat: 'A78BFA', gata: '2E9E6B', eroare: 'F2705B', anulat: '6B7079', montaj: '7FB2D9', publicare: '4CC38A', trial: 'F4B740', carusel: 'E8E1D3', mac: 'E8E1D3', cloud: 'B8C4CF',
+  programat: 'A78BFA', gata: '2E9E6B', eroare: 'F2705B', anulat: '6B7079', montaj: '7FB2D9', publicare: '4CC38A', trial: 'F4B740', carusel: 'E8E1D3', cercetare: 'B58BE0', mac: 'E8E1D3', cloud: 'B8C4CF',
 };
 const CX_AUTONOMY = [
   ['fisa', 'Fișa de montaj', 'Clipurile, textele pe secunde, muzica'],
@@ -11163,10 +11167,13 @@ function cxJobPayload(job, p){
   if (job.tip === 'montaj') { o.fisa = cxFisaFromPost(p); o.publicare = cxPubFromPost(p); }
   if (job.tip === 'publicare') o.publicare = cxPubFromPost(p);
   if (job.tip === 'carusel') o.carusel = { cerere: cxCarPrompt(p), skill: 'carusel-ivanadrian' };
+  if (job.tip === 'cercetare' && typeof cxResearchReq === 'function') o.cercetare = cxResearchReq();
   return o;
 }
 function cxJobSummary(job, payload){
-  const L = ['Cerere din OS Antrenor: **' + (CX_JOB_TYPES[job.tip] || job.tip) + '**', '', 'Postarea: ' + job.titlu];
+  const L = ['Cerere din OS Antrenor: **' + (CX_JOB_TYPES[job.tip] || job.tip) + '**', ''];
+  if (payload.cercetare) L.push('Competitori: ' + payload.cercetare.competitori.map(c => '@' + c.handle).join(', '), 'Skill: ' + payload.cercetare.skill);
+  else L.push('Postarea: ' + job.titlu);
   if (payload.postare) L.push('Ziua: ' + payload.postare.data + ', format: ' + (CX_FORMATS[payload.postare.format] ? CX_FORMATS[payload.postare.format].label : payload.postare.format));
   if (payload.publicare) {
     const pl = payload.publicare.platforme, on = Object.keys(pl).filter(k => pl[k]);
@@ -11315,6 +11322,7 @@ function cxApplyResult(job, o, at){
     const nume = '„' + String(job.titlu || '').slice(0, 40) + '”';
     if (o.stare === 'de-aprobat') cxToastAct('Claude a pregătit ' + ((typeof CX_JOB_ASK !== 'undefined' && CX_JOB_ASK[job.pas]) || 'pasul') + ' la ' + nume + '.', 'Vezi', job.id);
     else if (o.stare === 'eroare') cxToastAct('Motorul s-a oprit la ' + nume + '.', 'Vezi', job.id, true);
+    else if (o.stare === 'gata' && job.tip === 'cercetare') cxToastAct('Cercetarea e gata: ' + cxDe(cxResearchCount(o.date), 'idee nouă', 'idei noi') + '.', 'Vezi', job.id);
     else if (o.stare === 'gata' && (job.pas === 'publicare' || job.tip === 'publicare')) cxToastAct('A plecat: ' + nume + '.', 'Vezi', job.id);
   }
   const p = job.postId ? cxPost(job.postId) : null;
@@ -11340,10 +11348,13 @@ async function cxMotorFetchIndex(force){
   if (tr && Array.isArray(tr.zile)) cxTrial().rez = { actualizat: tr.actualizat || '', zile: tr.zile.slice(-14), pe_sursa: tr.pe_sursa || {}, top: (tr.top || []).slice(0, 3), s1_sugestie: tr.s1_sugestie || null };
   m.idxAt = new Date().toISOString();
 }
+let cxSyncTry = 0;
 async function cxMotorSync(force){
   const m = cxMotor();
   if (!cxMotorReady() || cxSyncBusy) return;
   if (!force && m.synced && Date.now() - Date.parse(m.synced) < 25000) return;
+  if (!force && cxSyncTry && Date.now() - cxSyncTry < 25000) return;
+  cxSyncTry = Date.now();
   cxSyncBusy = true; cxMotorRerender();
   let changed = false;
   try {
@@ -11372,6 +11383,7 @@ async function cxMotorSync(force){
     try { await cxMotorFetchIndex(force); } catch(e) { /* indexurile sunt opționale */ }
     if (cxTrial().on && (!m.cfgAt || Date.now() - Date.parse(m.cfgAt) > 6 * 3600000)) cxMotorPushConfig();
     m.synced = new Date().toISOString(); m.err = '';
+    if (typeof cxResearchMerge === 'function' && cxResearchMerge() && activeTab === 'calendar') changed = true;
   } catch(e) { m.err = e.message || String(e); }
   finally {
     cxSyncBusy = false;
@@ -11392,7 +11404,8 @@ function cxMotorPushConfig(){
 }
 function cxMotorRerender(){
   if (activeTab !== 'calendar') return;
-  if (cxView === 'automat' && !cxEditId) renderStudio();
+  const ae = document.activeElement;
+  if ((cxView === 'automat' || (cxView === 'competitori' && !(ae && ae.id === 'cx-comp-new'))) && !cxEditId) renderStudio();
   cxRenderRoot();
 }
 function cxMotorLoop(){
@@ -13807,7 +13820,7 @@ function cxCompFreshHtml(){
   const d = new Date(at); if (isNaN(d)) return '';
   const days = Math.floor((Date.now() - d.getTime()) / 86400000);
   const when = days <= 0 ? 'azi, la ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : days === 1 ? 'ieri' : 'acum ' + cxDe(days, 'zi', 'zile');
-  return '<p class="cx-comp-fresh'+(days >= 2 ? ' old' : '')+'"><i aria-hidden="true"></i>Ultima cercetare: '+cxE(when)+(days >= 2 ? '. Cercetarea rulează dimineața, pe Mac: verifică dacă Mac-ul e pornit.' : '')+'</p>';
+  return '<p class="cx-comp-fresh'+(days >= 2 ? ' old' : '')+'"><i aria-hidden="true"></i>Ultima cercetare: '+cxE(when)+(days >= 2 ? '. Apasă „Pornește cercetarea” ca să afli ce merge acum.' : '')+'</p>';
 }
 /* ce a mers la toți, din ultima cercetare: primele 5 postări după comentarii */
 function cxCompTopHtml(){
@@ -13823,10 +13836,12 @@ function cxCompTopHtml(){
 }
 /* ---------- ecranul ---------- */
 function cxCompHtml(){
+  cxSafe(cxResearchMerge, false);
   const list = cxComp(), active = list.filter(c => !c.paused).length;
   const bad = list.filter(c => cxCompState(c).issues.length).length;
   let h = '<header class="cx-head"><div><h2 class="cx-display cx-date">Competitori</h2>' +
-    '<p class="cx-sub">Claude îi analizează în fiecare dimineață. Ideile bune ajung la „Idei noi”.</p>' + cxSafe(cxCompFreshHtml, '') + '</div></header>';
+    '<p class="cx-sub">Apeși „Pornește cercetarea”, Claude îi analizează pe Mac. Ideile bune ajung la „Idei noi”.</p>' + cxSafe(cxCompFreshHtml, '') + '</div></header>';
+  h += cxSafe(cxResearchHtml, '');
   h += '<section class="cx-panel cx-comp-add"><label class="cx-label" for="cx-comp-new"><span>Adaugă un competitor</span><span class="cx-tiny cx-mute">nume, @nume sau linkul profilului</span></label>' +
     '<div class="cx-comp-addrow"><input id="cx-comp-new" class="cx-input" placeholder="de exemplu @armand.pilos" autocomplete="off" autocapitalize="off" spellcheck="false" />' +
     '<div class="cx-seg" role="group" aria-label="Platforma">' + Object.keys(CX_COMP_PLAT).map(k => '<button type="button" class="'+(cxCompPlat === k ? 'on' : '')+'" data-action="cx-comp-plat" data-plat="'+k+'" aria-pressed="'+(cxCompPlat === k ? 'true' : 'false')+'">'+CX_COMP_PLAT[k].label+'</button>').join('') + '</div>' +
@@ -13931,6 +13946,8 @@ function cxCompClick(action, el){
     return true;
   }
   if (action === 'cx-comp-go') { cxSheet = null; if (activeTab !== 'calendar') switchTab('calendar'); cxView = 'competitori'; renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' }); return true; }
+  if (action === 'cx-comp-research') { cxResearchStart(); return true; }
+  if (action === 'cx-comp-ideas') { cxSheet = { type: 'feed' }; cxRenderRoot(); return true; }
   if (action === 'cx-comp-copy') { copyToClipboard(cxCompMd(), 'Lista e copiată. O lipești în competitori.md sau la Claude.'); return true; }
   if (!c) return action.indexOf('cx-comp-') === 0;
   if (action === 'cx-comp-idea') {
@@ -14145,6 +14162,79 @@ function cxRefHtml(r, mode){
   const go = '<a class="cx-ref-go" href="'+cxA(cxRefUrl(r))+'" target="_blank" rel="noopener noreferrer">'+cxIco('ext')+(r.link ? 'Vezi postarea' : 'Vezi profilul')+'</a>';
   return '<div class="cx-ref'+(mode === 'ed' ? ' cx-ref-ed' : '')+'" style="--pc:'+P.color+'"><span class="cx-ref-k">Luată de la</span>' +
     '<b class="cx-ref-h">@'+cxE(r.handle)+'</b><span class="cx-ref-p">'+P.label+'</span>'+go+'</div>';
+}
+
+/* ---------- butonul „Pornește cercetarea”: o cerere pentru motorul de pe Mac ---------- */
+function cxResearchReq(){
+  const ideas = [];
+  allIdeaCategories().forEach(c => (state.content.ideas[c.id] || []).forEach(x => { if (x && x.text) ideas.push(x.text); }));
+  return {
+    skill: 'cercetare-si-continut',
+    competitori: cxComp().filter(c => !c.paused).map(c => ({ handle: c.handle, plat: c.plat || 'instagram', nume: c.name || '', nota: c.note || '', link: (CX_COMP_PLAT[c.plat] || CX_COMP_PLAT.instagram).url(c.handle) })),
+    idei_dorite: 8,
+    deja_in_banca: ideas.slice(-40),
+    raspuns: 'date.feed = {generatedAt, accounts:[{handle, plat, analiza:{data, observatie, top:[{link, subiect, format, hook, comentarii}]}}], ideas:[{id, text, format, stage, pillar, why, hook, cta, competitor, link_sursa}]}'
+  };
+}
+function cxResearchJobs(){ return (typeof cxMotor === 'function' ? cxMotor().jobs : []).filter(j => j && j.tip === 'cercetare'); }
+function cxResearchLast(){ return cxResearchJobs().slice().sort((a, b) => String(b.creat || '').localeCompare(String(a.creat || '')))[0] || null; }
+function cxResearchCount(d){ return d && d.feed && Array.isArray(d.feed.ideas) ? d.feed.ideas.length : 0; }
+function cxResearchBusy(j){ return !!j && ['trimis', 'in-lucru', 'de-aprobat', 'programat'].indexOf(j.stare) >= 0; }
+/* ultimul rezultat gata devine feed-ul lui Claude, dacă e mai nou decât claude-feed.json */
+let cxResearchMerged = '';
+function cxResearchMerge(){
+  const j = cxResearchJobs().filter(x => x.stare === 'gata' && x.rez && x.rez.feed && typeof x.rez.feed === 'object')
+    .sort((a, b) => String(b.rez.feed.generatedAt || b.act || '').localeCompare(String(a.rez.feed.generatedAt || a.act || '')))[0];
+  if (!j) return false;
+  const f = j.rez.feed, at = f.generatedAt || j.act || j.creat || '';
+  const key = j.id + '|' + at;
+  if (cxResearchMerged === key && cxRemoteFeed && cxRemoteFeed.id === 'cercetare-' + j.id) return false;
+  const cur = cxRemoteFeed && cxRemoteFeed.generatedAt ? Date.parse(cxRemoteFeed.generatedAt) : 0;
+  if (cxRemoteFeed && cxRemoteFeed.id !== 'cercetare-' + j.id && cur && Date.parse(at) <= cur) { cxResearchMerged = key; return false; }
+  const ideas = (Array.isArray(f.ideas) ? f.ideas : []).filter(x => x && x.text).map((x, i) => Object.assign({}, x, { id: x.id ? String(x.id) : 'r_' + j.id + '_' + i }));
+  const accounts = Array.isArray(f.accounts) && f.accounts.length ? f.accounts : ((cxRemoteFeed && cxRemoteFeed.accounts) || []);
+  cxRemoteFeed = { id: 'cercetare-' + j.id, generatedAt: at, ideas: ideas, accounts: accounts };
+  cxResearchMerged = key;
+  return true;
+}
+async function cxResearchStart(){
+  const act = cxComp().filter(c => !c.paused);
+  if (!act.length) { toast('Adaugă întâi cel puțin un competitor.'); const ni = document.getElementById('cx-comp-new'); if (ni) ni.focus(); return null; }
+  const last = cxResearchLast();
+  if (cxResearchBusy(last) && !last.local) { toast('Cercetarea e deja pornită. Rezultatul apare aici.'); return last; }
+  if (last && last.local && last.stare === 'trimis') { const m = cxMotor(); m.jobs = m.jobs.filter(x => x !== last); }
+  const job = await cxJobCreate('cercetare', null);
+  if (job) { job.titlu = 'Cercetare: ' + cxDe(act.length, 'competitor', 'competitori'); cxSave(false); }
+  if (activeTab === 'calendar') renderStudio();
+  return job;
+}
+function cxResearchHtml(){
+  const j = cxResearchLast(), n = cxComp().filter(c => !c.paused).length;
+  const btn = (txt, dis) => '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-comp-research"'+(dis || !n ? ' disabled' : '')+'>'+cxIco('bolt')+cxE(txt)+'</button>';
+  let line = '', acts = '';
+  if (!j || j.stare === 'anulat') {
+    line = n ? 'Claude se uită la ultimele postări ale celor ' + cxDe(n, 'competitor urmărit', 'competitori urmăriți') + ' și îți scrie idei noi. Pe Mac, în cel mult o oră.' : 'Adaugă cel puțin un competitor ca să pornești cercetarea.';
+    acts = btn('Pornește cercetarea');
+  } else if (j.local) {
+    line = cxMotorReady() ? 'Cererea n-a plecat încă.' : 'Motorul nu e conectat pe acest dispozitiv. Conectează-l din Automat, apoi apasă din nou.';
+    acts = btn('Pornește cercetarea') + '<button type="button" class="cx-btn cx-btn-quiet" data-action="cx-m-copy" data-job="'+cxA(j.id)+'">'+cxIco('copy')+'Copiază cererea</button>';
+  } else if (cxResearchBusy(j)) {
+    const wait = j.stare === 'trimis' ? (Date.now() - Date.parse(j.creat || j.act)) / 60000 : 0;
+    line = j.stare === 'trimis' ? 'Cerută ' + cxAgo(j.creat) + '. ' + (wait > 90 ? 'Mac-ul n-a luat-o încă: să fie pornit, cu aplicația Claude deschisă și Chrome logat pe Instagram.' : 'Claude o ia pe Mac în cel mult o oră.') : 'Claude analizează acum competitorii.';
+    acts = btn('Cercetare în lucru', true);
+  } else if (j.stare === 'eroare') {
+    line = j.eroare || 'Cercetarea s-a oprit.';
+    acts = btn('Pornește din nou');
+  } else {
+    const k = cxResearchCount(j.rez), left = cxFeedItems().length;
+    line = 'Gata ' + cxAgo(j.act) + ': ' + cxDe(k, 'idee nouă', 'idei noi') + '.';
+    acts = (left ? '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-comp-ideas">'+cxIco('next')+'Vezi ideile ('+left+')</button>' : '') +
+      '<button type="button" class="cx-btn'+(left ? ' cx-btn-quiet' : ' cx-btn-primary')+'" data-action="cx-comp-research"'+(n ? '' : ' disabled')+'>'+cxIco('bolt')+'Pornește din nou</button>';
+  }
+  const S = j && !j.local ? (CX_JOB_STATES[j.stare] || CX_JOB_STATES.trimis) : null;
+  return '<section class="cx-panel cx-research" aria-live="polite">' +
+    '<div class="cx-row" style="gap:8px;"><p class="cx-label cx-grow" style="margin:0;">Cercetarea competitorilor</p>'+(S ? '<span class="cx-research-st" style="--jc:'+S.color+'">'+cxE(S.label)+'</span>' : '')+'</div>' +
+    '<p class="cx-small cx-dim" style="margin:6px 0 10px;">'+cxE(line)+'</p><div class="cx-row cx-wrap" style="gap:8px;">'+acts+'</div></section>';
 }
 
 /* ---------- descrieri la butoane: țin mouse-ul 1,5 secunde pe un buton și apare ce face ---------- */
