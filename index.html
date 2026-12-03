@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v53';
+  var BUILD = 'v54';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1452,6 +1452,8 @@
   .cx-comp-fresh i{width:8px; height:8px; border-radius:50%; background:var(--cx-ok); flex-shrink:0;}
   .cx-comp-fresh.old{color:var(--cx-amber);}
   .cx-research{margin-top:12px;}
+  .cx-research-mini > .cx-grow{flex:1 1 220px;}
+  .cx-research-mini > .cx-row{flex:0 1 auto;}
   .cx-research-mini{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 14px; margin:0 0 12px; border:1px solid var(--cx-line, rgba(255,255,255,.08)); border-radius:14px; background:var(--cx-card, rgba(255,255,255,.03));}
   .cx-idea-post{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; margin-top:6px; border-radius:12px; border:1px solid var(--cx-line, rgba(255,255,255,.08)); background:transparent; color:inherit; cursor:pointer; font:inherit;}
   .cx-idea-post:hover{border-color:var(--fc);}
@@ -1873,7 +1875,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v53</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v54</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1904,7 +1906,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v53</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v54</p>
       </div>
     </div>
   </aside>
