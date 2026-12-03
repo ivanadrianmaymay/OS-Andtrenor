@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v54';
+  var BUILD = 'v56';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1452,6 +1452,22 @@
   .cx-comp-fresh i{width:8px; height:8px; border-radius:50%; background:var(--cx-ok); flex-shrink:0;}
   .cx-comp-fresh.old{color:var(--cx-amber);}
   .cx-research{margin-top:12px;}
+  .cx-st-types{display:flex; flex-direction:column; gap:8px;}
+  .cx-st-type{display:flex; align-items:center; gap:10px;}
+  .cx-st-type .cx-select{flex:1; min-width:0;}
+  .cx-st-n{flex-shrink:0; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; background:rgba(255,255,255,.07); color:var(--cx-dim);}
+  .cx-st-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px;}
+  .cx-st-acts .cx-btn{width:100%; min-height:46px; justify-content:center;}
+  .cx-st-job{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.04); border-left:3px solid var(--jc);}
+  .cx-st-job.bad{border-left-color:var(--cx-warn, #F2705B);}
+  .cx-st-job > .cx-grow{flex:1 1 200px;}
+  .cx-st-seq{margin-top:14px;}
+  .cx-st-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:14px;}
+  .cx-st-frames{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px;}
+  .cx-st-frame{display:flex; gap:10px; align-items:flex-start;}
+  .cx-st-frame .cx-st-n{margin-top:2px;}
+  .cx-st-label{display:block; font-size:12.5px; color:var(--cx-dim); margin:4px 0 6px; line-height:1.35;}
+  .cx-st-frame .cx-textarea{min-height:0; line-height:1.45;}
   .cx-research-mini > .cx-grow{flex:1 1 220px;}
   .cx-research-mini > .cx-row{flex:0 1 auto;}
   .cx-research-mini{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 14px; margin:0 0 12px; border:1px solid var(--cx-line, rgba(255,255,255,.08)); border-radius:14px; background:var(--cx-card, rgba(255,255,255,.03));}
@@ -1875,7 +1891,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v54</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v56</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1906,7 +1922,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v54</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v56</p>
       </div>
     </div>
   </aside>
@@ -9544,20 +9560,26 @@ function cxSheetHtml(){
   if (S.type === 'story') {
     const iso = S.date, seqs = (state.storyVault.items || []).filter(x => x.date === iso);
     const slots = normalizeStoryTypeSlots((state.calendar.dayStoryType || {})[iso] !== undefined ? state.calendar.dayStoryType[iso] : getEffectiveDayStoryType(iso));
-    let inner = '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">'+cxE(cxDateLong(iso))+'</p>';
-    inner += '<div class="cx-block"><h3 class="cx-h-sm" style="margin-bottom:10px;">Tipurile zilei</h3>' + slots.map((v, i) =>
-      '<select class="cx-select" data-cx="story-type" data-date="'+iso+'" data-slot="'+i+'" style="margin-top:'+(i ? 8 : 0)+'px;" aria-label="Tipul '+(i + 1)+'"><option value="">'+(i + 1)+'. Alege un tip</option>' +
-      STORY_DAY_TYPES.map(g => '<optgroup label="'+cxA(g.stage)+'">' + g.items.map(t => '<option value="'+cxA(t)+'"'+(t === v ? ' selected' : '')+'>'+cxE(t)+'</option>').join('') + '</optgroup>').join('') + '</select>').join('') +
-      '<div class="cx-row cx-wrap" style="gap:8px; margin-top:12px;"><button type="button" class="cx-btn cx-btn-primary cx-btn-sm" data-action="cx-story-gen" data-date="'+iso+'">'+cxIco('spark')+'Generează o secvență</button>' +
-      cxSafe(() => cxStoryAskBtns(iso), '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-story-ask" data-date="'+iso+'">'+cxIco('copy')+'Cere de la skill-ul de story</button>') + '</div>' + cxSafe(() => cxStoryJobHtml(iso), '') + '</div>';
-    inner += seqs.map(sq => '<div class="cx-block" id="story-block-'+sq.id+'"><div class="cx-block-head">' + (sq.fromClaude ? '<p class="cx-h-sm" style="margin:0;">'+cxIco('spark')+' '+cxE(sq.titlu || sq.arcName || 'De la Claude')+'<span class="cx-tiny cx-mute" style="font-weight:400;"> · de la Claude</span></p>' : '<select class="cx-select" data-cx="story-arc" data-id="'+sq.id+'" aria-label="Tipul secvenței" style="max-width:280px;">' +
-        STORY_ARCS.map(a => '<option value="'+cxA(a.name)+'"'+(a.name === sq.arcName ? ' selected' : '')+'>'+cxE(a.name)+'</option>').join('') + '</select>') +
-        '<div class="cx-row"><button type="button" class="cx-iconbtn" data-action="cx-story-copy" data-id="'+sq.id+'" aria-label="Copiază secvența">'+cxIco('copy')+'</button>' +
+    let inner = '<p class="cx-small cx-dim" style="margin:-6px 0 16px;">'+cxE(cxDateLong(iso))+'</p>';
+    inner += '<section class="cx-block cx-st-plan"><h3 class="cx-h-sm">Tipurile zilei</h3><p class="cx-tiny cx-mute" style="margin:2px 0 12px;">Până la trei. Claude scrie câte o secvență pentru fiecare.</p>' +
+      '<div class="cx-st-types">' + slots.map((v, i) =>
+      '<label class="cx-st-type"><span class="cx-st-n" aria-hidden="true">'+(i + 1)+'</span><select class="cx-select" data-cx="story-type" data-date="'+iso+'" data-slot="'+i+'" aria-label="Tipul '+(i + 1)+'"><option value="">Alege un tip</option>' +
+      STORY_DAY_TYPES.map(g => '<optgroup label="'+cxA(g.stage)+'">' + g.items.map(t => '<option value="'+cxA(t)+'"'+(t === v ? ' selected' : '')+'>'+cxE(t)+'</option>').join('') + '</optgroup>').join('') + '</select></label>').join('') + '</div>' +
+      cxSafe(() => cxStoryAskBtns(iso), '') + cxSafe(() => cxStoryJobHtml(iso), '') + '</section>';
+    inner += seqs.map(sq => {
+      const steps = sq.steps || [];
+      return '<section class="cx-block cx-st-seq" id="story-block-'+sq.id+'"><div class="cx-st-head">' + (sq.fromClaude
+        ? '<div class="cx-grow" style="min-width:0;"><p class="cx-h-sm" style="margin:0;">'+cxE(sq.titlu || sq.arcName || 'Story-uri')+'</p><p class="cx-tiny cx-mute" style="margin:2px 0 0;">'+cxIco('spark')+' de la Claude'+(sq.arcName && sq.arcName !== sq.titlu ? ' · ' + cxE(sq.arcName) : '')+' · '+cxDe(steps.length, 'cadru', 'cadre')+'</p></div>'
+        : '<select class="cx-select cx-grow" data-cx="story-arc" data-id="'+sq.id+'" aria-label="Tipul secvenței">' + STORY_ARCS.map(a => '<option value="'+cxA(a.name)+'"'+(a.name === sq.arcName ? ' selected' : '')+'>'+cxE(a.name)+'</option>').join('') + '</select>') +
+        '<div class="cx-row" style="gap:4px; flex-shrink:0;"><button type="button" class="cx-iconbtn" data-action="cx-story-copy" data-id="'+sq.id+'" aria-label="Copiază secvența">'+cxIco('copy')+'</button>' +
         '<button type="button" class="cx-iconbtn" data-action="cx-story-del" data-id="'+sq.id+'" aria-label="Șterge secvența">'+cxIco('trash')+'</button></div></div>' +
-        (sq.steps || []).map((st, k) => '<div class="cx-field" style="margin-top:'+(k ? 10 : 0)+'px;"><label class="cx-label"><span>'+(k + 1)+'. '+cxE(st.label)+'</span></label>' +
-          '<textarea class="cx-textarea" data-story="'+sq.id+'" data-storystep="'+st.key+'" rows="2" style="min-height:58px;">'+cxE(st.text || '')+'</textarea></div>').join('') +
-      '</div>').join('');
-    if (!seqs.length) inner += '<div class="cx-empty">Nicio secvență încă. Alege tipurile și apasă „Generează”.</div>';
+        '<ol class="cx-st-frames">' + steps.map((st, k) => {
+          const rows = Math.min(6, Math.max(2, Math.ceil(String(st.text || '').length / 38)));
+          return '<li class="cx-st-frame"><span class="cx-st-n" aria-hidden="true">'+(k + 1)+'</span><div class="cx-grow" style="min-width:0;"><label class="cx-st-label" for="st-'+sq.id+'-'+k+'">'+cxE(String(st.label || '').replace(/^Cadrul\s*\d+\s*:\s*/i, '') || ('Cadrul ' + (k + 1)))+'</label>' +
+            '<textarea id="st-'+sq.id+'-'+k+'" class="cx-textarea" data-story="'+sq.id+'" data-storystep="'+st.key+'" rows="'+rows+'">'+cxE(st.text || '')+'</textarea></div></li>';
+        }).join('') + '</ol></section>';
+    }).join('');
+    if (!seqs.length) inner += '<div class="cx-empty">Nicio secvență încă. Alege tipurile și apasă „Cere de la Claude”.</div>';
     inner += cxSafe(() => cxStoryPromoHtml(iso), '');
     return cxModal('Story-uri', inner);
   }
@@ -11883,24 +11905,30 @@ function cxStoryImport(job, d){
 }
 function cxStoryAskBtns(iso){
   const last = cxStoryJobs(iso)[0], busy = cxStoryBusy(last);
-  return '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-story-claude" data-date="'+iso+'"'+(busy ? ' disabled' : '')+'>'+cxIco('bolt')+(busy ? 'Claude scrie story-urile…' : 'Cere de la Claude')+'</button>' +
-    (cxMotorReady() ? '' : '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-story-ask" data-date="'+iso+'">'+cxIco('copy')+'Copiază cererea</button>');
+  return '<div class="cx-st-acts"><button type="button" class="cx-btn cx-btn-primary" data-action="cx-story-claude" data-date="'+iso+'"'+(busy ? ' disabled' : '')+'>'+cxIco('bolt')+(busy ? 'Claude scrie…' : 'Cere de la Claude')+'</button>' +
+    '<button type="button" class="cx-btn" data-action="cx-story-gen" data-date="'+iso+'">'+cxIco('spark')+'Din șabloane</button></div>' +
+    '<p class="cx-tiny cx-mute" style="margin:8px 2px 0;">Claude le scrie pe vocea ta, în câteva minute. Șabloanele apar pe loc.' +
+    (cxMotorReady() ? '' : ' <button type="button" class="cx-linkbtn" data-action="cx-story-ask" data-date="'+iso+'">Copiază cererea</button>') + '</p>';
 }
 function cxStoryJobHtml(iso){
   const j = cxStoryJobs(iso)[0]; if (!j || j.stare === 'anulat') return '';
   let t = '', bad = false;
   if (j.local) t = cxMotorReady() ? 'Cererea n-a plecat încă. Apasă din nou „Cere de la Claude”.' : 'Motorul nu e conectat pe acest dispozitiv: cererea s-a copiat, o lipești tu în Claude.';
-  else if (j.stare === 'trimis') { const w = (Date.now() - Date.parse(j.creat || j.act)) / 60000; t = 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (w > 15 ? 'Motorul n-a pornit încă: Mac-ul să fie deschis, cu aplicația Claude deschisă.' : 'Motorul pornește acum pe Mac. Story-urile apar aici în câteva minute.') : 'Așteaptă pornirea motorului. Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis.'); }
+  else if (j.stare === 'trimis') { const w = (Date.now() - Date.parse(j.creat || j.act)) / 60000; t = 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (w > 15 ? 'Motorul n-a pornit încă: Mac-ul să fie deschis, cu aplicația Claude deschisă.' : 'Motorul pornește acum pe Mac.') : 'Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis.'); }
   else if (j.stare === 'in-lucru') t = 'Claude scrie acum story-urile.';
   else if (j.stare === 'eroare') { t = j.eroare || 'Cererea s-a oprit. Apasă din nou „Cere de la Claude”.'; bad = true; }
-  else if (j.stare === 'gata') { const n = (j.rez && j.rez.secventeN) || 0; t = n ? 'Gata ' + cxAgo(j.act) + ': ' + cxDe(n, 'secvență de la Claude', 'secvențe de la Claude') + ', mai jos.' : 'Claude a terminat ' + cxAgo(j.act) + ', dar n-a trimis secvențe.'; }
-  return t ? '<p class="cx-small '+(bad ? 'cx-warn' : 'cx-dim')+'" style="margin:10px 0 0;" aria-live="polite">'+cxE(t)+'</p>' + (j.stare === 'trimis' && !j.local && !cxMotorDirect() ? '<div style="margin-top:8px;">'+cxMotorRunBtn()+'</div>' : '') : '';
+  else if (j.stare === 'gata') { const n = (j.rez && j.rez.secventeN) || 0; t = n ? 'Gata ' + cxAgo(j.act) + ': ' + cxDe(n, 'secvență', 'secvențe') + ' mai jos.' : 'Claude a terminat ' + cxAgo(j.act) + ', dar n-a trimis secvențe.'; }
+  if (!t) return '';
+  const S = j.local ? null : (CX_JOB_STATES[j.stare] || CX_JOB_STATES.trimis);
+  const run = j.stare === 'trimis' && !j.local && !cxMotorDirect() ? cxMotorRunBtn() : '';
+  return '<div class="cx-st-job'+(bad ? ' bad' : '')+'" style="--jc:'+(S ? S.color : 'var(--cx-dim)')+'" aria-live="polite"><div class="cx-grow" style="min-width:0;">' +
+    (S ? '<span class="cx-research-st">'+cxE(S.label)+'</span>' : '') + '<p class="cx-small" style="margin:6px 0 0;">'+cxE(t)+'</p></div>' + (run ? '<div style="flex-shrink:0;">'+run+'</div>' : '') + '</div>';
 }
 
 function cxMotorDirect(){ const s = cxSecret(); return !!(s && s.fire && s.fireTok); }
 
 /* motorul nu are program orar și nici pornire prin API (sarcina de pe Mac nu o permite): butonul duce la pagina sarcinii, unde apeși „Run now” */
-const CX_MOTOR_TASK_URL = 'https://claude.ai/scheduled-task/trig_014LhnhSM5gNhUp2ntD1YRfy';
+const CX_MOTOR_TASK_URL = 'https://claude.ai/scheduled-task/trig_01PWQ2RTGXiVnwW2sBQxZKym';
 function cxMotorRunBtn(){ return cxMotorDirect() ? '' : '<a class="cx-btn cx-btn-sm cx-btn-primary" href="'+CX_MOTOR_TASK_URL+'" target="_blank" rel="noopener">'+cxIco('play')+'Pornește motorul</a>'; }
 
 /* =========================================================
