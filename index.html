@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v56';
+  var BUILD = 'v58';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1189,6 +1189,11 @@
   .cx-frame.warn .cx-frame-step{color:var(--cx-bad);}
   .cx-frame-foot .cx-rail{margin-top:2px;}
   .cx-slot.warn{border-color:rgba(242,112,91,.45);}
+  .cx-slot-w{position:relative; display:flex; min-width:0;}
+  .cx-slot-w > .cx-slot{flex:1; min-width:0; padding-right:34px;}
+  .cx-slot-x{position:absolute; right:3px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:9px; border:0; background:transparent; color:var(--cx-mute); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; z-index:1;}
+  .cx-slot-x:hover, .cx-slot-x:focus-visible{background:rgba(242,112,91,.14); color:var(--cx-bad, #F2705B);}
+  .cx-slot-x .cx-g{width:15px; height:15px;}
 
   .cx-btn-warn{color:var(--cx-bad); border-color:rgba(242,112,91,.4);}
   .cx-btn-warn:hover{background:rgba(242,112,91,.08); border-color:rgba(242,112,91,.55);}
@@ -1891,7 +1896,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v56</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v58</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1922,7 +1927,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v56</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v58</p>
       </div>
     </div>
   </aside>
@@ -8325,8 +8330,9 @@ function cxSlotHtml(fmt, p, iso){
   const hint = si === 3 ? 'Postat' : n.tone === 'wait' ? 'La Claude' : 'Urmează: ' + n.label;
   const ref = cxSafe(() => cxRefOf(p), null);
   const psel = cxPostSel ? cxPostSel.has(p.id) : null;
-  return '<button type="button" class="cx-slot'+(si === 3 ? ' posted' : '')+(n.tone === 'warn' ? ' warn' : '')+(psel ? ' sel' : '')+'" style="--fc:'+PF.color+'" data-action="'+(cxPostSel ? 'cx-psel-pick' : 'cx-open')+'"'+(cxPostSel ? ' aria-pressed="'+(psel ? 'true' : 'false')+'"' : '')+' data-id="'+p.id+'" draggable="true" data-drag-id="'+p.id+'" data-drop-date="'+iso+'" data-drop-format="'+fmt+'" title="'+cxA(cxTitle(p) + ' · ' + hint + (ref ? ' · de la @' + ref.handle : '') + (cxSafe(() => cxSeriesOfPost(p), null) ? ' · seria ' + cxSeriesOfPost(p).name : ''))+'" aria-label="'+cxA(cxTitle(p) + '. ' + hint + (ref ? '. Luată de la @' + ref.handle : ''))+'">' +
-    cxGlyph(cxFmt(p))+'<span class="t">'+cxE(cxTitle(p))+'</span>'+(ref ? '<span class="cx-slot-ref" aria-hidden="true">@</span>' : '')+cxRailHtml(n, PF.color, 'mini')+'</button>';
+  const del = cxPostSel ? '' : '<button type="button" class="cx-slot-x" data-action="cx-post-del" data-id="'+p.id+'" aria-label="'+cxA('Șterge „' + cxTitle(p) + '” din plan')+'">'+cxIco('x')+'</button>';
+  return (del ? '<div class="cx-slot-w">' : '') + '<button type="button" class="cx-slot'+(si === 3 ? ' posted' : '')+(n.tone === 'warn' ? ' warn' : '')+(psel ? ' sel' : '')+'" style="--fc:'+PF.color+'" data-action="'+(cxPostSel ? 'cx-psel-pick' : 'cx-open')+'"'+(cxPostSel ? ' aria-pressed="'+(psel ? 'true' : 'false')+'"' : '')+' data-id="'+p.id+'" draggable="true" data-drag-id="'+p.id+'" data-drop-date="'+iso+'" data-drop-format="'+fmt+'" title="'+cxA(cxTitle(p) + ' · ' + hint + (ref ? ' · de la @' + ref.handle : '') + (cxSafe(() => cxSeriesOfPost(p), null) ? ' · seria ' + cxSeriesOfPost(p).name : ''))+'" aria-label="'+cxA(cxTitle(p) + '. ' + hint + (ref ? '. Luată de la @' + ref.handle : ''))+'">' +
+    cxGlyph(cxFmt(p))+'<span class="t">'+cxE(cxTitle(p))+'</span>'+(ref ? '<span class="cx-slot-ref" aria-hidden="true">@</span>' : '')+cxRailHtml(n, PF.color, 'mini')+'</button>' + (del ? del + '</div>' : '');
 }
 
 /* ---------- PLAN ---------- */
@@ -9534,7 +9540,8 @@ function cxSheetHtml(){
   if (S.type === 'feed') {
     const items = cxFeedItems(), accs = cxFeedAccounts();
     let inner = '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">Idei validate de Claude: durere confirmată în comunitățile din România, verificate științific. Cele cu dată intră direct cu textele scrise.</p>';
-    if (items.length) inner += '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-feed-all" style="width:100%; margin-bottom:12px; min-height:46px;">'+cxIco('check')+'Pune toate '+items.length+' în plan</button>';
+    if (items.length) inner += '<div class="cx-st-acts" style="margin:0 0 12px;"><button type="button" class="cx-btn cx-btn-primary" data-action="cx-feed-all">'+cxIco('check')+'Toate '+items.length+' în plan</button>' +
+      '<button type="button" class="cx-btn" data-action="cx-feed-all-bank">'+cxIco('plus')+'Toate doar în idei</button></div>';
     inner += items.map(it => {
       const f = CX_FORMATS[it.format] ? it.format : 'talkinghead', F = CX_FORMATS[f];
       const d = cxFirstFree(f, it.date);
@@ -10531,6 +10538,15 @@ function cxFeedAll(){
   renderStudio();
   toast(roCount(n, 'postare pusă în plan', 'postări puse în plan') + ', cu textele scrise');
 }
+function cxFeedAllBank(){
+  const items = cxFeedItems(); if (!items.length) return;
+  pushUndo();
+  let n = 0; items.forEach(it => { cxFeedTake(it.id, false); n++; });
+  saveKey('content', state.content); cxSave(false);
+  if (!cxFeedAccounts().length) cxSheet = null;
+  renderStudio();
+  if (typeof cxToastUndo === 'function') cxToastUndo(roCount(n, 'idee pusă în bancă', 'idei puse în bancă') + ', cu textele scrise'); else toast(roCount(n, 'idee pusă în bancă', 'idei puse în bancă'));
+}
 function cxFeedAccs(add){
   const accs = cxFeedAccounts(), s = cxStore();
   pushUndo();
@@ -10565,6 +10581,13 @@ function cxClick(action, el, e){
     case 'cx-view': cxView = d.view; if (cxView !== 'idei') cxIdeaSel = null; if (cxView !== 'plan') cxPostSel = null; renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' }); return;
     case 'cx-dismiss-new': try { localStorage.setItem('osa_seen_v44', '1'); localStorage.setItem('osa_seen_v43', '1'); localStorage.setItem('osa_seen_v42', '1'); localStorage.setItem('osa_seen_v39', '1'); localStorage.setItem('osa_seen_v38', '1'); localStorage.setItem('osa_seen_v37', '1'); localStorage.setItem('osa_seen_v24', '1'); } catch(err) {} renderStudio(); return;
     case 'cx-open': cxOpen(d.id); return;
+    case 'cx-post-del': {
+      const dp = cxPost(d.id); if (!dp) return;
+      pushUndo(); state.calendar.posts = state.calendar.posts.filter(x => x.id !== dp.id); saveKey('calendar', state.calendar);
+      renderStudio();
+      if (typeof cxToastUndo === 'function') cxToastUndo('Am șters „' + String(cxTitle(dp)).slice(0, 40) + '” din plan. Ideea rămâne în bancă.'); else toast('Postarea e ștearsă');
+      return;
+    }
     case 'cx-close': cxClose(); return;
     case 'cx-pick': cxSheet = { type: 'pick', date: d.date, format: d.format }; cxRenderRoot(); return;
     case 'cx-pick-all': if (cxSheet) cxSheet.all = true; cxRenderRoot(); return;
@@ -10607,6 +10630,7 @@ function cxClick(action, el, e){
     case 'cx-feed': cxSheet = { type: 'feed' }; cxRenderRoot(); return;
     case 'cx-feed-plan': case 'cx-feed-bank': case 'cx-feed-skip': cxFeedAction(action, d.id); return;
     case 'cx-feed-all': cxFeedAll(); return;
+    case 'cx-feed-all-bank': cxFeedAllBank(); return;
     case 'cx-feed-accs': cxFeedAccs(true); return;
     case 'cx-feed-accs-skip': cxFeedAccs(false); return;
     case 'cx-week': cxWeek += (+d.step || 0); renderStudio(); return;
@@ -14496,6 +14520,7 @@ const CX_TIPS = {
   'cx-move-date': 'Mută postarea pe ziua aleasă.',
   'cx-dup': 'Face o copie a postării pe mâine.',
   'cx-del': 'Șterge postarea. Poți anula imediat după.',
+  'cx-post-del': 'Scoate postarea din plan. Ideea rămâne în bancă; poți anula imediat după.',
   'cx-next-status': 'Trece postarea la starea următoare.',
   'cx-status': 'Schimbă starea postării.',
   'cx-status-pick': 'Alege starea aleasă pentru postare.',
@@ -14544,6 +14569,7 @@ const CX_TIPS = {
   'cx-feed-bank': 'Pune ideea lui Claude în banca de idei, pentru mai târziu.',
   'cx-feed-skip': 'Sari peste ideea respectivă. Nu mai apare.',
   'cx-feed-all': 'Pune în plan toate ideile noi de la Claude.',
+  'cx-feed-all-bank': 'Pune toate ideile noi de la Claude în banca de idei, fără să le programezi.',
   'cx-feed-accs': 'Ia lista de competitori trimisă de Claude.',
   'cx-feed-accs-skip': 'Păstrează lista ta de competitori.',
   'cx-add-idea': 'Adaugă ideea în bancă.',
