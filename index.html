@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v66';
+  var BUILD = 'v67';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1953,7 +1953,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v66</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v67</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1984,7 +1984,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v66</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v67</p>
       </div>
     </div>
   </aside>
@@ -11470,7 +11470,7 @@ function cxJobFromIssue(is){
   const td = /(\d{4}-\d{2}-\d{2})/.exec(titlu);
   if (tip === 'trial' && td) titlu = 'Trial reels, ' + cxDateShort(td[1]);
   const sd = tip === 'story' && req.story && req.story.data ? req.story.data : undefined;
-  return { id: req.jobId, tip: tip, postId: (req.postare && req.postare.id && cxPost(req.postare.id)) ? req.postare.id : null, titlu: titlu || CX_JOB_TYPES[tip],
+  return { id: req.jobId, tip: tip, postId: (req.postare && req.postare.id) || null, postSnap: req.postare || null, titlu: titlu || CX_JOB_TYPES[tip],
     fmt: (req.postare && req.postare.format) || '', stare: 'trimis', pas: (CX_JOB_STEPS[tip] || [['lucru']])[0][0], issue: is.number, url: is.html_url || '',
     creat: is.created_at, act: is.updated_at, rez: Object.assign({}, req.rezultat || {}, req.trial ? { trial: req.trial } : {}), eroare: '', nc: 0, local: false, deLaMotor: true,
     istoric: [{ t: is.created_at, stare: 'trimis', pas: (CX_JOB_STEPS[tip] || [['lucru']])[0][0], text: 'Creat de motor' }], storyDate: sd };
@@ -11554,6 +11554,14 @@ async function cxMotorSync(force){
       if (st && st !== job.stare && !(st === 'gata' && job.stare === 'anulat')) { job.stare = st; changed = true; }
       if (job.url !== is.html_url) { job.url = is.html_url || job.url; changed = true; }
       job.act = is.updated_at || job.act;
+    }
+    // v67: caruselele cu slide-uri se leagă de postarea lor; dacă postarea lipsește pe acest dispozitiv, o refac din cerere
+    for (const jc of m.jobs.filter(x => x && x.tip === 'carusel' && !x.local && x.issue && x.rez && (x.rez.imagini || x.rez.descriere) && x.stare !== 'anulat')) {
+      if (!jc.postSnap && !jc.snapTried) {
+        jc.snapTried = true;
+        try { const is = await cxGh('GET', '/repos/{repo}/issues/' + jc.issue); const rq = cxParseOsa(is && is.body).find(o => o.osa === 'cerere'); if (rq && rq.postare) { jc.postSnap = rq.postare; if (!jc.postId) jc.postId = rq.postare.id || null; } } catch(e) {}
+      }
+      if (cxSafe(() => cxCarEnsurePost(jc), false)) changed = true;
     }
     for (const jj of m.jobs.filter(x => x && x.tip === 'carusel' && x.pas === 'final' && x.stare === 'in-lucru' && !x.local && x.issue && (x.istoric || []).some(h => /^Aprobat/.test(h.text || '')))) {
       const cp = jj.postId ? cxPost(jj.postId) : null;
@@ -12200,6 +12208,36 @@ async function cxCarFinish(job){
     if (!job.istoric.some(x => x.stare === 'gata')) job.istoric.push({ t: new Date().toISOString(), stare: 'gata', pas: 'final', text: 'Caruselul e gata.' });
     return true;
   } catch(e) { return false; }
+}
+
+/* leagă rezultatul caruselului de postare: aceeași postare (după id), altfel o postare cu același titlu,
+   altfel o refac din cererea trimisă (zi, titlu, etapă), cu ideea din bancă (sau una nouă, dacă lipsește) */
+function cxCarEnsurePost(job){
+  const snap = job.postSnap || null;
+  let p = job.postId ? cxPost(job.postId) : null;
+  if (!p && snap && snap.titlu) p = (state.calendar.posts || []).find(x => cxFmt(x) === 'carusel' && String(cxTitle(x)).trim() === String(snap.titlu).trim()) || null;
+  let made = false;
+  if (!p) {
+    if (!snap || !snap.titlu) return false;
+    let found = null;
+    cxIdeas().forEach(x => { if (!found && String(x.it.text || '').trim() === String(snap.titlu).trim()) found = x; });
+    if (!found) {
+      const stage = snap.etapa || 'TOFU', pillar = CX_STAGE_PILLAR[stage] || allIdeaCategories()[0].id;
+      state.content.ideas[pillar] = state.content.ideas[pillar] || [];
+      const it = { id: uid(), text: String(snap.titlu), format: 'carusel', stage: stage, src: 'claude' };
+      state.content.ideas[pillar].push(it); found = { it: it, pillar: pillar };
+      saveKey('content', state.content);
+    }
+    p = cxPostFromIdea(found.it, found.pillar, snap.data || todayISO());
+    if (snap.id && !cxPost(snap.id)) p.id = snap.id;
+    state.calendar.posts.push(p); made = true;
+  }
+  const already = p.car && p.car.jobId === job.id && p.car.imagini && p.car.imagini.length;
+  job.postId = p.id;
+  if (already && !made) return false;
+  cxCarApply(p, job.rez || {}, job.act, job.id);
+  saveKey('calendar', state.calendar);
+  return true;
 }
 
 /* =========================================================
