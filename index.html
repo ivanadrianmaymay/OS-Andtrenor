@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v61';
+  var BUILD = 'v62';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1946,7 +1946,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v61</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v62</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1977,7 +1977,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v61</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v62</p>
       </div>
     </div>
   </aside>
@@ -8206,6 +8206,8 @@ function renderStudio(){
   else if (cxView === 'rezultate') body = cxRezultateHtml();
   else if (cxView === 'competitori') body = cxSafe(cxCompHtml, '<div class="cx-panel cx-empty">Lista nu s-a putut încărca.</div>');
   else body = cxAziHtml();
+  const keepY = (renderStudio._view === cxView && renderStudio._tab === activeTab) ? window.scrollY : null;
+  renderStudio._view = cxView; renderStudio._tab = activeTab;
   el.innerHTML = '<div class="cx">' +
     '<h1 class="cx-sr">Conținut</h1>' +
     '<nav class="cx-nav" aria-label="Secțiunile de conținut">' + nav.map(n =>
@@ -8213,8 +8215,11 @@ function renderStudio(){
     '</nav>' + body + '</div>';
   if (cxView === 'plan') cxBindDnD();
   const on = el.querySelector('.cx-nav button.on');
-  if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {} }
   const nv = el.querySelector('.cx-nav');
+  // v61: tabul ales se aduce în vedere doar pe orizontală, în bara de taburi; pagina nu mai sare sus
+  if (on && nv) { const l = on.offsetLeft, r = l + on.offsetWidth; if (l < nv.scrollLeft) nv.scrollLeft = l - 8; else if (r > nv.scrollLeft + nv.clientWidth) nv.scrollLeft = r - nv.clientWidth + 8; }
+  if (keepY !== null && Math.abs(window.scrollY - keepY) > 2) window.scrollTo(window.scrollX, keepY);
+  else if (keepY === null && window.scrollY > 0) window.scrollTo(window.scrollX, 0);
   if (nv) { const f = () => nv.classList.toggle('at-end', nv.scrollLeft + nv.clientWidth >= nv.scrollWidth - 4); nv.addEventListener('scroll', f, { passive: true }); f(); }
   cxRenderRoot();
 }
