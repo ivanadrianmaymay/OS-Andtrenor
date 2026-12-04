@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v58';
+  var BUILD = 'v59';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1377,8 +1377,39 @@
   .cx-comp-item.paused .cx-comp{opacity:.55;}
   .cx-comp{display:flex; align-items:center; gap:12px; padding:12px 10px 12px 14px;}
   .cx-comp-av{width:40px; height:40px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; color:var(--cx-chalk); background:rgba(237,234,228,.06); box-shadow:inset 0 0 0 2px var(--pc);}
+  img.cx-comp-av{object-fit:cover; box-shadow:0 0 0 2px var(--pc); width:44px; height:44px;}
+  .cx-comp-at{font-weight:500; color:var(--cx-dim); font-size:.9em;}
+  .cx-comp-prof{padding:0 14px 12px;}
+  .cx-comp-bio{margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--cx-chalk); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+  .cx-comp-facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:0 0 10px;}
+  .cx-comp-facts > div{background:rgba(255,255,255,.035); border-radius:10px; padding:8px 10px;}
+  .cx-comp-facts dt{font-size:11.5px; color:var(--cx-mute); margin:0 0 2px;}
+  .cx-comp-facts dd{margin:0; font-size:13px; line-height:1.35;}
+  .cx-comp-mix{margin:0 0 12px;}
+  .cx-comp-mix .bar{display:flex; height:8px; border-radius:6px; overflow:hidden; gap:2px;}
+  .cx-comp-mix .leg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; font-size:12px; color:var(--cx-dim);}
+  .cx-comp-mix .leg b{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; vertical-align:0;}
+  .cx-comp-take{border:1px solid rgba(232,176,75,.28); background:rgba(232,176,75,.06); border-radius:12px; padding:10px 12px;}
+  .cx-comp-take-h{margin:0 0 4px; font-weight:700; font-size:13px; color:var(--cx-orange, #E2774A);}
+  .cx-comp-take-i{display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid var(--cx-line);}
+  .cx-comp-take-h + .cx-comp-take-i{border-top:0;}
+  .cx-comp-take-i .t{margin:0; font-weight:600; font-size:13.5px; line-height:1.35;}
+  .cx-comp-take-i .m{margin:3px 0 0; font-size:12.5px; color:var(--cx-dim); line-height:1.4;}
+  .cx-comp-avoid{margin:10px 0 0; font-size:12.5px; color:var(--cx-dim);}
+  .cx-comp-grow{display:flex; align-items:center; gap:14px; margin:8px 0 6px;}
+  .cx-comp-grow-n{margin:2px 0 0; font-size:20px; font-weight:700;} .cx-comp-grow-n.up{color:var(--cx-ok);} .cx-comp-grow-n.down{color:var(--cx-bad, #F2705B);}
+  .cx-comp-spark{flex:1; height:44px; color:var(--cx-ok); min-width:0;}
+  .cx-comp-tl{list-style:none; margin:6px 0 0; padding:0;}
+  .cx-comp-tl li{display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--cx-line); font-size:12.5px;}
+  .cx-comp-tl .d{flex-shrink:0; width:52px; color:var(--cx-mute);}
+  .cx-comp-tl .b, .cx-comp-tl .o{display:block; color:var(--cx-dim); margin-top:2px;}
+  .cx-comp-now{margin-top:12px;}
+  .cx-comp-now-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;}
+  .cx-comp-now-cols ul{margin:4px 0 0; padding-left:18px; font-size:13px; line-height:1.45;}
+  .cx-comp-now-h{margin:0; font-size:12px; font-weight:700; color:var(--cx-dim);}
+  .cx-comp-now-h.ok{color:var(--cx-ok);} .cx-comp-now-h.no{color:var(--cx-bad, #F2705B);}
   .cx-comp-h{margin:0; font-weight:600; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .cx-comp-m{margin:2px 0 0; font-size:12.5px; color:var(--cx-mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cx-comp-m{margin:2px 0 0; font-size:12.5px; color:var(--cx-mute); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.35;}
   .cx-comp-m b{color:var(--cx-amber); font-weight:600;}
   .cx-comp-acts{display:flex; gap:2px; flex-shrink:0;}
   .cx-comp-issue{display:flex; gap:10px; padding:10px 14px 12px; background:rgba(244,183,64,.07); border-top:1px solid rgba(244,183,64,.25); font-size:13px; color:var(--cx-chalk);}
@@ -1896,7 +1927,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v58</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v59</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1927,7 +1958,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v58</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v59</p>
       </div>
     </div>
   </aside>
@@ -8145,10 +8176,9 @@ function renderStudio(){
   cxMotorLoop();
   if (cxView === 'automat' || ((cxView === 'competitori' || cxView === 'idei') && typeof cxResearchBusy === 'function' && cxResearchBusy(cxResearchLast()))) cxMotorSync(false);
   const nav = [
-    ['azi', 'Azi', 0], ['plan', 'Plan', 0], ['idei', 'Idei', feedN], ['filmare', 'Filmare', 0], ['automat', 'Automat', cxJobsPending()], ['rezultate', 'Rezultate', 0],
+    ['azi', 'Azi', 0], ['plan', 'Plan', 0], ['idei', 'Idei', feedN], ['competitori', 'Competitori', cxSafe(cxCompIssues, 0)], ['filmare', 'Filmare', 0], ['automat', 'Automat', cxJobsPending()], ['rezultate', 'Rezultate', 0],
   ];
-  // v44: Competitori nu mai e tab fix; apare doar când ești acolo sau când un nume are o problemă (îl deschizi din Setări conținut sau din căutare)
-  { const ci = cxSafe(cxCompIssues, 0); if (cxView === 'competitori' || ci) nav.push(['competitori', 'Competitori', ci]); }
+  // v59: Competitori e din nou tab fix, imediat după Idei
   let body = '';
   if (cxView === 'plan') body = cxPlanHtml();
   else if (cxView === 'automat') body = cxAutomatHtml();
@@ -13979,6 +14009,7 @@ function cxCompHtml(){
     '<div class="cx-seg" role="group" aria-label="Platforma">' + Object.keys(CX_COMP_PLAT).map(k => '<button type="button" class="'+(cxCompPlat === k ? 'on' : '')+'" data-action="cx-comp-plat" data-plat="'+k+'" aria-pressed="'+(cxCompPlat === k ? 'true' : 'false')+'">'+CX_COMP_PLAT[k].label+'</button>').join('') + '</div>' +
     '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-comp-add">'+cxIco('plus')+'Adaugă</button></div>' +
     '</section>';
+  h += cxSafe(cxCompNowHtml, '');
   const top = cxSafe(cxCompTopHtml, '');
   h += top || '';
   h += '<div class="cx-comp-sum"><span><b>'+active+'</b> '+(active === 1 ? 'urmărit' : 'urmăriți')+'</span>' + (list.length - active ? '<span><b>'+(list.length - active)+'</b> în pauză</span>' : '') +
@@ -13999,9 +14030,9 @@ function cxCompRowHtml(c){
   const P = CX_COMP_PLAT[c.plat] || CX_COMP_PLAT.instagram, st = cxCompState(c);
   const init = (String(c.name || c.handle || '?').replace(/[^A-Za-zĂÂÎȘȚăâîșț0-9]/g, '').charAt(0) || '?').toUpperCase();
   let h = '<div class="cx-comp-item'+(c.paused ? ' paused' : '')+(st.issues.length ? ' bad' : '')+'" id="cx-comp-'+c.id+'"><div class="cx-comp">' +
-    '<span class="cx-comp-av" style="--pc:'+P.color+'">'+cxE(init)+'</span>' +
-    '<div class="cx-grow" style="min-width:0;"><p class="cx-comp-h">@'+cxE(c.handle || '(fără nume)')+'</p>' +
-    '<p class="cx-comp-m">'+cxE([P.label, c.name, c.note].filter(Boolean).join(', '))+(c.paused ? ', <b>în pauză</b>' : '')+'</p>' +
+    cxCompAvHtml(c, init, P) +
+    '<div class="cx-grow" style="min-width:0;"><p class="cx-comp-h">'+(cxCompProf(c) && cxCompProf(c).nume ? cxE(cxCompProf(c).nume) + ' <span class="cx-comp-at">@'+cxE(c.handle)+'</span>' : '@'+cxE(c.handle || '(fără nume)'))+'</p>' +
+    '<p class="cx-comp-m">'+cxE(cxCompStatLine(c) || [P.label, c.name, c.note].filter(Boolean).join(', '))+(c.paused ? ', <b>în pauză</b>' : '')+'</p>' +
     (() => { const h = String(c.handle || '').toLowerCase(); if (!h) return '';
       const mine = x => { const r = cxSafe(() => cxRefOf(x), null); return !!(r && String(r.handle).toLowerCase() === h); };
       const ni = cxIdeas().filter(x => mine(x.it)).length, np = (state.calendar.posts || []).filter(mine).length;
@@ -14015,7 +14046,9 @@ function cxCompRowHtml(c){
       '<button type="button" class="cx-iconbtn cx-comp-del" data-action="cx-comp-del" data-id="'+c.id+'" aria-label="'+cxA('Șterge @' + (c.handle || ''))+'" title="Șterge (poți anula)">'+cxIco('trash')+'</button>' +
       '<button type="button" class="cx-iconbtn" data-action="cx-comp-edit" data-id="'+c.id+'" aria-label="'+cxA('Editează @' + (c.handle || ''))+'" title="Editează">'+cxIco('dots')+'</button>' +
     '</div></div>';
+  h += cxSafe(() => cxCompProfHtml(c), '');
   h += cxSafe(() => cxCompAnalizaHtml(c), '');
+  h += cxSafe(() => cxCompHistHtml(c), '');
   if (st.issues.length) {
     h += '<div class="cx-comp-issue">' + cxIco('alert') + '<div class="cx-grow"><ul>' + st.issues.map(i => '<li>'+cxE(i.t)+'</li>').join('') + '</ul>' +
       (st.fixes.length ? '<p class="cx-comp-fix">Corect ar fi '+st.fixes.map(f => '<b>@'+cxE(f)+'</b>').join(' sau ')+'.</p>' : '') +
@@ -14079,9 +14112,21 @@ function cxCompClick(action, el){
   }
   if (action === 'cx-comp-go') { cxSheet = null; if (activeTab !== 'calendar') switchTab('calendar'); cxView = 'competitori'; renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' }); return true; }
   if (action === 'cx-comp-research') { cxResearchStart(); return true; }
+  if (action === 'cx-comp-now') {
+    const rz = cxCompRezumat(), x = rz && Array.isArray(rz.de_facut) ? rz.de_facut[+el.dataset.i] : null; if (!x) return true;
+    cxCompAddIdea(String(x.titlu || x).trim(), (x.de_ce ? x.de_ce + ' ' : '') + 'Din cercetarea competitorilor.', x.format, x.handle ? { handle: String(x.handle).replace(/^@/, ''), plat: 'instagram', link: x.link } : null);
+    const st = cxStore(); st.compNow = st.compNow || []; st.compNow.push(String(x.titlu || x));
+    cxSave(false); renderStudio(); cxToastUndo('Pusă în banca de idei'); return true;
+  }
   if (action === 'cx-comp-ideas') { cxSheet = { type: 'feed' }; cxRenderRoot(); return true; }
   if (action === 'cx-comp-copy') { copyToClipboard(cxCompMd(), 'Lista e copiată. O lipești în competitori.md sau la Claude.'); return true; }
   if (!c) return action.indexOf('cx-comp-') === 0;
+  if (action === 'cx-comp-take') {
+    const pr = cxCompProf(c), x = pr && Array.isArray(pr.ce_iei) ? pr.ce_iei[+d.i] : null; if (!x) return true;
+    cxCompAddIdea(String(x.titlu || x).trim(), (x.cum ? x.cum + ' ' : '') + 'Luat de la @' + c.handle + '. Scrie-o pe unghiul tău.', x.format, { handle: c.handle, plat: c.plat, link: x.link });
+    const st = cxStore(); st.compIdeas = st.compIdeas || []; st.compIdeas.push(c.handle + ':iei:' + d.i);
+    cxSave(false); renderStudio(); cxToastUndo('Pusă în banca de idei'); return true;
+  }
   if (action === 'cx-comp-idea') {
     const an = cxCompAnaliza(c), x = an && an.top[+d.i]; if (!x) return true;
     const st = cxStore(); st.compIdeas = st.compIdeas || [];
@@ -14325,8 +14370,9 @@ function cxResearchMerge(){
   if (cxRemoteFeed && cxRemoteFeed.id !== 'cercetare-' + j.id && cur && Date.parse(at) <= cur) { cxResearchMerged = key; return false; }
   const ideas = (Array.isArray(f.ideas) ? f.ideas : []).filter(x => x && x.text).map((x, i) => Object.assign({}, x, { id: x.id ? String(x.id) : 'r_' + j.id + '_' + i }));
   const accounts = Array.isArray(f.accounts) && f.accounts.length ? f.accounts : ((cxRemoteFeed && cxRemoteFeed.accounts) || []);
-  cxRemoteFeed = { id: 'cercetare-' + j.id, generatedAt: at, ideas: ideas, accounts: accounts };
+  cxRemoteFeed = { id: 'cercetare-' + j.id, generatedAt: at, ideas: ideas, accounts: accounts, rezumat: f.rezumat && typeof f.rezumat === 'object' ? f.rezumat : null };
   cxResearchMerged = key;
+  cxSafe(() => cxCompRemember(cxRemoteFeed), 0);
   return true;
 }
 async function cxResearchStart(){
@@ -14385,6 +14431,130 @@ function cxIdeaPostsHtml(it){
       '<span class="cx-grow" style="min-width:0;"><span style="display:block; font-weight:600;" class="cx-clamp1">'+cxE(cxTitle(p))+'</span><span class="cx-tiny cx-dim">'+cxE([p.date ? cxDateShort(p.date) : 'fără zi', F.short || '', p.status || ''].filter(Boolean).join(' · '))+'</span></span>' +
       '<span class="cx-btn cx-btn-xs cx-btn-quiet" aria-hidden="true">'+cxIco('next')+'Editează</span></button>';
   }).join('');
+}
+
+/* ---------- v59: profil, istoric și ce iei de la fiecare competitor ----------
+   cercetarea trimite accounts[].profil = { nume, bio, urmaritori, postari, frecventa, nisa, oferta, lead_magnet, stil,
+   mix: {carusel, reel, ...} (procente), ce_iei: [{ titlu, cum, format }], ce_eviti, schimbari, avatar: data:image/jpeg;base64 (64 px) }
+   și feed.rezumat = { ce_merge: [], ce_nu: [], de_facut: [{ titlu, de_ce, format, handle }] }.
+   Aplicația păstrează ultimul profil și o poză (cxStore().compProf / compAv) și un istoric pe date (compHist). */
+function cxCompH(c){ return String((c && c.handle) || c || '').toLowerCase().replace(/^@/, '').trim(); }
+function cxCompNum(v){
+  if (typeof v === 'number') return v;
+  const m = String(v || '').replace(/\s/g, '').replace(',', '.').match(/^([\d.]+)\s*([kKmM]?)/); if (!m) return null;
+  let n = parseFloat(m[1]); if (isNaN(n)) return null;
+  if (/k/i.test(m[2])) n *= 1e3; if (/m/i.test(m[2])) n *= 1e6;
+  if (!m[2] && /^\d{1,3}(\.\d{3})+$/.test(m[1])) n = parseInt(m[1].replace(/\./g, ''), 10);
+  return Math.round(n);
+}
+function cxCompFmtN(n){ if (n == null || isNaN(n)) return ''; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',').replace(',0', '') + 'K' : String(n); }
+function cxCompRemember(feed){
+  if (!feed || !Array.isArray(feed.accounts)) return 0;
+  const st = cxStore(); st.compProf = st.compProf || {}; st.compAv = st.compAv || {}; st.compHist = st.compHist || {};
+  const day = String(feed.generatedAt || new Date().toISOString()).slice(0, 10); let n = 0;
+  feed.accounts.forEach(a => {
+    const h = cxCompH(a.handle); if (!h) return;
+    const pr = a.profil && typeof a.profil === 'object' ? Object.assign({}, a.profil) : null;
+    if (pr) {
+      if (typeof pr.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pr.avatar) && pr.avatar.length < 40000) st.compAv[h] = pr.avatar;
+      delete pr.avatar; pr.data = day; st.compProf[h] = pr;
+    }
+    const an = a.analiza || {}, best = Array.isArray(an.top) && an.top[0] ? an.top[0] : null;
+    const e = { d: day, f: pr ? cxCompNum(pr.urmaritori) : null, p: pr ? cxCompNum(pr.postari) : null, fr: pr ? (pr.frecventa || '') : '', obs: an.observatie || (pr && pr.schimbari) || '', best: best ? (best.subiect || '') : '' };
+    if (e.f == null && !e.obs && !e.best) return;
+    const list = (st.compHist[h] = (st.compHist[h] || []).filter(x => x.d !== day));
+    list.push(e); list.sort((x, y) => x.d.localeCompare(y.d)); if (list.length > 40) list.splice(0, list.length - 40); n++;
+  });
+  if (n) cxSave(false);
+  return n;
+}
+function cxCompProf(c){ const st = cxStore(); return (st.compProf || {})[cxCompH(c)] || null; }
+function cxCompHist(c){ const st = cxStore(); return ((st.compHist || {})[cxCompH(c)] || []).slice(); }
+function cxCompRezumat(){ return (typeof cxRemoteFeed !== 'undefined' && cxRemoteFeed && cxRemoteFeed.rezumat) || null; }
+function cxCompAvHtml(c, init, P){
+  const av = (cxStore().compAv || {})[cxCompH(c)];
+  return av ? '<img class="cx-comp-av img" style="--pc:'+P.color+'" src="'+cxA(av)+'" alt="" width="40" height="40" loading="lazy" />' : '<span class="cx-comp-av" style="--pc:'+P.color+'">'+cxE(init)+'</span>';
+}
+function cxCompStatLine(c){
+  const pr = cxCompProf(c), hist = cxCompHist(c); if (!pr && !hist.length) return '';
+  const f = pr ? cxCompNum(pr.urmaritori) : null, parts = [];
+  if (f != null) {
+    let s = cxCompFmtN(f) + ' urmăritori';
+    const prev = hist.filter(x => x.f != null && x.d < (pr.data || '9')).pop();
+    if (prev && prev.f != null && prev.f !== f) s += ' (' + (f > prev.f ? '+' : '−') + cxCompFmtN(Math.abs(f - prev.f)) + ' din ' + cxDateShort(prev.d) + ')';
+    parts.push(s);
+  }
+  if (pr && pr.frecventa) parts.push(String(pr.frecventa));
+  if (pr && pr.nisa) parts.push(String(pr.nisa));
+  return parts.join(' · ');
+}
+const CX_MIX_COLORS = { carusel: '#E8B04B', reel: '#E2774A', reels: '#E2774A', video: '#E2774A', poza: '#8FB7D9', foto: '#8FB7D9', story: '#C58BE0', live: '#79C29A' };
+function cxCompMixHtml(mix){
+  if (!mix || typeof mix !== 'object') return '';
+  const ks = Object.keys(mix).filter(k => Number(mix[k]) > 0); if (!ks.length) return '';
+  const tot = ks.reduce((a, k) => a + Number(mix[k]), 0) || 1;
+  return '<div class="cx-comp-mix" role="img" aria-label="'+cxA('Ce postează: ' + ks.map(k => k + ' ' + Math.round(mix[k] * 100 / tot) + '%').join(', '))+'">' +
+    '<div class="bar">' + ks.map(k => '<i style="flex:'+Number(mix[k])+'; background:'+(CX_MIX_COLORS[k.toLowerCase()] || '#9A968E')+'"></i>').join('') + '</div>' +
+    '<div class="leg">' + ks.map(k => '<span><b style="background:'+(CX_MIX_COLORS[k.toLowerCase()] || '#9A968E')+'"></b>'+cxE(k)+' '+Math.round(mix[k] * 100 / tot)+'%</span>').join('') + '</div></div>';
+}
+function cxCompProfHtml(c){
+  const pr = cxCompProf(c); if (!pr) return '';
+  const used = new Set(cxStore().compIdeas || []);
+  const chips = [['Vinde', pr.oferta], ['Magnet', pr.lead_magnet], ['Stil', pr.stil]].filter(x => x[1]);
+  let h = '<div class="cx-comp-prof">';
+  if (pr.bio) h += '<p class="cx-comp-bio">'+cxE(pr.bio)+'</p>';
+  if (chips.length) h += '<dl class="cx-comp-facts">' + chips.map(x => '<div><dt>'+x[0]+'</dt><dd>'+cxE(x[1])+'</dd></div>').join('') + '</dl>';
+  h += cxCompMixHtml(pr.mix);
+  const take = Array.isArray(pr.ce_iei) ? pr.ce_iei.filter(Boolean).slice(0, 4) : [];
+  if (take.length) h += '<div class="cx-comp-take"><p class="cx-comp-take-h">'+cxIco('spark')+' Ce iei de la el</p>' + take.map((x, i) => {
+    const t = typeof x === 'string' ? x : (x.titlu || ''), how = typeof x === 'string' ? '' : (x.cum || '');
+    return '<div class="cx-comp-take-i"><div class="cx-grow" style="min-width:0;"><p class="t">'+cxE(t)+'</p>'+(how ? '<p class="m">'+cxE(how)+'</p>' : '')+'</div>' +
+      (used.has(c.handle + ':iei:' + i) ? '<span class="cx-tiny cx-mute">în idei</span>' : '<button type="button" class="cx-btn cx-btn-xs" data-action="cx-comp-take" data-id="'+c.id+'" data-i="'+i+'">'+cxIco('plus')+'Idee</button>') + '</div>'; }).join('') + '</div>';
+  if (pr.ce_eviti) h += '<p class="cx-comp-avoid"><b>Ce nu copiezi:</b> '+cxE(pr.ce_eviti)+'</p>';
+  h += '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Din cercetarea din '+cxE(cxDateShort(pr.data || todayISO()))+'</p>';
+  return h + '</div>';
+}
+function cxCompSpark(pts){
+  const v = pts.map(x => x.f), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), W = 220, H = 44, span = mx - mn || 1;
+  const xy = v.map((n, i) => [Math.round(4 + i * (W - 8) / Math.max(1, v.length - 1)), Math.round(H - 6 - (n - mn) * (H - 12) / span)]);
+  return '<svg class="cx-comp-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+xy.map(p => p.join(',')).join(' ')+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    xy.map(p => '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="currentColor"/>').join('') + '</svg>';
+}
+function cxCompHistHtml(c){
+  const hist = cxCompHist(c); if (!hist.length) return '';
+  const pts = hist.filter(x => x.f != null);
+  let h = '<details class="cx-comp-an cx-comp-hist"><summary>Istoric <span class="cx-mute">('+cxDe(hist.length, 'cercetare', 'cercetări')+')</span></summary>';
+  if (pts.length >= 2) { const a = pts[0], b = pts[pts.length - 1], dlt = b.f - a.f;
+    h += '<div class="cx-comp-grow"><div><p class="cx-tiny cx-mute" style="margin:0;">Urmăritori din '+cxE(cxDateShort(a.d))+'</p><p class="cx-comp-grow-n '+(dlt >= 0 ? 'up' : 'down')+'">'+(dlt >= 0 ? '+' : '−')+cxE(cxCompFmtN(Math.abs(dlt)))+'</p></div>'+cxCompSpark(pts)+'</div>'; }
+  h += '<ol class="cx-comp-tl">' + hist.slice().reverse().slice(0, 8).map(x => '<li><span class="d">'+cxE(cxDateShort(x.d))+'</span><span class="cx-grow">' +
+    cxE([x.f != null ? cxCompFmtN(x.f) + ' urmăritori' : '', x.fr].filter(Boolean).join(' · ')) + (x.best ? '<span class="b">A mers: '+cxE(x.best)+'</span>' : '') + (x.obs ? '<span class="o">'+cxE(x.obs)+'</span>' : '') + '</span></li>').join('') + '</ol></details>';
+  return h;
+}
+function cxCompNowHtml(){
+  const rz = cxCompRezumat(); if (!rz) return '';
+  const done = new Set(cxStore().compNow || []);
+  const merge = Array.isArray(rz.ce_merge) ? rz.ce_merge.filter(Boolean).slice(0, 4) : [], nu = Array.isArray(rz.ce_nu) ? rz.ce_nu.filter(Boolean).slice(0, 3) : [];
+  const todo = Array.isArray(rz.de_facut) ? rz.de_facut.filter(Boolean).slice(0, 4) : [];
+  if (!merge.length && !todo.length) return '';
+  let h = '<section class="cx-panel cx-comp-now"><h3 class="cx-h-sm" style="margin:0 0 4px;">Ce merge acum în nișă</h3><p class="cx-tiny cx-mute" style="margin:0 0 12px;">Pe scurt, din ultima cercetare la toți competitorii.</p>';
+  if (merge.length || nu.length) h += '<div class="cx-comp-now-cols">' + (merge.length ? '<div><p class="cx-comp-now-h ok">Merge</p><ul>'+merge.map(x => '<li>'+cxE(x)+'</li>').join('')+'</ul></div>' : '') + (nu.length ? '<div><p class="cx-comp-now-h no">Nu merge</p><ul>'+nu.map(x => '<li>'+cxE(x)+'</li>').join('')+'</ul></div>' : '') + '</div>';
+  if (todo.length) h += '<p class="cx-comp-now-h" style="margin-top:14px;">Ce faci tu săptămâna asta</p>' + todo.map((x, i) => {
+    const t = typeof x === 'string' ? x : (x.titlu || ''), why = typeof x === 'string' ? '' : (x.de_ce || '');
+    return '<div class="cx-comp-take-i"><span class="cx-st-n" aria-hidden="true">'+(i + 1)+'</span><div class="cx-grow" style="min-width:0;"><p class="t">'+cxE(t)+'</p>'+(why ? '<p class="m">'+cxE(why)+'</p>' : '')+'</div>' +
+      (done.has(t) ? '<span class="cx-tiny cx-mute">în idei</span>' : '<button type="button" class="cx-btn cx-btn-xs cx-btn-primary" data-action="cx-comp-now" data-i="'+i+'">'+cxIco('plus')+'Idee</button>') + '</div>'; }).join('');
+  return h + '</section>';
+}
+function cxCompAddIdea(text, why, format, ref){
+  if (!text) return null;
+  const det = cxDetect(text + ' ' + (format || '')), fmt = /carusel/i.test(format || '') ? 'carusel' : /voice/i.test(format || '') ? 'voiceover' : /b-?roll/i.test(format || '') ? 'broll' : /talking|reel|video/i.test(format || '') ? 'talkinghead' : (det.format || 'carusel');
+  const stage = det.stage || 'TOFU', pillar = CX_STAGE_PILLAR[stage] || 'tehnic';
+  pushUndo();
+  state.content.ideas[pillar] = state.content.ideas[pillar] || [];
+  const it = { id: uid(), text: text, format: fmt, stage: stage, src: 'claude', why: why };
+  if (ref && ref.handle) it.ref = cxRefClean(ref);
+  state.content.ideas[pillar].push(it);
+  saveKey('content', state.content);
+  return it;
 }
 
 /* ---------- descrieri la butoane: țin mouse-ul 1,5 secunde pe un buton și apare ce face ---------- */
