@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v59';
+  var BUILD = 'v60';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1412,6 +1412,19 @@
   .cx-comp-m{margin:2px 0 0; font-size:12.5px; color:var(--cx-mute); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.35;}
   .cx-comp-m b{color:var(--cx-amber); font-weight:600;}
   .cx-comp-acts{display:flex; gap:2px; flex-shrink:0;}
+  .cx-comp-tog{cursor:pointer; border-radius:8px;}
+  .cx-comp-tog:focus-visible{outline:2px solid var(--cx-orange, #E2774A); outline-offset:3px;}
+  .cx-comp-chev .cx-g{transition:transform .2s ease;} .cx-comp-chev.on .cx-g{transform:rotate(180deg);}
+  .cx-comp-more{border-top:1px solid var(--cx-line); padding-top:12px;}
+  .cx-comp-avedit{display:flex; gap:12px; align-items:flex-start; margin-top:14px; padding:12px; border-radius:12px; background:rgba(255,255,255,.035);}
+  .cx-comp-avpick{width:56px; height:56px; border-radius:50%; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.06); cursor:pointer; color:var(--cx-dim);}
+  .cx-comp-avpick img{width:56px; height:56px; object-fit:cover;}
+  label.cx-btn{cursor:pointer;}
+  .cx-link-steps{margin:0; padding-left:20px; font-size:13.5px; line-height:1.5; color:var(--cx-chalk);}
+  .cx-link-steps li{margin-bottom:4px;}
+  .cx-link-pin{margin:0 0 16px; font-size:40px; font-weight:700; letter-spacing:.12em; font-variant-numeric:tabular-nums; text-align:center; padding:14px; border-radius:14px; background:rgba(255,255,255,.05);}
+  .cx-link-pinin{font-size:22px; letter-spacing:.2em; text-align:center; font-variant-numeric:tabular-nums;}
+  @media (prefers-reduced-motion: reduce){ .cx-comp-chev .cx-g{transition:none;} }
   .cx-comp-issue{display:flex; gap:10px; padding:10px 14px 12px; background:rgba(244,183,64,.07); border-top:1px solid rgba(244,183,64,.25); font-size:13px; color:var(--cx-chalk);}
   .cx-comp-issue > .cx-g{color:var(--cx-amber); width:18px; height:18px; flex-shrink:0; margin-top:1px;}
   .cx-comp-issue ul{margin:0; padding-left:16px; line-height:1.45;}
@@ -1927,7 +1940,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v59</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v60</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1958,7 +1971,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v59</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v60</p>
       </div>
     </div>
   </aside>
@@ -11651,6 +11664,7 @@ function cxAutomatHtml(){
   if (stale) h += '<div class="cx-panel cx-stale"><p class="cx-h-sm" style="margin:0 0 4px;">'+cxIco('alert')+'Claude n-a preluat cererea de '+cxE(cxDurata(stale.act))+'</p>' +
     '<p class="cx-small cx-dim" style="margin:0;">„'+cxE(stale.titlu)+'” așteaptă. Sarcina de pe Mac pornește din oră în oră, între 7 și 23. Verifică să fie MacBook-ul pornit și treaz, cu aplicația Claude deschisă.</p></div>';
   if (ready) h += cxMacHtml() + cxSyncCardHtml();
+  if (!ready) h += cxSafe(cxSyncJoinCardHtml, '');
   if (!ready) {
     const R = 'os-antrenor-motor';
     h += '<div class="cx-panel cx-setup"><p class="cx-h-sm">Ce mai lipsește, o singură dată</p>' +
@@ -12124,12 +12138,12 @@ async function cxSyncRun(manual){
     if (cxSyncAgain) { cxSyncAgain = false; setTimeout(() => cxSyncRun(false), 1500); }
   }
 }
-/* după o schimbare: urcă la 30 de secunde după ultima, dar cel mult o dată la 3 minute */
+/* v60: după o schimbare urcă la 8 secunde după ultima, dar cel mult o dată pe minut (înainte: 30 s / 3 min) */
 function cxSyncSchedule(){
   if (!cxSyncOn()) return;
   clearTimeout(cxSyncTimer);
   const since = Date.now() - (cxSyncMeta().lastPushAt || 0);
-  cxSyncTimer = setTimeout(() => cxSyncRun(false), Math.max(30000, 180000 - since));
+  cxSyncTimer = setTimeout(() => cxSyncRun(false), Math.max(8000, 60000 - since));
 }
 function cxSyncBoot(){
   if (cxSyncBoot.done) return;
@@ -12138,10 +12152,12 @@ function cxSyncBoot(){
   document.addEventListener('visibilitychange', () => {
     if (!cxSyncOn()) return;
     if (document.visibilityState === 'hidden') { if (cxSyncDirty()) cxSyncRun(false); }
-    else if (Date.now() - cxSyncLastTry > 20000) cxSyncRun(false);
+    else if (Date.now() - cxSyncLastTry > 10000) cxSyncRun(false);
   });
-  window.addEventListener('focus', () => { if (cxSyncOn() && Date.now() - cxSyncLastTry > 20000) cxSyncRun(false); });
-  cxSyncPoll = setInterval(() => { if (document.visibilityState === 'visible') cxSyncRun(false); }, 120000);
+  window.addEventListener('focus', () => { if (cxSyncOn() && Date.now() - cxSyncLastTry > 10000) cxSyncRun(false); });
+  window.addEventListener('online', () => { if (cxSyncOn()) cxSyncRun(false); });
+  cxSyncPoll = setInterval(() => { if (document.visibilityState === 'visible') cxSyncRun(false); }, 60000);
+  cxLinkBoot();
 }
 
 /* ---------- pornirea și alegerile ---------- */
@@ -12218,7 +12234,7 @@ function cxSyncCardHtml(){
   if (m.conflict) stat = '<span class="cx-mstat bad"><i></i>Datele s-au schimbat și pe '+cxE(m.conflict.nume)+'</span>';
   else if (m.err) stat = '<span class="cx-mstat bad"><i></i>'+cxE(m.err)+'</span>';
   else stat = '<span class="cx-mstat ok"><i></i>Activă'+(m.lastOk ? ', verificată '+cxE(cxAgo(m.lastOk)) : '')+'</span>';
-  const pending = cxSyncDirty() && !m.conflict ? '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Ai schimbări care pleacă în cel mult 3 minute.</p>' : '';
+  const pending = cxSyncDirty() && !m.conflict ? '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Ai schimbări care pleacă în câteva secunde.</p>' : '';
   return '<div class="cx-panel cx-syncc">' + head +
       '<span class="cx-tiny cx-mute">'+cxE(cxSyncDeviceName())+'</span></div>' +
     '<div class="cx-row cx-wrap" style="gap:8px;">' + stat + '</div>' + pending +
@@ -12227,8 +12243,9 @@ function cxSyncCardHtml(){
       (m.conflict ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-conflict">Alege ce păstrezi</button>'
         : '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-sync-now"'+(cxSyncBusyNow ? ' disabled' : '')+'>'+cxIco('undo')+(cxSyncBusyNow ? 'Sincronizez…' : 'Sincronizează acum')+'</button>') +
       (hist ? '<a class="cx-btn cx-btn-sm cx-btn-quiet" href="'+cxA(hist)+'" target="_blank" rel="noopener">'+cxIco('ext')+'Istoricul versiunilor</a>' : '') +
+      '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-link">'+cxIco('plus')+'Leagă alt dispozitiv</button>' +
       '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-m-sync-off">Oprește</button>' +
-    '</div></div>';
+    '</div><p class="cx-tiny cx-mute" style="margin:10px 0 0;">Se sincronizează singur: la câteva secunde după o schimbare, când deschizi aplicația și la fiecare minut cât e deschisă.</p></div>';
 }
 function cxSyncSideHtml(title, s, when, cls){
   return '<div class="cx-sync-side '+(cls || '')+'"><p class="cx-h-sm" style="margin:0 0 4px;">'+cxE(title)+'</p>' +
@@ -12239,6 +12256,8 @@ function cxSyncSheetHtml(S){
   const local = cxSyncSummary({ leads: state.leads, calendar: state.calendar, content: state.content, testimonials: state.testimonials });
   const localWhen = lastLocalChangeAt ? 'ultima schimbare ' + cxAgo(new Date(lastLocalChangeAt).toISOString()) : 'fără schimbări recente';
   const busy = cxSyncBusyNow ? ' disabled' : '';
+  if (S.type === 'sync-link') return cxLinkSheetHtml(S);
+  if (S.type === 'sync-join') return cxJoinSheetHtml(S);
   if (S.type === 'sync-start' || S.type === 'sync-conflict') {
     const r = cxSyncPending;
     if (!r) return cxModal('Sincronizare', '<p class="cx-small cx-dim">Aduc versiunea din sincronizare…</p>');
@@ -12273,11 +12292,120 @@ function cxSyncClick(action){
     case 'cx-m-sync-take': cxSyncTake(); return true;
     case 'cx-m-sync-keep': cxSyncKeep(); return true;
     case 'cx-m-sync-conflict': cxSyncOpenConflict(); return true;
+    case 'cx-m-sync-link': cxLinkMake(); return true;
+    case 'cx-m-sync-join': cxSheet = { type: 'sync-join', code: '' }; cxRenderRoot(); setTimeout(() => { const i = document.getElementById('cx-link-code'); if (i) i.focus(); }, 60); return true;
+    case 'cx-m-sync-join-go': cxLinkUseFromSheet(); return true;
+    case 'cx-m-sync-copylink': { const S = cxSheet; if (S && S.url) { copyToClipboard(S.url); toast('Linkul e copiat. Deschide-l pe celălalt dispozitiv.'); } return true; }
+    case 'cx-m-sync-share': { const S = cxSheet; if (S && S.url && navigator.share) navigator.share({ title: 'OS Antrenor', text: 'Leagă OS Antrenor', url: S.url }).catch(() => {}); return true; }
     case 'cx-m-sync-off':
       if (!confirm('Oprești sincronizarea pe acest dispozitiv? Datele rămân aici și în repo; doar nu se mai potrivesc automat.')) return true;
       cxSyncMetaUp({ on: false, conflict: null }); toast('Sincronizarea e oprită pe acest dispozitiv.'); cxSyncRerender(); return true;
   }
   return false;
+}
+
+/* ---------- v60: legarea unui dispozitiv nou cu un link și un PIN ----------
+   Pe dispozitivul legat: „Leagă alt dispozitiv” face un link cu repo-ul și tokenul criptate (AES-GCM, cheie din PIN cu PBKDF2)
+   și arată un PIN de 6 cifre. Pe dispozitivul nou: deschizi linkul, scrii PIN-ul, iar aplicația se conectează la motor,
+   pornește sincronizarea și aduce datele (după ce urcă o copie a celor de acolo). Tokenul nu apare nicăieri în clar. Linkul expiră în 30 de minute. */
+const CX_LINK_ITER = 250000;
+function cxB64u(bytes){ let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function cxB64uDec(t){ t = String(t || '').replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+async function cxLinkKey(pin, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: CX_LINK_ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function cxLinkEncode(obj, pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await cxLinkKey(pin, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const all = new Uint8Array(salt.length + iv.length + ct.length); all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
+  return 'OSA1.' + cxB64u(all);
+}
+async function cxLinkDecode(code, pin){
+  const m = String(code || '').trim().match(/OSA1\.([A-Za-z0-9_-]+)/); if (!m) throw new Error('Codul nu e bun. Copiază-l din nou.');
+  const all = cxB64uDec(m[1]); if (all.length < 40) throw new Error('Codul e incomplet.');
+  const key = await cxLinkKey(pin, all.slice(0, 16));
+  let pt;
+  try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(16, 28) }, key, all.slice(28)); }
+  catch(e) { throw new Error('PIN-ul nu se potrivește.'); }
+  const o = JSON.parse(new TextDecoder().decode(pt));
+  if (!o || !o.r || !o.g) throw new Error('Codul nu conține conexiunea.');
+  if (o.x && Date.now() > o.x) throw new Error('Linkul a expirat. Fă unul nou pe celălalt dispozitiv.');
+  return o;
+}
+async function cxLinkMake(){
+  if (!cxMotorReady()) { toast('Pe acest dispozitiv motorul nu e conectat.', 'error'); return; }
+  if (!(window.crypto && crypto.subtle)) { toast('Browserul nu poate cripta linkul.', 'error'); return; }
+  const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+  cxSheet = { type: 'sync-link', pin: pin, url: '', code: '' }; cxRenderRoot();
+  try {
+    const code = await cxLinkEncode({ r: cxMotor().repo, g: cxSecret().gh, n: cxSyncDeviceName(), x: Date.now() + 30 * 60000 }, pin);
+    if (!cxSheet || cxSheet.type !== 'sync-link') return;
+    cxSheet.code = code; cxSheet.url = location.href.split('#')[0] + '#leaga=' + code; cxRenderRoot();
+  } catch(e) { toast('Nu am putut face linkul: ' + ((e && e.message) || e), 'error'); cxSheet = null; cxRenderRoot(); }
+}
+function cxLinkSheetHtml(S){
+  return cxModal('Leagă alt dispozitiv',
+    '<ol class="cx-link-steps"><li>Deschide linkul pe telefonul sau calculatorul nou (trimite-l ție, de exemplu pe WhatsApp la „Eu”).</li><li>Scrie acolo PIN-ul de mai jos.</li><li>Gata: aplicația se conectează și aduce datele singură.</li></ol>' +
+    '<p class="cx-label" style="margin:14px 0 6px;">PIN</p><p class="cx-link-pin" aria-label="'+cxA('PIN ' + S.pin.split('').join(' '))+'">'+cxE(S.pin.slice(0, 3) + ' ' + S.pin.slice(3))+'</p>' +
+    (S.url ? '<div class="cx-st-acts"><button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-copylink">'+cxIco('copy')+'Copiază linkul</button>' +
+      (navigator.share ? '<button type="button" class="cx-btn" data-action="cx-m-sync-share">'+cxIco('ext')+'Trimite</button>' : '<span></span>') + '</div>'
+      : '<p class="cx-small cx-dim">Fac linkul…</p>') +
+    '<p class="cx-tiny cx-mute" style="margin:12px 0 0;">Linkul merge 30 de minute și doar cu PIN-ul. Nu trimite linkul și PIN-ul în același mesaj altcuiva.</p>');
+}
+function cxJoinSheetHtml(S){
+  return cxModal('Leagă acest dispozitiv',
+    '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">Pe dispozitivul care merge deja: Conținut → Automat → „Leagă alt dispozitiv”. Acolo vezi PIN-ul.</p>' +
+    (S.code ? '' : '<div class="cx-field"><label class="cx-label" for="cx-link-code"><span>Linkul sau codul</span></label><input id="cx-link-code" class="cx-input" placeholder="lipește linkul primit" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>') +
+    '<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="cx-link-pin"><span>PIN-ul (6 cifre)</span></label><input id="cx-link-pin" class="cx-input cx-link-pinin" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000" /></div>' +
+    '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-join-go"'+(cxSyncBusyNow ? ' disabled' : '')+' style="width:100%; min-height:46px; margin-top:14px;">'+(cxSyncBusyNow ? 'Leg…' : 'Leagă și adu datele')+'</button>' +
+    '<p class="cx-tiny cx-mute" style="margin:12px 0 0;">Datele care sunt acum pe acest dispozitiv nu se pierd: le salvez întâi ca o copie în repo.</p>');
+}
+async function cxLinkUseFromSheet(){
+  const S = cxSheet || {}, ci = document.getElementById('cx-link-code'), pi = document.getElementById('cx-link-pin');
+  const code = S.code || (ci ? ci.value : ''), pin = String(pi ? pi.value : '').replace(/\D/g, '');
+  if (!/OSA1\./.test(code)) { toast('Lipește linkul primit', 'error'); if (ci) ci.focus(); return; }
+  if (pin.length !== 6) { toast('PIN-ul are 6 cifre', 'error'); if (pi) pi.focus(); return; }
+  if (cxSyncBusyNow) return;
+  cxSyncBusyNow = true; cxRenderRoot();
+  try {
+    const o = await cxLinkDecode(code, pin);
+    const sec = cxSecret(); sec.gh = o.g; cxSecretSet(sec);
+    cxMotor().repo = o.r;
+    cxSyncDevice();
+    cxSyncBusyNow = false;
+    const info = await cxSyncInfo();
+    if (!info) { cxSyncMetaUp({ on: true, conflict: null }); await cxSyncPush(null); }
+    else {
+      const remote = await cxSyncFetch();
+      try { await cxSyncCopy(cxSyncPayload(), 'datele de pe ' + cxSyncDeviceName() + ', înainte de legare'); } catch(e) {}
+      cxSyncMetaUp({ on: true, conflict: null });
+      cxSyncApply(remote, info.sha);
+      cxMotor().repo = cxMotor().repo || o.r;
+    }
+    cxSheet = null; cxRenderRoot(); if (typeof renderStudio === 'function' && activeTab === 'calendar') renderStudio();
+    toast('Gata, dispozitivul e legat' + (o.n ? ' de ' + o.n : '') + '. De acum datele se potrivesc singure.');
+    if (typeof cxMotorSync === 'function') cxMotorSync(true);
+  } catch(e) {
+    cxSyncBusyNow = false;
+    toast((e && e.message) || String(e), 'error'); cxRenderRoot();
+  } finally { cxSyncBusyNow = false; }
+}
+function cxLinkBoot(){
+  const m = String(location.hash || '').match(/^#leaga=(OSA1\.[A-Za-z0-9_-]+)/); if (!m) return;
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch(e) {}
+  setTimeout(() => {
+    try { if (activeTab !== 'calendar') switchTab('calendar'); cxView = 'automat'; renderStudio(); } catch(e) {}
+    cxSheet = { type: 'sync-join', code: m[1] }; cxRenderRoot();
+    setTimeout(() => { const i = document.getElementById('cx-link-pin'); if (i) i.focus(); }, 120);
+  }, 200);
+}
+/* pe un dispozitiv nelegat: un singur buton, „Am aplicația pe alt dispozitiv” */
+function cxSyncJoinCardHtml(){
+  return '<div class="cx-panel cx-syncc"><p class="cx-label" style="margin:0 0 6px;">Ai aplicația pe alt dispozitiv?</p>' +
+    '<p class="cx-small cx-dim" style="margin:0 0 12px;">Leagă-l pe acesta în 10 secunde: pe celălalt apeși „Leagă alt dispozitiv”, iar aici deschizi linkul și scrii PIN-ul.</p>' +
+    '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-join">'+cxIco('plus')+'Am un link de legare</button></div>';
 }
 
 /* =========================================================
@@ -13879,7 +14007,7 @@ const CX_COMP_PLAT = {
   tiktok:    { label: 'TikTok',    max: 24, url: (h) => 'https://www.tiktok.com/@' + encodeURIComponent(h), color: '#25F4EE' },
 };
 let cxCompPlat = 'instagram';
-const cxCompOpen = new Set();   // analizele deschise rămân deschise după un tap   // platforma aleasă în formularul de adăugare
+const cxCompOpen = new Set(), cxCompAnOpen = new Set();   // analizele deschise rămân deschise după un tap   // platforma aleasă în formularul de adăugare
 
 /* doar linkuri web (feed-ul vine din afară) */
 function cxSafeUrl(u){ u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
@@ -13964,7 +14092,7 @@ function cxCompAnaliza(c){
 function cxCompAnalizaHtml(c){
   const an = cxCompAnaliza(c); if (!an || !an.top.length) return '';
   const used = new Set(((cxStore().compIdeas) || []));
-  return '<details class="cx-comp-an"'+(cxCompOpen.has(c.id) ? ' open' : '')+'><summary>Ce a mers la el'+(an.data ? ', ' + cxE(cxDateShort(an.data)) : '')+' <span class="cx-mute">('+an.top.length+')</span></summary>' +
+  return '<details class="cx-comp-an" data-anid="'+c.id+'"'+(cxCompAnOpen.has(c.id) ? ' open' : '')+'><summary>Ce a mers la el'+(an.data ? ', ' + cxE(cxDateShort(an.data)) : '')+' <span class="cx-mute">('+an.top.length+')</span></summary>' +
     (an.observatie ? '<p class="cx-comp-obs">'+cxE(an.observatie)+'</p>' : '') +
     an.top.slice(0, 5).map((x, i) => { const key = c.handle + ':' + (x.link || i);
       return '<div class="cx-comp-top"><div class="cx-grow" style="min-width:0;"><p class="cx-comp-top-t">'+cxE(x.subiect || '(fără subiect)')+'</p>' +
@@ -14031,7 +14159,7 @@ function cxCompRowHtml(c){
   const init = (String(c.name || c.handle || '?').replace(/[^A-Za-zĂÂÎȘȚăâîșț0-9]/g, '').charAt(0) || '?').toUpperCase();
   let h = '<div class="cx-comp-item'+(c.paused ? ' paused' : '')+(st.issues.length ? ' bad' : '')+'" id="cx-comp-'+c.id+'"><div class="cx-comp">' +
     cxCompAvHtml(c, init, P) +
-    '<div class="cx-grow" style="min-width:0;"><p class="cx-comp-h">'+(cxCompProf(c) && cxCompProf(c).nume ? cxE(cxCompProf(c).nume) + ' <span class="cx-comp-at">@'+cxE(c.handle)+'</span>' : '@'+cxE(c.handle || '(fără nume)'))+'</p>' +
+    '<div class="cx-grow cx-comp-tog" style="min-width:0;" role="button" tabindex="0" data-action="cx-comp-toggle" data-id="'+c.id+'" aria-expanded="'+(cxCompOpen.has(c.id) ? 'true' : 'false')+'" aria-controls="cx-comp-more-'+c.id+'"><p class="cx-comp-h">'+(cxCompProf(c) && cxCompProf(c).nume ? cxE(cxCompProf(c).nume) + ' <span class="cx-comp-at">@'+cxE(c.handle)+'</span>' : '@'+cxE(c.handle || '(fără nume)'))+'</p>' +
     '<p class="cx-comp-m">'+cxE(cxCompStatLine(c) || [P.label, c.name, c.note].filter(Boolean).join(', '))+(c.paused ? ', <b>în pauză</b>' : '')+'</p>' +
     (() => { const h = String(c.handle || '').toLowerCase(); if (!h) return '';
       const mine = x => { const r = cxSafe(() => cxRefOf(x), null); return !!(r && String(r.handle).toLowerCase() === h); };
@@ -14042,13 +14170,13 @@ function cxCompRowHtml(c){
         (ni ? ' <button type="button" class="cx-linkbtn" data-action="cx-compideas" data-h="'+cxA(c.handle)+'">Vezi ideile</button>' : '') + '</p>'; })() + '</div>' +
     '<div class="cx-comp-acts">' +
       (c.handle && !/\s/.test(c.handle) ? '<a class="cx-iconbtn" href="'+cxA(P.url(c.handle))+'" target="_blank" rel="noopener" aria-label="'+cxA('Deschide profilul @' + c.handle)+'" title="Deschide profilul">'+cxIco('ext')+'</a>' : '') +
-      '<button type="button" class="cx-iconbtn" data-action="cx-comp-pause" data-id="'+c.id+'" aria-pressed="'+(c.paused ? 'true' : 'false')+'" aria-label="'+cxA((c.paused ? 'Pornește din nou analiza pentru @' : 'Pune pe pauză @') + (c.handle || ''))+'" title="'+(c.paused ? 'Pornește din nou' : 'Pauză')+'">'+cxIco(c.paused ? 'play' : 'pause')+'</button>' +
-      '<button type="button" class="cx-iconbtn cx-comp-del" data-action="cx-comp-del" data-id="'+c.id+'" aria-label="'+cxA('Șterge @' + (c.handle || ''))+'" title="Șterge (poți anula)">'+cxIco('trash')+'</button>' +
-      '<button type="button" class="cx-iconbtn" data-action="cx-comp-edit" data-id="'+c.id+'" aria-label="'+cxA('Editează @' + (c.handle || ''))+'" title="Editează">'+cxIco('dots')+'</button>' +
+      '<button type="button" class="cx-iconbtn" data-action="cx-comp-edit" data-id="'+c.id+'" aria-label="'+cxA('Editează, poza, pauză sau șterge @' + (c.handle || ''))+'" title="Editează, poză, pauză, șterge">'+cxIco('dots')+'</button>' +
+      '<button type="button" class="cx-iconbtn cx-comp-chev'+(cxCompOpen.has(c.id) ? ' on' : '')+'" data-action="cx-comp-toggle" data-id="'+c.id+'" aria-expanded="'+(cxCompOpen.has(c.id) ? 'true' : 'false')+'" aria-label="'+cxA((cxCompOpen.has(c.id) ? 'Strânge' : 'Deschide') + ' detaliile pentru @' + (c.handle || ''))+'">'+cxIco('down')+'</button>' +
     '</div></div>';
-  h += cxSafe(() => cxCompProfHtml(c), '');
-  h += cxSafe(() => cxCompAnalizaHtml(c), '');
-  h += cxSafe(() => cxCompHistHtml(c), '');
+  if (cxCompOpen.has(c.id)) {
+    const more = cxSafe(() => cxCompProfHtml(c), '') + cxSafe(() => cxCompAnalizaHtml(c), '') + cxSafe(() => cxCompHistHtml(c), '');
+    h += '<div class="cx-comp-more" id="cx-comp-more-'+c.id+'">' + (more || '<p class="cx-tiny cx-mute" style="margin:0; padding:0 14px 12px;">Încă nu am date despre el. Apar după prima cercetare.</p>') + '</div>';
+  }
   if (st.issues.length) {
     h += '<div class="cx-comp-issue">' + cxIco('alert') + '<div class="cx-grow"><ul>' + st.issues.map(i => '<li>'+cxE(i.t)+'</li>').join('') + '</ul>' +
       (st.fixes.length ? '<p class="cx-comp-fix">Corect ar fi '+st.fixes.map(f => '<b>@'+cxE(f)+'</b>').join(' sau ')+'.</p>' : '') +
@@ -14066,6 +14194,7 @@ function cxCompSheetHtml(S){
   const c = cxComp().find(x => x.id === S.id); if (!c) { cxSheet = null; return ''; }
   return cxModal('Competitorul', '<div class="cx-field"><label class="cx-label" for="cx-comp-handle"><span>Numele de utilizator</span></label><input id="cx-comp-handle" class="cx-input" value="'+cxA(c.handle || '')+'" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>' +
     '<p class="cx-label" style="margin:12px 0 8px;">Platforma</p><div class="cx-pills">' + Object.keys(CX_COMP_PLAT).map(k => '<button type="button" class="cx-pill'+((c.plat || 'instagram') === k ? ' on' : '')+'" data-action="cx-comp-setplat" data-plat="'+k+'">'+CX_COMP_PLAT[k].label+'</button>').join('') + '</div>' +
+    cxCompAvEditHtml(c) +
     '<div class="cx-field" style="margin-top:12px;"><label class="cx-label" for="cx-comp-name"><span>Numele (opțional)</span></label><input id="cx-comp-name" class="cx-input" value="'+cxA(c.name || '')+'" placeholder="Armand Pilos" /></div>' +
     '<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="cx-comp-note"><span>Ce urmărești la el (opțional)</span></label><input id="cx-comp-note" class="cx-input" value="'+cxA(c.note || '')+'" placeholder="Hook-urile, rețetele, carusele" /></div>' +
     '<div class="cx-row" style="gap:10px; margin-top:14px; align-items:center;"><button type="button" class="cx-switch'+(!c.paused ? ' on' : '')+'" data-action="cx-comp-pause" data-id="'+c.id+'" role="switch" aria-checked="'+(!c.paused ? 'true' : 'false')+'" aria-label="Claude îl analizează"><i></i></button><span class="cx-small cx-grow">Claude îl analizează'+(c.paused ? ' (acum e în pauză)' : '')+'</span></div>' +
@@ -14121,6 +14250,8 @@ function cxCompClick(action, el){
   if (action === 'cx-comp-ideas') { cxSheet = { type: 'feed' }; cxRenderRoot(); return true; }
   if (action === 'cx-comp-copy') { copyToClipboard(cxCompMd(), 'Lista e copiată. O lipești în competitori.md sau la Claude.'); return true; }
   if (!c) return action.indexOf('cx-comp-') === 0;
+  if (action === 'cx-comp-toggle') { if (cxCompOpen.has(c.id)) cxCompOpen.delete(c.id); else cxCompOpen.add(c.id); renderStudio(); const t = document.querySelector('#cx-comp-'+c.id+' [data-action="cx-comp-toggle"]'); if (t) t.focus({ preventScroll: true }); return true; }
+  if (action === 'cx-comp-avdel') { const st = cxStore(); if (st.compAv) delete st.compAv[cxCompH(c)]; if (st.compAvOwn) delete st.compAvOwn[cxCompH(c)]; cxSave(false); cxRenderRoot(); renderStudio(); toast('Am scos poza'); return true; }
   if (action === 'cx-comp-take') {
     const pr = cxCompProf(c), x = pr && Array.isArray(pr.ce_iei) ? pr.ce_iei[+d.i] : null; if (!x) return true;
     cxCompAddIdea(String(x.titlu || x).trim(), (x.cum ? x.cum + ' ' : '') + 'Luat de la @' + c.handle + '. Scrie-o pe unghiul tău.', x.format, { handle: c.handle, plat: c.plat, link: x.link });
@@ -14135,7 +14266,7 @@ function cxCompClick(action, el){
     pushUndo();
     state.content.ideas[pillar] = state.content.ideas[pillar] || [];
     state.content.ideas[pillar].push({ id: uid(), text: x.subiect || 'Idee de la @' + c.handle, format: fmt, stage: stage, src: 'claude', ref: cxRefClean({ handle: c.handle, plat: c.plat, link: x.link }), why: 'A mers la @' + c.handle + (x.comentarii !== undefined ? ' (' + x.comentarii + ' comentarii)' : '') + '. Scrie-o pe unghiul tău.' });
-    st.compIdeas.push(c.handle + ':' + (x.link || d.i)); cxCompOpen.add(c.id);
+    st.compIdeas.push(c.handle + ':' + (x.link || d.i)); cxCompOpen.add(c.id); cxCompAnOpen.add(c.id);
     saveKey('content', state.content); cxSave(false); renderStudio();
     cxToastUndo('Pusă în banca de idei'); return true;
   }
@@ -14456,7 +14587,7 @@ function cxCompRemember(feed){
     const h = cxCompH(a.handle); if (!h) return;
     const pr = a.profil && typeof a.profil === 'object' ? Object.assign({}, a.profil) : null;
     if (pr) {
-      if (typeof pr.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pr.avatar) && pr.avatar.length < 40000) st.compAv[h] = pr.avatar;
+      if (typeof pr.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pr.avatar) && pr.avatar.length < 40000 && !(st.compAvOwn || {})[h]) st.compAv[h] = pr.avatar;
       delete pr.avatar; pr.data = day; st.compProf[h] = pr;
     }
     const an = a.analiza || {}, best = Array.isArray(an.top) && an.top[0] ? an.top[0] : null;
@@ -14556,6 +14687,44 @@ function cxCompAddIdea(text, why, format, ref){
   saveKey('content', state.content);
   return it;
 }
+
+/* v60: poza de profil pusă de tine (din galerie sau o captură): micșorată la 96 px, rămâne și după cercetări */
+function cxCompAvEditHtml(c){
+  const av = (cxStore().compAv || {})[cxCompH(c)];
+  return '<div class="cx-comp-avedit"><label class="cx-comp-avpick" for="cx-comp-avfile">' +
+    (av ? '<img src="'+cxA(av)+'" alt="" width="56" height="56" />' : '<span>'+cxIco('plus')+'</span>') + '</label>' +
+    '<div class="cx-grow"><p class="cx-label" style="margin:0 0 6px;">Poza de profil</p><div class="cx-row cx-wrap" style="gap:6px;">' +
+    '<label class="cx-btn cx-btn-xs" for="cx-comp-avfile">'+cxIco('plus')+(av ? 'Schimbă poza' : 'Pune o poză')+'</label>' +
+    (av ? '<button type="button" class="cx-btn cx-btn-xs cx-btn-quiet" data-action="cx-comp-avdel" data-id="'+c.id+'">Scoate</button>' : '') + '</div>' +
+    '<p class="cx-tiny cx-mute" style="margin:6px 0 0;">O captură de pe profilul lui merge. Cercetarea o aduce și singură, dacă nu pui tu una.</p></div>' +
+    '<input type="file" id="cx-comp-avfile" accept="image/*" data-cx="comp-av" data-id="'+c.id+'" hidden /></div>';
+}
+async function cxCompAvFromFile(file, c){
+  if (!file || !/^image\//.test(file.type || '')) { toast('Alege o imagine', 'error'); return false; }
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const S = 96, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const k = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - k) / 2, sy = (img.naturalHeight - k) / 2;
+    cv.getContext('2d').drawImage(img, sx, sy, k, k, 0, 0, S, S);
+    URL.revokeObjectURL(url);
+    const data = cv.toDataURL('image/jpeg', 0.82);
+    const st = cxStore(); st.compAv = st.compAv || {}; st.compAvOwn = st.compAvOwn || {};
+    st.compAv[cxCompH(c)] = data; st.compAvOwn[cxCompH(c)] = true;
+    cxSave(false); cxRenderRoot(); renderStudio(); toast('Am pus poza');
+    return true;
+  } catch(e) { toast('Nu am putut citi imaginea', 'error'); return false; }
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.matches || !t.matches('input[data-cx="comp-av"]')) return;
+  const c = cxComp().find(x => x.id === t.dataset.id); if (c && t.files && t.files[0]) cxCompAvFromFile(t.files[0], c);
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t || !t.classList || !t.classList.contains('cx-comp-tog') || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); t.click();
+});
+
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.anid) { if (d.open) cxCompAnOpen.add(d.dataset.anid); else cxCompAnOpen.delete(d.dataset.anid); } }, true);
 
 /* ---------- descrieri la butoane: țin mouse-ul 1,5 secunde pe un buton și apare ce face ---------- */
 const CX_TIP_DELAY = 1500;
@@ -14765,7 +14934,8 @@ const CX_TIPS = {
   'cx-comp-setplat': 'Schimbă platforma competitorului.',
   'cx-comp-fix': 'Înlocuiește numele cu varianta corectă.',
   'cx-comp-keep': 'Numele e bun așa. Nu mai e semnalat.',
-  'cx-comp-edit': 'Modifică competitorul: nume, platformă, notă.',
+  'cx-comp-edit': 'Modifică competitorul: poza, numele, platforma, nota, pauză sau ștergere.',
+  'cx-comp-toggle': 'Deschide sau strânge detaliile: ce vinde, ce iei de la el, ce a mers, istoric.',
   'cx-comp-save': 'Salvează modificările competitorului.',
   'cx-comp-pause': 'Pune competitorul pe pauză (Claude nu-l mai analizează) sau îl pornește din nou.',
   'cx-comp-del': 'Șterge competitorul. Poți anula imediat după.',
