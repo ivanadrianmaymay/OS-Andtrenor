@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v64';
+  var BUILD = 'v65';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1953,7 +1953,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v64</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v65</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1984,7 +1984,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v64</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v65</p>
       </div>
     </div>
   </aside>
@@ -7932,6 +7932,7 @@ const CX_ICONS = {
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
   upload: '<path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
   bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
@@ -10675,6 +10676,7 @@ function cxClick(action, el, e){
     case 'cx-view': cxView = d.view; if (cxView !== 'idei') cxIdeaSel = null; if (cxView !== 'plan') cxPostSel = null; renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' }); return;
     case 'cx-dismiss-new': try { localStorage.setItem('osa_seen_v44', '1'); localStorage.setItem('osa_seen_v43', '1'); localStorage.setItem('osa_seen_v42', '1'); localStorage.setItem('osa_seen_v39', '1'); localStorage.setItem('osa_seen_v38', '1'); localStorage.setItem('osa_seen_v37', '1'); localStorage.setItem('osa_seen_v24', '1'); } catch(err) {} renderStudio(); return;
     case 'cx-open': cxOpen(d.id); return;
+    case 'cx-car-dl': { const cp = cxPost(d.id); if (!cp) return; if (d.job) { const jj = cxJobById(d.job); if (jj && jj.rez) cxCarApply(cp, jj.rez, jj.act, jj.id); } cxCarDownload(cp); return; }
     case 'cx-car-oldcap': { const cp = cxPost(d.id); if (!cp || !cp.car || !cp.car.prevCaption) return; pushUndo(); const tt = cp.caption; cp.caption = cp.car.prevCaption; cp.car.prevCaption = tt; saveKey('calendar', state.calendar); cxRenderRoot(); renderStudio(); toast('Am pus înapoi descrierea veche'); return; }
     case 'cx-post-del': {
       const dp = cxPost(d.id); if (!dp) return;
@@ -11446,7 +11448,7 @@ async function cxJobDecide(job, decizie, nota){
     if (p && decizie === 'aprobat' && job.pas === 'final' && cxSi(p) < 2) p.status = POST_STATUSES[2];
     const carDone = p && decizie === 'aprobat' && job.tip === 'carusel' && job.pas === 'final';
     if (carDone) {
-      cxSafe(() => cxCarApply(p, job.rez || {}, now), 0);
+      cxSafe(() => cxCarApply(p, job.rez || {}, now, job.id), 0);
       job.stare = 'gata'; job.istoric.push({ t: now, stare: 'gata', pas: job.pas, text: 'Caruselul e gata. Îl postezi din Drive.' });
       saveKey('calendar', state.calendar);
     }
@@ -11495,7 +11497,7 @@ function cxApplyResult(job, o, at){
     const d = o.date || {};
     if (d.fisa) cxMontajOf(p).fisa = d.fisa;
     if (d.linkuri) p.links = Object.assign(p.links || {}, d.linkuri);
-    if (job.tip === 'carusel' && (d.imagini || d.descriere)) cxSafe(() => cxCarApply(p, job.rez || d, at), 0);
+    if (job.tip === 'carusel' && (d.imagini || d.descriere || d.fisiere)) cxSafe(() => cxCarApply(p, job.rez || d, at, job.id), 0);
     if (job.pas === 'final' && o.stare === 'de-aprobat' && cxSi(p) < 2) p.status = POST_STATUSES[2];
     if (o.stare === 'gata' && (job.pas === 'publicare' || job.tip === 'publicare') && p.status !== 'postat') { p.status = 'postat'; cxMarkUsage(p); }
   }
@@ -11636,7 +11638,7 @@ function cxJobProposalHtml(j){
   if ((r.preview_url || r.video_url) && j.tip !== 'trial') h.push('<a class="cx-btn cx-btn-sm" href="'+cxA(cxSafeUrl(r.preview_url || r.video_url))+'" target="_blank" rel="noopener" style="margin-top:4px;">'+cxIco('play')+'Vezi video-ul</a>');
   if (j.tip === 'trial') { const tp = cxTrialProposalHtml(j); if (tp) h.push(tp); }
   if (r.descriere && (j.pas === 'final' || j.pas === 'carusel')) h.push('<div class="cx-prop"><p class="cx-label">Descrierea</p><p class="cx-small" style="white-space:pre-wrap; margin:0;">'+cxE(String(r.descriere).slice(0, 600))+'</p></div>');
-  if (Array.isArray(r.imagini) && r.imagini.length) h.push(cxSafe(() => cxSlidesHtml(r), ''));
+  if (Array.isArray(r.imagini) && r.imagini.length) h.push(j.postId ? '<div class="cx-prop"><p class="cx-label">Slide-urile ('+((r.fisiere && r.fisiere.length) || r.imagini.length)+')</p><button type="button" class="cx-btn cx-btn-sm" data-action="cx-car-dl" data-id="'+cxA(j.postId)+'" data-job="'+cxA(j.id)+'">'+cxIco('download')+'Descarcă toate</button></div>' : cxSafe(() => cxSlidesHtml(r), ''));
   if (r.mesaj) h.push('<p class="cx-small" style="margin:6px 0 0; white-space:pre-wrap;">'+cxE(String(r.mesaj).slice(0, 700))+'</p>');
   return h.length ? '<div class="cx-props">' + h.join('') + '</div>' : '<p class="cx-small cx-dim" style="margin:8px 0 0;">Claude a pregătit pasul. Detaliile sunt în cerere.</p>';
 }
@@ -12099,7 +12101,7 @@ function cxSlidesHtml(r){
 }
 
 /* v64: rezultatul caruselului intră în postare: slide-urile (linkuri Drive), folderul și descrierea */
-function cxCarApply(p, r, at){
+function cxCarApply(p, r, at, jobId){
   if (!p || !r) return false;
   if (!p.car || typeof p.car !== 'object') p.car = {};
   const c = p.car; c.checks = c.checks || {};
@@ -12110,6 +12112,8 @@ function cxCarApply(p, r, at){
   if (!c.sentAt) c.sentAt = at || new Date().toISOString();
   if (!String(c.angle || '').trim()) c.angle = String(p.idea || r.titlu || 'Caruselul de la Claude').trim();
   if (r.folder) c.folder = cxSafeUrl(r.folder);
+  if (jobId) c.jobId = jobId;
+  if (Array.isArray(r.fisiere) && r.fisiere.length) c.fisiere = r.fisiere.filter(x => typeof x === 'string' && /^[\w\-./ ]+\.(png|jpe?g)$/i.test(x)).slice(0, 20);
   if (r.descriere) {
     const d = String(r.descriere);
     if (p.caption && p.caption !== d && !c.prevCaption) c.prevCaption = p.caption;
@@ -12121,17 +12125,56 @@ function cxCarApply(p, r, at){
 }
 /* pentru caruselele aprobate înainte de v64: rezultatul din cerere se pune în postare la prima deschidere */
 function cxCarSyncFromJobs(p){
-  if (!p || (p.car && p.car.imagini && p.car.imagini.length)) return false;
+  if (!p || (p.car && p.car.imagini && p.car.imagini.length && p.car.jobId)) return false;
   const j = cxMotor().jobs.find(x => x && x.tip === 'carusel' && x.postId === p.id && x.rez && (x.rez.imagini || x.rez.descriere));
   if (!j) return false;
-  cxCarApply(p, j.rez, j.act); saveKey('calendar', state.calendar); return true;
+  cxCarApply(p, j.rez, j.act, j.id); saveKey('calendar', state.calendar); return true;
 }
 function cxCarResultHtml(p){
   const c = p.car || {}; if (!c.imagini || !c.imagini.length) return '';
-  return '<div class="cx-block cx-car-done"><div class="cx-block-head"><h3 class="cx-h-sm">'+cxIco('check')+' Caruselul e gata</h3><span class="cx-tiny cx-mute">'+(c.gataAt ? cxE(cxAgo(c.gataAt)) : '')+'</span></div>' +
-    cxSlidesHtml({ imagini: c.imagini, folder: c.folder }) +
-    '<p class="cx-small" style="margin:10px 0 0;">Descrierea e pusă în postare, la „Descriere”.'+(c.prevCaption ? ' Cea veche e păstrată: <button type="button" class="cx-linkbtn" data-action="cx-car-oldcap" data-id="'+p.id+'">pune-o înapoi</button>.' : '')+'</p>' +
-    '<ol class="cx-link-steps" style="margin-top:10px;"><li>Deschide folderul și descarcă slide-urile pe telefon.</li><li>În Instagram: postare nouă, alegi slide-urile în ordine.</li><li>Lipești descrierea din postare și publici. Apoi bifezi „Postat”.</li></ol></div>';
+  const n = (c.fisiere && c.fisiere.length) || c.imagini.length;
+  return '<div class="cx-block cx-car-done"><div class="cx-block-head"><h3 class="cx-h-sm">'+cxIco('check')+' Caruselul e gata</h3><span class="cx-tiny cx-mute">'+cxE(cxDe(n, 'slide', 'slide-uri'))+'</span></div>' +
+    '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-car-dl" data-id="'+p.id+'" style="width:100%; min-height:50px;">'+cxIco('download')+'Descarcă toate slide-urile</button>' +
+    '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Pe telefon alegi „Salvează imaginile” și intră toate în galerie, în ordine.</p>' +
+    '<p class="cx-small" style="margin:12px 0 0;">Descrierea e pusă în postare, la „Descriere”.'+(c.prevCaption ? ' Cea veche e păstrată: <button type="button" class="cx-linkbtn" data-action="cx-car-oldcap" data-id="'+p.id+'">pune-o înapoi</button>.' : '')+'</p>' +
+    '<ol class="cx-link-steps" style="margin-top:10px;"><li>Apasă „Descarcă toate slide-urile”.</li><li>În Instagram: postare nouă, alegi slide-urile în ordine.</li><li>Lipești descrierea din postare și publici. Apoi bifezi „Postat”.</li></ol></div>';
+}
+
+/* v65: „Descarcă toate”: slide-urile stau și în repo-ul motorului (carusele/<cerere>/01.png…). Pe telefon le dai
+   „Salvează imaginile” din meniul de partajare, toate odată; pe calculator se descarcă unul după altul. */
+let cxCarDlBusy = false;
+async function cxCarFiles(c){
+  if (Array.isArray(c.fisiere) && c.fisiere.length) return c.fisiere.map(x => ({ path: x, name: x.split('/').pop() }));
+  if (!c.jobId) return [];
+  try {
+    const list = await cxGh('GET', '/repos/{repo}/contents/carusele/' + encodeURIComponent(c.jobId));
+    return (Array.isArray(list) ? list : []).filter(f => f.type === 'file' && /\.(png|jpe?g)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(f => ({ path: f.path, name: f.name }));
+  } catch(e) { if (e && e.status === 404) return []; throw e; }
+}
+async function cxCarDownload(p){
+  if (cxCarDlBusy || !p || !p.car) return;
+  if (!cxMotorReady()) { toast('Motorul nu e conectat pe acest dispozitiv.', 'error'); return; }
+  cxCarDlBusy = true; toast('Aduc slide-urile…');
+  try {
+    const list = await cxCarFiles(p.car);
+    if (!list.length) { toast('Slide-urile nu sunt încă în motor. Pornește motorul o dată și încearcă din nou.', 'error'); return; }
+    const files = [];
+    for (const f of list) {
+      const r = await cxGh('GET', '/repos/{repo}/contents/' + f.path.split('/').map(encodeURIComponent).join('/'));
+      let b64 = r && r.content ? r.content : '';
+      if (!b64 && r && r.git_url) { const bl = await cxGh('GET', r.git_url.replace('https://api.github.com', '')); b64 = bl && bl.content || ''; }
+      const bin = atob(String(b64).replace(/\s/g, '')), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const type = /\.png$/i.test(f.name) ? 'image/png' : 'image/jpeg';
+      files.push(new File([u8], f.name, { type: type }));
+    }
+    if (navigator.canShare && navigator.canShare({ files: files })) {
+      try { await navigator.share({ files: files, title: cxTitle(p) }); p.car.checks = p.car.checks || {}; p.car.checks.png = true; saveKey('calendar', state.calendar); return; }
+      catch(e) { if (e && e.name === 'AbortError') return; }
+    }
+    files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, i * 350));
+    toast('Descarc ' + cxDe(files.length, 'slide', 'slide-uri') + '.');
+  } catch(e) { toast('Nu am putut aduce slide-urile: ' + ((e && e.message) || e), 'error'); }
+  finally { cxCarDlBusy = false; }
 }
 
 /* =========================================================
