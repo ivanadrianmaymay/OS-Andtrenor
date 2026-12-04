@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v63';
+  var BUILD = 'v64';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1953,7 +1953,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v63</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v64</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1984,7 +1984,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v63</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v64</p>
       </div>
     </div>
   </aside>
@@ -9483,16 +9483,17 @@ function cxCarPrompt(p){
     '\nData postării: ' + cxDateLong(p.date) + '.';
 }
 function cxCarHtml(p){
+  cxSafe(() => cxCarSyncFromJobs(p), false);
   const c = p.car;
   let side = '<div class="cx-ed-side"><div class="cx-block" style="background:var(--cx-paper); color:#1C1913; border-color:transparent;">' +
     '<p class="cx-tiny" style="margin:0 0 8px; opacity:.7;">Caruselul îl face skill-ul tău de carusel</p>' +
     '<p class="cx-display" style="font-size:26px; margin:0 0 10px; line-height:1.05;">'+cxE(p.idea || 'Subiectul caruselului')+'</p>' +
     '<pre id="cx-car-prompt" style="white-space:pre-wrap; font-family:inherit; font-size:13px; line-height:1.5; margin:0 0 14px; opacity:.85;">'+cxE(cxCarPrompt(p))+'</pre>' +
     '<button type="button" class="cx-btn" data-action="cx-car-send" style="width:100%; background:#1C1913; color:var(--cx-paper); border-color:#1C1913; min-height:46px;">'+cxIco('copy')+'Copiază cererea și deschide Claude</button>' +
-    '<div class="cx-row" style="justify-content:space-between; margin-top:10px;"><span class="cx-tiny" style="opacity:.75;">'+(c.sentAt ? 'Trimis pe ' + cxE(cxDateShort(c.sentAt.slice(0, 10))) : 'Netrimis încă')+'</span>' +
+    '<div class="cx-row" style="justify-content:space-between; margin-top:10px;"><span class="cx-tiny" style="opacity:.75;">'+(c.imagini && c.imagini.length ? 'Făcut de Claude, prin motor' : c.sentAt ? 'Trimis pe ' + cxE(cxDateShort(c.sentAt.slice(0, 10))) : 'Netrimis încă')+'</span>' +
     '<a class="cx-tiny" href="'+CX_CAROUSEL_JOURNAL+'" target="_blank" rel="noopener noreferrer" style="color:#1C1913; font-weight:600;">Jurnalul de carusele</a></div>' +
     '</div></div>';
-  let main = '<div>';
+  let main = '<div>' + cxSafe(() => cxCarResultHtml(p), '');
   main += '<div class="cx-block"><div class="cx-field"><label class="cx-label" for="cx-car-angle"><span>Unghiul, într-o propoziție</span></label>' +
     '<textarea id="cx-car-angle" class="cx-textarea" data-cx="car-angle" rows="3" placeholder="Ce poveste spune caruselul? De ex.: 24 de oameni, 6 săptămâni de abdomene, burta la fel.">'+cxE(c.angle || '')+'</textarea></div>' +
     '<div class="cx-field" style="margin-top:12px;"><span class="cx-label"><span>CTA pe ultimul slide</span></span><div class="cx-pills">' +
@@ -10674,6 +10675,7 @@ function cxClick(action, el, e){
     case 'cx-view': cxView = d.view; if (cxView !== 'idei') cxIdeaSel = null; if (cxView !== 'plan') cxPostSel = null; renderStudio(); window.scrollTo({ top: 0, behavior: 'auto' }); return;
     case 'cx-dismiss-new': try { localStorage.setItem('osa_seen_v44', '1'); localStorage.setItem('osa_seen_v43', '1'); localStorage.setItem('osa_seen_v42', '1'); localStorage.setItem('osa_seen_v39', '1'); localStorage.setItem('osa_seen_v38', '1'); localStorage.setItem('osa_seen_v37', '1'); localStorage.setItem('osa_seen_v24', '1'); } catch(err) {} renderStudio(); return;
     case 'cx-open': cxOpen(d.id); return;
+    case 'cx-car-oldcap': { const cp = cxPost(d.id); if (!cp || !cp.car || !cp.car.prevCaption) return; pushUndo(); const tt = cp.caption; cp.caption = cp.car.prevCaption; cp.car.prevCaption = tt; saveKey('calendar', state.calendar); cxRenderRoot(); renderStudio(); toast('Am pus înapoi descrierea veche'); return; }
     case 'cx-post-del': {
       const dp = cxPost(d.id); if (!dp) return;
       pushUndo(); state.calendar.posts = state.calendar.posts.filter(x => x.id !== dp.id); saveKey('calendar', state.calendar);
@@ -11442,9 +11444,16 @@ async function cxJobDecide(job, decizie, nota){
     job.act = now; job.alege = null;
     job.istoric.push({ t: now, stare: job.stare, pas: job.pas, text: txt });
     if (p && decizie === 'aprobat' && job.pas === 'final' && cxSi(p) < 2) p.status = POST_STATUSES[2];
+    const carDone = p && decizie === 'aprobat' && job.tip === 'carusel' && job.pas === 'final';
+    if (carDone) {
+      cxSafe(() => cxCarApply(p, job.rez || {}, now), 0);
+      job.stare = 'gata'; job.istoric.push({ t: now, stare: 'gata', pas: job.pas, text: 'Caruselul e gata. Îl postezi din Drive.' });
+      saveKey('calendar', state.calendar);
+    }
     cxSave(false);
-    cxMotorPoke(job);
-    toast(decizie === 'aprobat' ? 'Aprobat. Claude continuă.' : decizie === 'modifica' ? 'Am trimis modificările.' : 'Cererea e anulată.');
+    if (!carDone) cxMotorPoke(job);
+    if (carDone) cxToastAct('Caruselul e gata și e pus în postare: slide-urile și descrierea. Îl postezi din Drive.', 'Deschide postarea', job.id, false, p.id);
+    else toast(decizie === 'aprobat' ? 'Aprobat. Claude continuă.' : decizie === 'modifica' ? 'Am trimis modificările.' : 'Cererea e anulată.');
   } catch(e) { toast('Nu am putut trimite răspunsul: ' + (e.message || e), 'error'); }
   cxMotorRerender();
 }
@@ -11486,6 +11495,7 @@ function cxApplyResult(job, o, at){
     const d = o.date || {};
     if (d.fisa) cxMontajOf(p).fisa = d.fisa;
     if (d.linkuri) p.links = Object.assign(p.links || {}, d.linkuri);
+    if (job.tip === 'carusel' && (d.imagini || d.descriere)) cxSafe(() => cxCarApply(p, job.rez || d, at), 0);
     if (job.pas === 'final' && o.stare === 'de-aprobat' && cxSi(p) < 2) p.status = POST_STATUSES[2];
     if (o.stare === 'gata' && (job.pas === 'publicare' || job.tip === 'publicare') && p.status !== 'postat') { p.status = 'postat'; cxMarkUsage(p); }
   }
@@ -12086,6 +12096,42 @@ function cxSlidesHtml(r){
         : '<span class="cx-slide off" aria-label="'+cxA('Slide-ul ' + x.n + ', fără link')+'">'+inner+'</span>';
     }).join('') + '</div>' +
     '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Se deschid în Google Drive, într-o filă nouă. De acolo le descarci pe telefon.</p></div>';
+}
+
+/* v64: rezultatul caruselului intră în postare: slide-urile (linkuri Drive), folderul și descrierea */
+function cxCarApply(p, r, at){
+  if (!p || !r) return false;
+  if (!p.car || typeof p.car !== 'object') p.car = {};
+  const c = p.car; c.checks = c.checks || {};
+  if (Array.isArray(r.imagini) && r.imagini.length) {
+    c.imagini = r.imagini.slice(0, 20).map((x, k) => ({ n: (x && x.n) || k + 1, nume: (x && x.nume) || '', url: cxSafeUrl(typeof x === 'string' ? x : x) }));
+    c.checks.img = true; c.checks.png = true;
+  }
+  if (!c.sentAt) c.sentAt = at || new Date().toISOString();
+  if (!String(c.angle || '').trim()) c.angle = String(p.idea || r.titlu || 'Caruselul de la Claude').trim();
+  if (r.folder) c.folder = cxSafeUrl(r.folder);
+  if (r.descriere) {
+    const d = String(r.descriere);
+    if (p.caption && p.caption !== d && !c.prevCaption) c.prevCaption = p.caption;
+    p.caption = d; c.checks.cap = true;
+  }
+  c.gataAt = at || new Date().toISOString();
+  if (typeof cxSi === 'function' && cxSi(p) < 2) p.status = POST_STATUSES[2];
+  return true;
+}
+/* pentru caruselele aprobate înainte de v64: rezultatul din cerere se pune în postare la prima deschidere */
+function cxCarSyncFromJobs(p){
+  if (!p || (p.car && p.car.imagini && p.car.imagini.length)) return false;
+  const j = cxMotor().jobs.find(x => x && x.tip === 'carusel' && x.postId === p.id && x.rez && (x.rez.imagini || x.rez.descriere));
+  if (!j) return false;
+  cxCarApply(p, j.rez, j.act); saveKey('calendar', state.calendar); return true;
+}
+function cxCarResultHtml(p){
+  const c = p.car || {}; if (!c.imagini || !c.imagini.length) return '';
+  return '<div class="cx-block cx-car-done"><div class="cx-block-head"><h3 class="cx-h-sm">'+cxIco('check')+' Caruselul e gata</h3><span class="cx-tiny cx-mute">'+(c.gataAt ? cxE(cxAgo(c.gataAt)) : '')+'</span></div>' +
+    cxSlidesHtml({ imagini: c.imagini, folder: c.folder }) +
+    '<p class="cx-small" style="margin:10px 0 0;">Descrierea e pusă în postare, la „Descriere”.'+(c.prevCaption ? ' Cea veche e păstrată: <button type="button" class="cx-linkbtn" data-action="cx-car-oldcap" data-id="'+p.id+'">pune-o înapoi</button>.' : '')+'</p>' +
+    '<ol class="cx-link-steps" style="margin-top:10px;"><li>Deschide folderul și descarcă slide-urile pe telefon.</li><li>În Instagram: postare nouă, alegi slide-urile în ordine.</li><li>Lipești descrierea din postare și publici. Apoi bifezi „Postat”.</li></ol></div>';
 }
 
 /* =========================================================
@@ -14031,11 +14077,11 @@ function cxToastUndo(msg){
 }
 
 /* vești de la motor, cu buton care duce la cererea respectivă */
-function cxToastAct(msg, label, jobId, bad){
+function cxToastAct(msg, label, jobId, bad, postId){
   const root = document.getElementById('toast-root'); if (!root) { toast(msg, bad ? 'error' : undefined); return; }
   const el = document.createElement('div');
   el.className = 'animate-fade toast cx-toast-undo' + (bad ? ' error' : '');
-  el.innerHTML = '<span>'+cxE(msg)+'</span><button type="button" data-action="cx-m-goto" data-job="'+cxA(jobId || '')+'">'+cxE(label)+'</button>';
+  el.innerHTML = '<span>'+cxE(msg)+'</span>' + (postId ? '<button type="button" data-action="cx-open" data-id="'+cxA(postId)+'">'+cxE(label)+'</button>' : '<button type="button" data-action="cx-m-goto" data-job="'+cxA(jobId || '')+'">'+cxE(label)+'</button>');
   root.appendChild(el);
   el.querySelector('button').addEventListener('click', () => setTimeout(() => el.remove(), 0));
   setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 7000);
