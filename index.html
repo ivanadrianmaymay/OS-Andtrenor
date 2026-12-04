@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v65';
+  var BUILD = 'v66';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1953,7 +1953,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v65</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v66</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1984,7 +1984,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v65</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v66</p>
       </div>
     </div>
   </aside>
@@ -11451,6 +11451,7 @@ async function cxJobDecide(job, decizie, nota){
       cxSafe(() => cxCarApply(p, job.rez || {}, now, job.id), 0);
       job.stare = 'gata'; job.istoric.push({ t: now, stare: 'gata', pas: job.pas, text: 'Caruselul e gata. Îl postezi din Drive.' });
       saveKey('calendar', state.calendar);
+      await cxCarFinish(job);
     }
     cxSave(false);
     if (!carDone) cxMotorPoke(job);
@@ -11543,10 +11544,21 @@ async function cxMotorSync(force){
         (cs || []).slice(job.nc || 0).forEach(c => cxParseOsa(c.body).forEach(o => { if (cxApplyResult(job, o, c.created_at)) changed = true; }));
         job.nc = (cs || []).length; changed = true;
       }
+      // v66: un carusel aprobat pe pasul final e gata: îl închidem și pe GitHub, ca să nu rămână „În lucru”
+      if (job.tip === 'carusel' && job.pas === 'final' && labels.indexOf('aprobat') >= 0 && is.state === 'open') {
+        const cp = job.postId ? cxPost(job.postId) : null;
+        if (cp) cxSafe(() => cxCarApply(cp, job.rez || {}, is.updated_at, job.id), 0);
+        if (await cxCarFinish(job)) { labels.splice(0, labels.length, 'motor', 'carusel', 'gata'); is.state = 'closed'; changed = true; }
+      }
       const st = cxStateFromLabels(labels, is.state);
       if (st && st !== job.stare && !(st === 'gata' && job.stare === 'anulat')) { job.stare = st; changed = true; }
       if (job.url !== is.html_url) { job.url = is.html_url || job.url; changed = true; }
       job.act = is.updated_at || job.act;
+    }
+    for (const jj of m.jobs.filter(x => x && x.tip === 'carusel' && x.pas === 'final' && x.stare === 'in-lucru' && !x.local && x.issue && (x.istoric || []).some(h => /^Aprobat/.test(h.text || '')))) {
+      const cp = jj.postId ? cxPost(jj.postId) : null;
+      if (cp) cxSafe(() => cxCarApply(cp, jj.rez || {}, jj.act, jj.id), 0);
+      if (await cxCarFinish(jj)) changed = true;
     }
     try { await cxMotorFetchIndex(force); } catch(e) { /* indexurile sunt opționale */ }
     if (cxTrial().on && (!m.cfgAt || Date.now() - Date.parse(m.cfgAt) > 6 * 3600000)) cxMotorPushConfig();
@@ -12175,6 +12187,19 @@ async function cxCarDownload(p){
     toast('Descarc ' + cxDe(files.length, 'slide', 'slide-uri') + '.');
   } catch(e) { toast('Nu am putut aduce slide-urile: ' + ((e && e.message) || e), 'error'); }
   finally { cxCarDlBusy = false; }
+}
+
+/* închide cererea de carusel pe GitHub: un rezultat „gata” și eticheta gata (cerere închisă) */
+async function cxCarFinish(job){
+  if (!job || !job.issue || job.local) return false;
+  try {
+    const body = { osa: 'rezultat', jobId: job.id, pas: 'final', stare: 'gata', mesaj: 'Caruselul e gata. Îl descarci din postare și îl postezi.' };
+    await cxGh('POST', '/repos/{repo}/issues/' + job.issue + '/comments', { body: 'Gata, din OS Antrenor.\n\n<!-- osa:rezultat -->\n```json\n' + JSON.stringify(body, null, 2) + '\n```' });
+    await cxGh('PATCH', '/repos/{repo}/issues/' + job.issue, { labels: ['motor', 'carusel', 'gata'], state: 'closed' });
+    job.nc = (job.nc || 0) + 1; job.stare = 'gata';
+    if (!job.istoric.some(x => x.stare === 'gata')) job.istoric.push({ t: new Date().toISOString(), stare: 'gata', pas: 'final', text: 'Caruselul e gata.' });
+    return true;
+  } catch(e) { return false; }
 }
 
 /* =========================================================
