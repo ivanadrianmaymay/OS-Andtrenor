@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v68';
+  var BUILD = 'v69';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1954,7 +1954,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v68</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v69</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1985,7 +1985,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v68</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v69</p>
       </div>
     </div>
   </aside>
@@ -11177,7 +11177,7 @@ const CX_AUTONOMY = [
 /* Lista provizorie. O înlocuim cu efectele stabilite în skill-ul tău de montaj. */
 const CX_EFFECTS = ['Zoom lent pe hook', 'Tăieturi pe ritm', 'Text cuvânt cu cuvânt', 'Săgeți și cercuri desenate', 'Cifră mare animată', 'Telefon cu ecran', 'Cadru înghețat cu text', 'Bandă de progres'];
 
-let cxSyncBusy = false, cxSyncTick = null, cxMotorNote = '';
+let cxSyncBusy = false, cxSyncTick = null, cxMotorNote = '', cxSyncFails = 0;
 
 function cxSecret(){ try { const o = JSON.parse(localStorage.getItem(CX_SECRET_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e) { return {}; } }
 function cxSecretSet(o){ try { if (o) localStorage.setItem(CX_SECRET_KEY, JSON.stringify(o)); else localStorage.removeItem(CX_SECRET_KEY); } catch(e) {} }
@@ -11195,6 +11195,14 @@ function cxMotor(){
   return m;
 }
 function cxMotorReady(){ const m = cxMotor(), s = cxSecret(); return !!(m.repo && s.gh); }
+/* o eroare veche nu mai contează dacă după ea a venit o cerere de același fel (aceeași postare, aceeași zi de story, altă cercetare) */
+function cxJobSuperseded(j){
+  if (!j || j.stare !== 'eroare') return false;
+  const t = Date.parse(j.creat || j.act || 0) || 0;
+  return cxMotor().jobs.some(x => x !== j && x.tip === j.tip && x.stare !== 'eroare' && x.stare !== 'anulat' && (Date.parse(x.creat || x.act || 0) || 0) > t &&
+    (j.tip === 'cercetare' || (j.tip === 'story' ? x.storyDate === j.storyDate : j.tip === 'trial' ? x.titlu === j.titlu : (j.postId && x.postId === j.postId))));
+}
+function cxJobErrs(){ return cxMotor().jobs.filter(j => j.stare === 'eroare' && !cxJobSuperseded(j)); }
 function cxJobsPending(){ return cxMotor().jobs.filter(j => j.stare === 'de-aprobat').length; }
 function cxJobForPost(postId, tip){
   return cxMotor().jobs.find(j => j.postId === postId && (!tip || j.tip === tip) && j.stare !== 'anulat') || null;
@@ -11219,8 +11227,14 @@ async function cxGh(method, path, body){
   const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + sec.gh, 'X-GitHub-Api-Version': '2022-11-28' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let r;
-  try { r = await fetch(url, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
-  catch(e) { throw new Error('Fără conexiune la GitHub.'); }
+  const go = () => fetch(url, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  // telefonul abia trezit n-are încă net: o a doua încercare după o clipă, și doar pentru citiri pe 5xx
+  try { r = await go(); }
+  catch(e) {
+    await new Promise(res => setTimeout(res, 1500));
+    try { r = await go(); } catch(e2) { const er = new Error('Fără conexiune la GitHub.'); er.net = true; throw er; }
+  }
+  if (r.status >= 500 && method === 'GET') { await new Promise(res => setTimeout(res, 1500)); try { r = await go(); } catch(e) { const er = new Error('Fără conexiune la GitHub.'); er.net = true; throw er; } }
   if (r.status === 204) return null;
   let j = null; try { j = await r.json(); } catch(e) {}
   if (!r.ok) {
@@ -11577,9 +11591,15 @@ async function cxMotorSync(force){
     }
     try { await cxMotorFetchIndex(force); } catch(e) { /* indexurile sunt opționale */ }
     if (cxTrial().on && (!m.cfgAt || Date.now() - Date.parse(m.cfgAt) > 6 * 3600000)) cxMotorPushConfig();
-    m.synced = new Date().toISOString(); m.err = '';
+    m.synced = new Date().toISOString(); m.err = ''; cxSyncFails = 0;
     if (typeof cxResearchMerge === 'function' && cxResearchMerge() && activeTab === 'calendar') changed = true;
-  } catch(e) { m.err = e.message || String(e); }
+  } catch(e) {
+    // o cădere de net sau o eroare trecătoare la GitHub nu e o problemă: reîncerc singur; o arăt doar dacă ține
+    const passing = e && (e.net || e.status >= 500 || e.status === 429);
+    cxSyncFails = passing ? (cxSyncFails >= 99 ? 1 : cxSyncFails + 1) : 99;
+    if (cxSyncFails >= 3) m.err = e.message || String(e);
+    else if (passing) setTimeout(() => { if (!cxSyncBusy) cxMotorSync(false); }, 20000);
+  }
   finally {
     cxSyncBusy = false;
     if (changed) cxSave(false); else cxSaveSoon();
@@ -11687,7 +11707,7 @@ function cxJobCardHtml(j){
       '<button type="button" class="cx-iconbtn" data-action="cx-m-cancel" data-job="'+cxA(j.id)+'" aria-label="Anulează cererea">'+cxIco('x')+'</button></div>';
   } else if (j.stare === 'eroare') {
     h += '<p class="cx-warn" style="margin:10px 0 0;">'+cxE(j.eroare || 'Ceva n-a mers.')+'</p><div class="cx-job-acts"><button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-retry" data-job="'+cxA(j.id)+'">'+cxIco('upload')+'Trimite din nou</button>' +
-      '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-m-copy" data-job="'+cxA(j.id)+'">'+cxIco('copy')+'Copiază cererea</button></div>';
+      '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-m-hide" data-job="'+cxA(j.id)+'">'+cxIco('x')+'Șterge eroarea</button></div>';
   } else if (j.local) {
     h += '<p class="cx-small cx-dim" style="margin:10px 0 0;">'+(cxMotorReady() ? 'Cererea n-a plecat încă.' : 'Motorul nu e conectat. O trimit când îl conectezi sau o lipești tu într-un chat Claude.')+'</p><div class="cx-job-acts">' +
       (cxMotorReady() ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-retry" data-job="'+cxA(j.id)+'">'+cxIco('upload')+'Trimite acum</button>' : '') +
@@ -11746,7 +11766,7 @@ function cxAutomatHtml(){
   const jobs = m.jobs;
   const pending = jobs.filter(j => j.stare === 'de-aprobat');
   const active = jobs.filter(j => j.stare === 'trimis' || j.stare === 'in-lucru' || j.stare === 'programat');
-  const errs = jobs.filter(j => j.stare === 'eroare');
+  const errs = cxJobErrs();
   const done = jobs.filter(j => j.stare === 'gata').slice(0, 6);
   let h = '<header class="cx-head"><div><h2 class="cx-display cx-date">Automat</h2>' +
     '<p class="cx-sub">'+(ready ? 'Claude lucrează în spate. Tu aprobi de aici.' : 'Leagă aplicația de Claude, ca butoanele să lucreze singure.')+'</p></div>' +
@@ -11985,6 +12005,12 @@ function cxMotorClick(action, el, e){
       cxSheet = null; cxRenderRoot();
       cxJobDecide(cxJobById(d.job), 'modifica', note);
       return true;
+    }
+    case 'cx-m-hide': {
+      // eroarea pleacă din listă fără întrebări; pe GitHub cererea se închide ca anulată
+      const j = cxJobById(d.job); if (!j) return true;
+      if (j.local || !j.issue) { pushUndo(); m.jobs = m.jobs.filter(x => x.id !== j.id); cxSave(false); cxMotorRerender(); toast('Eroarea e ștearsă.'); return true; }
+      cxJobDecide(j, 'anulat'); return true;
     }
     case 'cx-m-cancel': {
       const j = cxJobById(d.job); if (!j) return true;
@@ -12410,8 +12436,9 @@ async function cxSyncRun(manual){
     cxSyncMetaUp({ conflict: c });
     toast('Datele s-au schimbat și aici, și pe ' + c.nume + '. Alege ce păstrezi, din Conținut → Automat.', 'error');
   } catch(e) {
-    cxSyncMetaUp({ err: (e && e.message) || String(e) });
+    // ciocnirea cu alt dispozitiv și căderile de net se rezolvă singure la verificarea următoare: nu le arăt ca eroare
     if (e && (e.status === 409 || e.status === 422)) cxSyncAgain = true;     // altcineva a urcat între timp: verificăm din nou
+    else if (manual || !(e && (e.net || e.status >= 500 || e.status === 429))) cxSyncMetaUp({ err: (e && e.message) || String(e) });
     if (manual) toast('Sincronizarea n-a mers: ' + ((e && e.message) || e), 'error');
   } finally {
     cxSyncBusyNow = false;
@@ -13374,7 +13401,7 @@ function cxJobNext0(job){
   if (job.stare === 'programat') return { label: 'Programat', sub: job.rez && job.rez.cand ? 'pleacă ' + cxCandText(job.rez.cand) : 'pleacă singur', act: 'goto', tone: 'wait' };
   if (job.stare === 'gata') return { label: 'Marchează postat', sub: 'Claude a terminat', act: 'status', s: 3, tone: 'do' };
   if (job.local) return { label: 'Conectează motorul', sub: 'cererea așteaptă: pe acest dispozitiv motorul nu e conectat', act: 'settings', tone: 'warn' };
-  if (typeof cxMotorStale === 'function' && cxMotorStale([job])) return { label: 'Mac-ul n-a preluat-o', sub: 'trimisă ' + cxAgo(job.act) + '. Pornește Mac-ul cu aplicația Claude deschisă', act: 'goto', tone: 'warn' };
+  if (typeof cxMotorStale === 'function' && cxMotorStale([job])) return { label: 'Pornește motorul', sub: 'cerută ' + cxAgo(job.act) + '. Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis', act: 'goto', tone: 'warn' };
   return { label: 'La Claude', sub: (job.stare === 'in-lucru' ? 'lucrează la ' : 'urmează ') + ask, act: 'goto', tone: 'wait' };
 }
 
@@ -14212,7 +14239,7 @@ function cxDashPostRow(p){
 function cxPasiCount(){
   try {
     const rows = cxPasiList(), ids = new Set(rows.map(x => x.p.id));
-    const other = cxMotor().jobs.filter(j => (j.stare === 'de-aprobat' || j.stare === 'eroare') && !(j.postId && ids.has(j.postId))).length;
+    const other = cxMotor().jobs.filter(j => (j.stare === 'de-aprobat' || (j.stare === 'eroare' && !cxJobSuperseded(j))) && !(j.postId && ids.has(j.postId))).length;
     return rows.filter(x => (x.n.tone === 'warn') || (x.n.tone === 'do' && (!x.late || x.n.act === 'goto'))).length + other;
   } catch(e) { return 0; }
 }
@@ -14253,7 +14280,7 @@ function cxToastAct(msg, label, jobId, bad, postId){
 /* Dashboard: ce mai așteaptă în afara postărilor de azi (aprobări, rămase din urmă) */
 function cxDashExtraHtml(){
   const t = todayISO();
-  const pend = cxMotor().jobs.filter(j => (j.stare === 'de-aprobat' || j.stare === 'eroare') && !(j.postId && (cxPost(j.postId) || {}).date === t));
+  const pend = cxMotor().jobs.filter(j => (j.stare === 'de-aprobat' || (j.stare === 'eroare' && !cxJobSuperseded(j))) && !(j.postId && (cxPost(j.postId) || {}).date === t));
   const late = cxPasiList().filter(x => x.late && x.n.tone !== 'wait').length;
   let h = '';
   // zi plină: ce e programat pleacă singur, restul se mută dintr-un tap
@@ -15323,6 +15350,7 @@ const CX_TIPS = {
   'cx-m-change': 'Spune ce trebuie schimbat la montaj.',
   'cx-m-change-go': 'Trimite modificările la Claude.',
   'cx-m-cancel': 'Anulează cererea trimisă la motor.',
+  'cx-m-hide': 'Scoate eroarea din listă și închide cererea în motor.',
   'cx-m-retry': 'Trimite din nou cererea la motor.',
   'cx-m-copy': 'Copiază cererea, ca s-o dai manual lui Claude.',
   'cx-m-copyfisa': 'Copiază fișa motorului (JSON).',
