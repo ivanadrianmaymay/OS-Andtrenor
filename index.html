@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v69';
+  var BUILD = 'v70';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1948,13 +1948,17 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 .ap-dmbar-t > i{display:block; height:100%; background:var(--accent, #A78BFA);}
 .ap-dmdash > span:first-child{flex:0 0 auto;}
 .ap-dmdash .ap-dmbar-t{flex:1;}
+  /* v70: versiunile datelor */
+  .cx-vrow{padding:12px 0; border-top:1px solid var(--cx-line, rgba(255,255,255,.08));}
+  .cx-vrow:first-child{border-top:0; padding-top:4px;}
+  .cx-oldp{margin:14px 0 4px;}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v69</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v70</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -1985,7 +1989,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v69</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v70</p>
       </div>
     </div>
   </aside>
@@ -2944,6 +2948,7 @@ async function loadKey(key, fallback){
   loadFailedKeys.delete(key);
   candidates.sort((a, b) => b.t - a.t);
   const winner = candidates[0];
+  if (winner && winner.t) window.__osaWinT = Object.assign(window.__osaWinT || {}, { [key]: winner.t });
 
   // Re-heal any store that's behind, so all three converge again.
   const stamped = { t: winner.t || Date.now(), v: winner.v };
@@ -3030,6 +3035,7 @@ async function saveKey(key, value){
   const localOk = lsSet(key, stamped);
   idbSet(key, stamped); // fire-and-forget; also survives refresh
 
+  if (!localOk) cxStoreWarn(key, stamped);
   if (!STORAGE_OK) { updateSyncStatus(); return; }
 
   const payload = JSON.stringify(stamped);
@@ -8370,6 +8376,7 @@ function cxAziHtml(){
     h += '</section>';
   }
 
+  h += cxSafe(cxOldPostsHtml, '');
   const tomorrow = cxPostsOn(tm);
   h += '<section class="cx-section"><div class="cx-section-head"><h3 class="cx-h">Mâine</h3><span class="cx-tiny cx-mute">'+cxE(cxDateLong(tm))+'</span></div>' +
     '<div class="cx-tomorrow">' + CX_LANES.map(f => {
@@ -8377,6 +8384,46 @@ function cxAziHtml(){
       return cxSlotHtml(f, p, tm);
     }).join('') + tomorrow.filter(p => cxLane(p) === 'alt').map(p => cxSlotHtml(cxFmt(p), p, tm)).join('') + '</div></section>';
   return h;
+}
+/* v70: postările rămase nepostate de peste 2 săptămâni nu mai apar în „Ce urmează”; aici nu se pierd:
+   le întorci în banca de idei (cu tot ce ai scris) sau le muți pe zilele libere */
+function cxOldPosts(){ const lim = isoAddDays(todayISO(), -14); return (state.calendar.posts || []).filter(p => p.date < lim && cxSi(p) < 3); }
+function cxOldPostsHtml(){
+  const L = cxOldPosts(); if (!L.length) return '';
+  return '<div class="cx-panel cx-oldp"><p class="cx-h-sm" style="margin:0 0 4px;">'+roCount(L.length, 'postare veche nepostată', 'postări vechi nepostate')+'</p>' +
+    '<p class="cx-small cx-dim" style="margin:0 0 10px;">Planificate acum mai bine de 2 săptămâni: '+cxE(L.slice(0, 3).map(p => '„' + cxClip(cxTitle(p), 32) + '”').join(', '))+(L.length > 3 ? ' și încă ' + (L.length - 3) : '')+'. Ce ai scris la ele nu se pierde.</p>' +
+    '<div class="cx-row cx-wrap" style="gap:8px;"><button type="button" class="cx-btn cx-btn-sm" data-action="cx-old-bank">'+cxIco('undo')+'Întoarce-le în idei</button>' +
+    '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-old-free">Pune-le pe zile libere</button></div></div>';
+}
+function cxPostToIdea(p){
+  cxEnsure(p);
+  const f = cxFmt(p), it = { id: uid(), text: cxTitle(p), hook: p.hook || '', format: f, stage: cxStageOf(p), src: 'adrian' };
+  ['cta', 'caption', 'why'].forEach(k => { if (p[k]) it[k] = p[k]; });
+  if (f === 'voiceover' && p.vo && p.vo.lines.some(l => String(l.t || '').trim())) it.vo = { lines: p.vo.lines.map(l => ({ t: l.t || '' })) };
+  if (f === 'broll' && p.broll && p.broll.texts.some(x => String(x.t || '').trim())) it.broll = { texts: p.broll.texts.map(x => ({ t: x.t || '' })) };
+  if (f === 'carusel' && p.car && String(p.car.angle || '').trim()) it.car = { angle: p.car.angle };
+  if ((f === 'talkinghead' || f === 'demonstratie') && p.body) it.body = p.body;
+  return it;
+}
+function cxOldPostsAct(how){
+  const L = cxOldPosts(); if (!L.length) return;
+  pushUndo();
+  if (how === 'bank') {
+    let n = 0;
+    L.forEach(p => {
+      const src = p.sourceIdeaId ? cxFindIdea(p.sourceIdeaId) : null;
+      if (!src) { const pillar = p.pillar || CX_STAGE_PILLAR[cxStageOf(p)] || 'tehnic'; (state.content.ideas[pillar] = state.content.ideas[pillar] || []).push(cxPostToIdea(p)); n++; }
+    });
+    const ids = new Set(L.map(p => p.id));
+    state.calendar.posts = state.calendar.posts.filter(p => !ids.has(p.id));
+    saveKey('content', state.content); saveKey('calendar', state.calendar); renderStudio();
+    cxToastUndo(roCount(L.length, 'postare s-a întors', 'postări s-au întors') + ' în banca de idei.');
+  } else {
+    const moved = [];
+    L.forEach(p => { const d = cxFirstFree(cxFmt(p)); if (d) { p.date = d; moved.push(d); } });
+    cxSave(false); renderStudio();
+    cxToastUndo(moved.length ? roCount(moved.length, 'postare mutată', 'postări mutate') + ', prima pe ' + cxDateShort(moved.sort()[0]) + '.' : 'Nu am găsit zile libere.');
+  }
 }
 function cxPostRowHtml(p){
   const f = cxFmt(p), F = CX_FORMATS[f], si = cxSi(p), n = cxNext(p);
@@ -8701,6 +8748,7 @@ function cxPostFromIdea(it, pillar, iso, format){
 }
 
 /* ---------- IDEI ---------- */
+let cxIdeaLim = 50, cxIdeaLimKey = '';
 function cxIdeiHtml(){
   const feed = cxFeedItems();
   const all = cxIdeas();
@@ -8745,7 +8793,13 @@ function cxIdeiHtml(){
     h += '<div class="cx-row" style="justify-content:space-between; margin:0 0 10px;"><span class="cx-tiny cx-mute">'+roCount(list.length, 'idee', 'idei')+'</span>' +
       (cxIdeaSel ? '<button type="button" class="cx-btn cx-btn-xs cx-btn-quiet" data-action="cx-isel-all" data-ids="'+cxA(list.map(x => x.it.id).join(','))+'">'+(list.every(x => cxIdeaSel.has(x.it.id)) ? 'Deselectează tot' : 'Selectează tot')+'</button>'
         : '<button type="button" class="cx-btn cx-btn-xs cx-btn-quiet" data-action="cx-isel">'+cxIco('check')+'Selectează mai multe</button>') + '</div>';
-    h += list.map(x => cxIdeaCardHtml(x, usesMap[x.it.id] || [])).join('');
+    // v70: banca mare se arată pe bucăți (50 odată), ca pagina să rămână rapidă și cu sute de idei
+    const fk = [cxIdeaFmt, cxIdeaStage, cxIdeaUnused, cxIdeaComp, q].join('|');
+    if (fk !== cxIdeaLimKey) { cxIdeaLimKey = fk; cxIdeaLim = 50; }
+    const ffMemo = {}; const ff0 = cxFirstFree; cxFirstFree = (f) => (f in ffMemo) ? ffMemo[f] : (ffMemo[f] = ff0(f));
+    try { h += list.slice(0, cxIdeaLim).map(x => cxIdeaCardHtml(x, usesMap[x.it.id] || [])).join(''); }
+    finally { cxFirstFree = ff0; }
+    if (list.length > cxIdeaLim) h += '<button type="button" class="cx-btn" data-action="cx-idea-more" style="width:100%; margin-top:6px;">Arată încă '+Math.min(50, list.length - cxIdeaLim)+' <span class="cx-tiny cx-mute">(mai sunt '+(list.length - cxIdeaLim)+')</span></button>';
   }
   if (cxIdeaSel) h += '<div class="cx-ideas-pad"></div>' + cxIdeaSelBarHtml();
   return h;
@@ -9892,9 +9946,9 @@ function cxIdeaFieldSet(it, path, val){
   o[ks[ks.length - 1]] = val;
 }
 function cxIdeaTextsHtml(it, S){
-  const dF = (S && S.dF) || {}, rows = [];
+  const dF = (S && S.dF) || {}, rows = [], paths = [];
   const v = (path) => dF[path] !== undefined ? dF[path] : (cxIdeaFieldGet(it, path) || '');
-  const add = (path, label, multi, ph) => rows.push('<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="if-'+path.replace(/\./g, '-')+'"><span>'+cxE(label)+'</span></label>' +
+  const add = (path, label, multi, ph) => paths.push(path) && rows.push('<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="if-'+path.replace(/\./g, '-')+'"><span>'+cxE(label)+'</span></label>' +
     (multi ? '<textarea id="if-'+path.replace(/\./g, '-')+'" class="cx-textarea" rows="'+Math.min(6, Math.max(2, Math.ceil(String(v(path)).length / 40)))+'" data-ifield="'+path+'"'+(ph ? ' placeholder="'+cxA(ph)+'"' : '')+'>'+cxE(v(path))+'</textarea>'
       : '<input id="if-'+path.replace(/\./g, '-')+'" class="cx-input" data-ifield="'+path+'" value="'+cxA(v(path))+'"'+(ph ? ' placeholder="'+cxA(ph)+'"' : '')+' />') + '</div>');
   if (it.vo && Array.isArray(it.vo.lines)) it.vo.lines.forEach((l, i) => add('vo.lines.' + i + '.t', 'Voiceover · ' + ((CX_VO_ROLES[i] || {}).label || 'Replica ' + (i + 1)), true));
@@ -9903,8 +9957,8 @@ function cxIdeaTextsHtml(it, S){
   add('cta', 'CTA (finalul)', false, 'Scrie MESE și îți trimit ghidul');
   add('caption', 'Descrierea', true, 'Textul de sub postare');
   add('why', 'De ce merge', true, 'De unde știi că prinde');
-  const n = rows.length;
-  return '<details class="cx-idea-texts"'+(S && S.textsOpen === false ? '' : ' open')+'><summary>Textele ideii <span class="cx-tiny cx-mute">('+n+')</span></summary>' + rows.join('') + '</details>';
+  const n = rows.length, filled = paths.filter(pth => String(v(pth)).trim()).length;
+  return '<details class="cx-idea-texts"'+(S && S.textsOpen === false ? '' : ' open')+'><summary>Textele ideii <span class="cx-tiny cx-mute">('+(filled ? filled + ' din ' + n + ' scrise' : 'goale')+')</span></summary>' + rows.join('') + '</details>';
 }
 function cxIdeaTextsSave(it){
   document.querySelectorAll('[data-ifield]').forEach(x => {
@@ -10721,7 +10775,11 @@ function cxClick(action, el, e){
     case 'cx-story': cxSheet = { type: 'story', date: d.date }; cxRenderRoot(); return;
     case 'cx-story-gen': generateStorySequence(d.date); cxRenderRoot(); return;
     case 'cx-story-copy': copyStorySequence(d.id); return;
-    case 'cx-story-del': deleteStorySequence(d.id); cxRenderRoot(); return;
+    case 'cx-story-del': {
+      // fără întrebare: se poate întoarce cu „Anulează”
+      pushUndo(); state.storyVault.items = (state.storyVault.items || []).filter(s => s.id !== d.id); saveKey('storyVault', state.storyVault);
+      cxRenderRoot(); renderStudio(); cxToastUndo('Secvența e ștearsă.'); return;
+    }
     case 'cx-story-claude': cxStoryStart(d.date); return;
     case 'cx-story-ask': copyToClipboard(cxAskPrompt('story', { date: d.date, types: getEffectiveDayStoryType(d.date) }), 'Cererea e copiată. Lipește-o în Claude, la skill-ul de story.'); return;
     case 'cx-tick': { const s = cxStore(); s.film[d.date] = s.film[d.date] || {}; s.film[d.date][d.key] = !s.film[d.date][d.key]; if (!s.film[d.date][d.key]) delete s.film[d.date][d.key]; cxSave(false); vibrate(8); renderStudio(); return; }
@@ -10732,6 +10790,9 @@ function cxClick(action, el, e){
     case 'cx-rec-prev': if (cxRecState && cxRecState.phase === 'idle' && cxRecState.i > 0) { cxRecState.i--; cxRenderRoot(); } return;
     case 'cx-rec-skip': if (cxRecState && cxRecState.phase === 'idle') { if (cxRecState.i < 4) cxRecState.i++; else cxRecState.phase = 'done'; cxRenderRoot(); } return;
     case 'cx-feed': cxSheet = { type: 'feed' }; cxRenderRoot(); return;
+    case 'cx-idea-more': cxIdeaLim += 50; renderStudio(); return;
+    case 'cx-old-bank': cxOldPostsAct('bank'); return;
+    case 'cx-old-free': cxOldPostsAct('free'); return;
     case 'cx-feed-plan': case 'cx-feed-bank': case 'cx-feed-skip': cxFeedAction(action, d.id); return;
     case 'cx-feed-all': cxFeedAll(); return;
     case 'cx-feed-all-bank': cxFeedAllBank(); return;
@@ -10815,11 +10876,10 @@ function cxClick(action, el, e){
     }
     case 'cx-idea-del': {
       const f = cxFindIdea(cxSheet && cxSheet.id); if (!f) return;
-      if (!confirm('Ștergi ideea din bancă?')) return;
       pushUndo();
       state.content.ideas[f.pillar] = (state.content.ideas[f.pillar] || []).filter(x => x.id !== f.it.id);
       saveKey('content', state.content);
-      cxSheet = null; renderStudio(); toast('Ideea e ștearsă');
+      cxSheet = null; renderStudio(); cxToastUndo('Ideea e ștearsă.');
       return;
     }
     case 'cx-schedule': { const f = cxFindIdea(d.id); if (!f) return; cxSheet = { type: 'schedule', id: d.id, date: todayISO(), format: cxIdeaFormat(f.it) }; cxRenderRoot(); return; }
@@ -10982,7 +11042,15 @@ function cxClick(action, el, e){
     }
     case 'cx-set-format': {
       if (d.format === cxFmt(p)) { cxSheet = null; cxRenderRoot(); return; }
-      pushUndo(); p.format = d.format; cxEnsure(p); cxSave(false); cxSheet = null; cxPlay.t = 0; cxRenderRoot(); return;
+      pushUndo();
+      // textele scrise în formatul vechi trec în cel nou, unde e gol: nu scrii de două ori
+      const from = cxFmt(p); let parts = cxSafe(() => cxReuseParts(p), null);
+      if (parts && !parts.pts.length && !parts.cta && parts.hook === String(p.idea || '').replace(/\s+/g, ' ').trim()) parts = null;   // doar titlul: nimic de mutat
+      p.format = d.format; cxEnsure(p);
+      const moved = parts ? cxSafe(() => cxFormatCarry(p, parts), false) : false;
+      cxSave(false); cxSheet = null; cxPlay.t = 0; cxRenderRoot();
+      if (moved) toast('Am preluat textele din ' + CX_FORMATS[from].label.toLowerCase() + '. Le poți schimba oricând.');
+      return;
     }
     case 'cx-copy-all': {
       const f = cxFmt(p); let t = cxTitle(p) + '\n\n';
@@ -11930,7 +11998,7 @@ function cxMotorSheetHtml(S, p){
 /* ---------- acțiuni ---------- */
 function cxJobById(id){ return cxMotor().jobs.find(j => j.id === id) || null; }
 function cxMotorClick(action, el, e){
-  if (action.indexOf('cx-m-sync-') === 0) return cxSyncClick(action);
+  if (action.indexOf('cx-m-sync-') === 0) return cxSyncClick(action, el);
   const d = el.dataset, m = cxMotor();
   const p = cxEditId ? cxPost(cxEditId) : null;
   switch (action) {
@@ -12084,11 +12152,15 @@ function cxStoryImport(job, d){
   const list = Array.isArray(d.secvente) ? d.secvente : [];
   const iso = job.storyDate || d.data || todayISO();
   let n = 0;
-  list.forEach(sq => {
+  // id-uri fixe, din cerere: dacă telefonul și PC-ul le aduc amândouă, la sincronizare rămâne o singură secvență
+  if (!state.storyVault || typeof state.storyVault !== 'object') state.storyVault = { items: [] };
+  if (!Array.isArray(state.storyVault.items)) state.storyVault.items = [];
+  if (state.storyVault.items.some(x => x && x.jobId === job.id)) { job.importat = true; return 0; }
+  list.forEach((sq, si) => {
     const cadre = (Array.isArray(sq && sq.cadre) ? sq.cadre : []).filter(c => c && (c.text || c.eticheta)).slice(0, 8);
     if (!cadre.length) return;
     const steps = cadre.map((c, i) => ({ key: i === cadre.length - 1 && cadre.length > 1 ? 'trigger' : CX_STORY_KEYS[i], label: String(c.eticheta || ('Cadrul ' + (i + 1))).slice(0, 80), text: String(c.text || '') }));
-    state.storyVault.items.unshift({ id: uid(), date: iso, arcName: String(sq.tip || ''), titlu: String(sq.titlu || sq.tip || 'Story-uri'), fromClaude: true, jobId: job.id, createdAt: new Date().toISOString(), steps: steps });
+    state.storyVault.items.unshift({ id: 'st_' + job.id + '_' + si, date: iso, arcName: String(sq.tip || ''), titlu: String(sq.titlu || sq.tip || 'Story-uri'), fromClaude: true, jobId: job.id, createdAt: new Date().toISOString(), steps: steps });
     n++;
   });
   job.importat = true; job.rez = Object.assign(job.rez || {}, { secventeN: n });
@@ -12162,7 +12234,7 @@ function cxCarApply(p, r, at, jobId){
   const c = p.car; c.checks = c.checks || {};
   if (Array.isArray(r.imagini) && r.imagini.length) {
     c.imagini = r.imagini.slice(0, 20).map((x, k) => ({ n: (x && x.n) || k + 1, nume: (x && x.nume) || '', url: cxSafeUrl(typeof x === 'string' ? x : x) }));
-    c.checks.img = true; c.checks.png = true;
+    c.checks.img = true;            // „în telefon” (png) se bifează abia când le descarci
   }
   if (!c.sentAt) c.sentAt = at || new Date().toISOString();
   if (!String(c.angle || '').trim()) c.angle = String(p.idea || r.titlu || 'Caruselul de la Claude').trim();
@@ -12212,6 +12284,7 @@ async function cxCarFiles(c){
 /* slide-urile aduse o dată rămân în memorie: al doilea tap le dă pe loc (Safari cere ca share să vină imediat după tap) */
 const cxCarCache = {};
 function cxCarSave(p, files){
+  if (p && p.car) { p.car.checks = p.car.checks || {}; p.car.checks.png = true; saveKey('calendar', state.calendar); }
   files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, i * 350));
   toast('Descarc ' + cxDe(files.length, 'slide', 'slide-uri') + '.');
 }
@@ -12281,6 +12354,8 @@ async function cxCarFinish(job){
 function cxCarEnsurePost(job){
   const snap = job.postSnap || null;
   let p = job.postId ? cxPost(job.postId) : null;
+  // a fost legat aici și postarea nu mai e: ai șters-o sau ai întors-o în idei. Nu o mai refac.
+  if (!p && job.linkedAt) return false;
   if (!p && snap && snap.titlu) p = (state.calendar.posts || []).find(x => cxFmt(x) === 'carusel' && String(cxTitle(x)).trim() === String(snap.titlu).trim()) || null;
   let made = false;
   if (!p) {
@@ -12300,7 +12375,8 @@ function cxCarEnsurePost(job){
   }
   const already = p.car && p.car.jobId === job.id && p.car.imagini && p.car.imagini.length;
   job.postId = p.id;
-  if (already && !made) return false;
+  if (already && !made) { if (!job.linkedAt) { job.linkedAt = new Date().toISOString(); cxSave(false); } return false; }
+  job.linkedAt = new Date().toISOString();
   cxCarApply(p, job.rez || {}, job.act, job.id);
   saveKey('calendar', state.calendar);
   return true;
@@ -12313,7 +12389,8 @@ function cxCarEnsurePost(job){
    deci orice versiune veche rămâne în istoricul GitHub.
    Reguli de siguranță:
    1. nu suprascrie niciodată o versiune mai nouă venită de pe alt dispozitiv;
-   2. dacă datele s-au schimbat și aici, și acolo, nu alege singură: întreabă;
+   2. dacă datele s-au schimbat și aici, și acolo, îmbină singură schimbările din ambele părți (v70);
+      întreabă doar dacă îmbinarea nu se poate face;
    3. înainte să înlocuiască datele de pe un dispozitiv sau din sincronizare,
       urcă întâi o copie în date/copii/;
    4. tokenurile nu pleacă niciodată (stau în altă cheie, în afara backup-ului).
@@ -12342,6 +12419,8 @@ function cxSyncHistoryUrl(){ const m = cxMotor(); return m.repo ? 'https://githu
 /* repo-ul motorului e o setare a dispozitivului: un backup sau o sincronizare veche nu are voie să-l golească */
 function cxRepoNow(){ try { return (state.calendar && state.calendar.studio && state.calendar.studio.motor && state.calendar.studio.motor.repo) || ''; } catch(e) { return ''; } }
 function cxRepoKeep(prev){ if (!prev) return; try { const m = cxMotor(); if (!m.repo) m.repo = prev; } catch(e) {} }
+/* starea motorului de pe acest dispozitiv (eroarea de conexiune) nu vine de pe alt dispozitiv */
+function cxLocalMotorKeep(){ const e = cxSafe(() => cxMotor().err || '', ''); return () => cxSafe(() => { cxMotor().err = e; }, 0); }
 
 /* ---------- GitHub: fișierul de sincronizare ---------- */
 async function cxGhRaw(path){
@@ -12388,7 +12467,10 @@ async function cxSyncCopy(payload, motiv){
   return path;
 }
 function cxSyncApply(remote, sha){
+  cxSnap('înainte de datele aduse de pe ' + ((remote && remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv'), true);
+  const back = cxLocalMotorKeep();
   const ok = applyImportedData(remote);
+  back();
   if (!ok) throw new Error('Datele din sincronizare nu au forma așteptată. Nu am schimbat nimic.');
   cxSyncMetaUp({ sha: sha, appliedAt: remote.exportedAt, pushedAsOf: Math.max(lastLocalChangeAt || 0, Date.now()), lastOk: new Date().toISOString(), err: '', conflict: null });
 }
@@ -12404,6 +12486,248 @@ function cxSyncRerender(){
   } catch(e) {}
 }
 
+/* v70: localStorage plin. Datele merg și în IndexedDB; dacă nici acolo nu intră, spun o dată, clar, ce e de făcut */
+let cxStoreWarned = 0;
+function cxStoreWarn(key, stamped){
+  idbSet(key, stamped).then(ok => {
+    if (Date.now() - cxStoreWarned < 600000) return;
+    cxStoreWarned = Date.now();
+    if (ok) { console.warn('localStorage plin; ' + key + ' e salvat în IndexedDB'); return; }
+    toast('Telefonul nu mai are loc pentru datele aplicației. Ce ai schimbat acum e doar în memorie: ' + (cxSyncOn() ? 'apasă „Sincronizează acum” din Automat, ca să ajungă în siguranță pe GitHub.' : 'fă un backup din „Backup și transfer” (pe telefon, butonul cu norul de sus), apoi eliberează spațiu.'), 'error');
+    if (cxSyncOn()) cxSyncRun(false);
+  });
+}
+/* ---------- îmbinarea automată (v70) ----------
+   Când datele s-au schimbat și aici, și pe alt dispozitiv, nu mai întreb: iau versiunea comună de dinainte
+   (ultima pe care au avut-o amândouă) și păstrez schimbările din ambele părți. Listele cu id (postări, idei,
+   lead-uri, cereri) se îmbină element cu element. Doar dacă același câmp s-a schimbat diferit în ambele părți
+   câștigă dispozitivul pe care lucrezi, iar versiunea de aici se salvează întâi în date/copii/. */
+function cxJsonEq(a, b){ if (a === b) return true; try { return JSON.stringify(a) === JSON.stringify(b); } catch(e) { return false; } }
+function cxIsObj(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function cxIdList(a){ return Array.isArray(a) && a.length > 0 && a.every(x => cxIsObj(x) && (typeof x.id === 'string' || typeof x.id === 'number')); }
+function cxMerge3(base, loc, rem, st){
+  if (cxJsonEq(loc, rem)) return loc;
+  if (cxJsonEq(base, loc)) return rem;
+  if (cxJsonEq(base, rem)) return loc;
+  if (cxIsObj(loc) && cxIsObj(rem)) {
+    const b = cxIsObj(base) ? base : {}, out = {};
+    const keys = Object.keys(rem).concat(Object.keys(loc).filter(k => !(k in rem)));
+    keys.forEach(k => {
+      const inL = k in loc, inR = k in rem, inB = k in b;
+      if (inL && inR) out[k] = cxMerge3(b[k], loc[k], rem[k], st);
+      else if (inL) { if (!inB || !cxJsonEq(b[k], loc[k])) out[k] = loc[k]; }      // nou aici, sau schimbat aici după ce s-a șters acolo
+      else if (inR) { if (!inB || !cxJsonEq(b[k], rem[k])) out[k] = rem[k]; }
+    });
+    return out;
+  }
+  if ((cxIdList(loc) || Array.isArray(loc) && !loc.length) && (cxIdList(rem) || Array.isArray(rem) && !rem.length) && (cxIdList(loc) || cxIdList(rem))) {
+    const bm = new Map((cxIdList(base) ? base : []).map(x => [String(x.id), x]));
+    const lm = new Map(loc.map(x => [String(x.id), x])), rm = new Map(rem.map(x => [String(x.id), x]));
+    const ids = rem.map(x => String(x.id)); loc.forEach(x => { const id = String(x.id); if (!rm.has(id)) ids.push(id); });
+    const out = []; const seen = new Set();
+    ids.forEach(id => {
+      if (seen.has(id)) return; seen.add(id);
+      const b = bm.get(id), l = lm.get(id), r = rm.get(id);
+      if (l && r) out.push(cxMerge3(b, l, r, st));
+      else if (l) { if (!b || !cxJsonEq(b, l)) out.push(l); else st.dropped++; }   // șters acolo și neatins aici: rămâne șters
+      else if (r) { if (!b || !cxJsonEq(b, r)) out.push(r); }
+    });
+    return out;
+  }
+  if (Array.isArray(loc) && Array.isArray(rem) && Array.isArray(base) && [loc, rem, base].every(a => a.every(x => x === null || typeof x !== 'object'))) {
+    const key = x => JSON.stringify(x), bs = new Set(base.map(key)), ls = new Set(loc.map(key)), rs = new Set(rem.map(key));
+    const out = []; const seen = new Set();
+    rem.concat(loc).forEach(x => { const k = key(x); if (seen.has(k)) return; seen.add(k); if (bs.has(k) && (!ls.has(k) || !rs.has(k))) return; out.push(x); });
+    return out;
+  }
+  // momente (ultima verificare, ultima activitate): rămâne cel mai nou, nu e o ciocnire
+  const iso = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(x);
+  if (iso(loc) && iso(rem)) return loc > rem ? loc : rem;
+  // jurnale care doar cresc (istoricul unei cereri): rămâne cel mai lung, dacă începe la fel
+  if (Array.isArray(loc) && Array.isArray(rem)) {
+    const [a, b] = loc.length <= rem.length ? [loc, rem] : [rem, loc];
+    if (a.every((x, i) => cxJsonEq(x, b[i]))) return b;
+  }
+  st.both++;            // același câmp schimbat diferit în ambele părți: rămâne varianta de aici
+  return loc;
+}
+async function cxSyncBase(sha){
+  if (!sha) return null;
+  const b = await cxGh('GET', '/repos/{repo}/git/blobs/' + sha);
+  const t = b && b.content ? cxUtf8B64(b.content) : '';
+  let p = null; try { p = JSON.parse(t); } catch(e) {}
+  return p && p.data && typeof p.data === 'object' ? p : null;
+}
+/* ---------- copiile de pe dispozitiv (v70) ----------
+   O copie pe zi și una înainte de fiecare înlocuire (date aduse, îmbinare, versiune întoarsă), în IndexedDB.
+   Merg și fără sincronizare și fără net. Păstrez ultimele 5 zile și ultimele 4 copii „înainte de”. */
+const CX_SNAP_KEY = 'cx_snaps';
+async function cxSnapList(){ try { const r = await idbGet(CX_SNAP_KEY); return r && Array.isArray(r.v) ? r.v : []; } catch(e) { return []; } }
+let cxSnapLastAuto = 0;
+async function cxSnap(motiv, auto){
+  // datele aduse singure (la fiecare minut, când lucrezi pe două dispozitive): cel mult o copie la 30 de minute
+  if (auto && Date.now() - cxSnapLastAuto < 1800000) return true;
+  if (auto) cxSnapLastAuto = Date.now();
+  try {
+    const p = JSON.parse(JSON.stringify(buildExportPayload()));
+    const list = await cxSnapList();
+    list.unshift({ id: 's' + Date.now().toString(36), at: new Date().toISOString(), motiv: motiv || 'copie', zi: todayISO(), sum: cxSyncSummary(p.data), payload: p });
+    const daily = [], before = [], seen = new Set();
+    list.forEach(x => { if (x.motiv === 'zilnic') { if (!seen.has(x.zi) && daily.length < 5) { seen.add(x.zi); daily.push(x); } } else if (before.length < 4) before.push(x); });
+    const keep = daily.concat(before).sort((a, b) => (a.at < b.at ? 1 : -1));
+    return await idbSet(CX_SNAP_KEY, { t: Date.now(), v: keep });
+  } catch(e) { return false; }
+}
+let cxSnapDay = '';
+async function cxSnapDaily(){
+  if (cxSnapDay === todayISO()) return;
+  cxSnapDay = todayISO();
+  const list = await cxSnapList();
+  if (!list.some(x => x.motiv === 'zilnic' && x.zi === todayISO())) await cxSnap('zilnic');
+}
+let cxSnaps = null;
+async function cxSnapsLoad(){ cxSnaps = await cxSnapList(); cxRenderRoot(); }
+async function cxSnapRestore(id){
+  const it = (cxSnaps || []).find(x => x.id === id); if (!it || !it.payload || cxSyncBusyNow) return;
+  if (!confirm('Întorci datele la copia din ' + cxDateTime(it.at) + '? Ce e acum se salvează întâi ca o copie.')) return;
+  cxSyncBusyNow = true; cxRenderRoot();
+  try {
+    await cxSnap('înainte de întoarcerea la copia din ' + cxDateTime(it.at));
+    const repo = cxRepoNow();
+    if (!applyImportedData(Object.assign({}, it.payload, { exportedAt: new Date().toISOString() }))) throw new Error('Copia nu are forma așteptată. Nu am schimbat nimic.');
+    cxRepoKeep(repo);
+    lastLocalChangeAt = Date.now();
+    cxSheet = null; cxSnaps = null; cxSyncHist = null; cxRenderRoot();
+    toast('Gata, datele sunt cele din ' + cxDateTime(it.at) + '.' + (cxSyncOn() ? ' Pleacă și pe celelalte dispozitive.' : ''));
+    if (cxSyncOn()) cxSyncSchedule();
+  } catch(e) { toast('N-am schimbat nimic: ' + ((e && e.message) || e), 'error'); }
+  finally { cxSyncBusyNow = false; cxRenderRoot(); cxSyncRerender(); }
+}
+function cxSnapsHtml(){
+  if (!cxSnaps) return '<p class="cx-small cx-dim">Citesc copiile…</p>';
+  if (!cxSnaps.length) return '<p class="cx-small cx-dim">Încă nu e nicio copie. Prima se face azi, singură.</p>';
+  const busy = cxSyncBusyNow ? ' disabled' : '';
+  return cxSnaps.map(it => '<div class="cx-vrow"><div class="cx-row" style="gap:8px;"><div class="cx-grow"><p style="margin:0; font-weight:600;">'+cxE(cxDateTime(it.at))+'</p>' +
+    '<p class="cx-tiny cx-mute" style="margin:2px 0 0;">'+cxE(it.motiv === 'zilnic' ? 'copia zilei' : it.motiv)+(it.sum ? ', ' + it.sum.posts + ' postări, ' + it.sum.ideas + ' idei, ' + it.sum.leads + ' lead-uri' : '')+'</p></div>' +
+    '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-sync-snapback" data-id="'+cxA(it.id)+'"'+busy+'>Întoarce-o</button></div></div>').join('');
+}
+/* ---------- versiunile vechi (v70): le vezi în aplicație și poți întoarce una, fără să pierzi ce e acum ---------- */
+let cxSyncHist = null;
+async function cxSyncHistLoad(){
+  cxSyncHist = { busy: true, list: [], err: '' }; cxRenderRoot();
+  try {
+    const cs = await cxGh('GET', '/repos/{repo}/commits?path=' + encodeURIComponent(CX_SYNC_FILE) + '&per_page=20');
+    cxSyncHist.list = (Array.isArray(cs) ? cs : []).map(c => ({ sha: c.sha, at: (c.commit && (c.commit.committer || c.commit.author) || {}).date || '', msg: (c.commit && c.commit.message) || '' }));
+  } catch(e) { cxSyncHist.err = (e && e.message) || String(e); }
+  cxSyncHist.busy = false; cxRenderRoot();
+}
+async function cxSyncHistPeek(sha){
+  const h = cxSyncHist; if (!h) return;
+  const it = h.list.find(x => x.sha === sha); if (!it) return;
+  it.busy = true; cxRenderRoot();
+  try {
+    const t = await cxGhRaw(CX_SYNC_FILE + '?ref=' + sha);
+    const p = JSON.parse(t); if (!p || !p.data) throw new Error('Versiunea nu are date valide.');
+    it.payload = p; it.sum = cxSyncSummary(p.data);
+  } catch(e) { it.err = (e && e.message) || String(e); }
+  it.busy = false; cxRenderRoot();
+}
+async function cxSyncHistRestore(sha){
+  const it = cxSyncHist && cxSyncHist.list.find(x => x.sha === sha);
+  if (!it || !it.payload || cxSyncBusyNow) return;
+  if (!confirm('Întorci datele la versiunea din ' + cxDateTime(it.at) + '? Ce e acum se salvează întâi ca o copie.')) return;
+  cxSyncBusyNow = true; cxRenderRoot();
+  try {
+    await cxSnap('înainte de întoarcerea la versiunea din ' + cxDateTime(it.at));
+    const copie = await cxSyncCopy(cxSyncPayload(), 'datele de pe ' + cxSyncDeviceName() + ', înainte de întoarcerea la versiunea din ' + it.at);
+    const repo = cxRepoNow();
+    const v = Object.assign({}, it.payload, { exportedAt: new Date().toISOString() });
+    if (!applyImportedData(v)) throw new Error('Versiunea nu are forma așteptată. Nu am schimbat nimic.');
+    cxRepoKeep(repo);
+    lastLocalChangeAt = Date.now();
+    const info = await cxSyncInfo();
+    await cxSyncPush(info ? info.sha : null);
+    cxSheet = null; cxSyncHist = null; cxRenderRoot();
+    toast('Gata, datele sunt cele din ' + cxDateTime(it.at) + '. Ce era înainte e în ' + copie.replace('date/copii/', 'copii/') + '.');
+  } catch(e) {
+    if (e && (e.status === 409 || e.status === 422)) toast('Între timp a urcat alt dispozitiv. Mai apasă o dată.', 'error');
+    else toast('N-am schimbat nimic: ' + ((e && e.message) || e), 'error');
+  } finally { cxSyncBusyNow = false; cxRenderRoot(); cxSyncRerender(); }
+}
+function cxDateTime(iso){ const d = new Date(iso); if (isNaN(d)) return String(iso || ''); const loc = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return cxDateShort(loc) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function cxSyncHistHtml(S){
+  const h = cxSyncHist;
+  const localPart = '<p class="cx-h-sm" style="margin:18px 0 4px;">Pe acest dispozitiv</p><p class="cx-tiny cx-mute" style="margin:0 0 6px;">Merg și fără net: o copie pe zi și una înainte de fiecare înlocuire.</p>' + cxSnapsHtml();
+  if (!cxSyncOn()) return cxModal('Versiunile datelor', '<p class="cx-small cx-dim" style="margin:-6px 0 4px;">Sincronizarea e oprită, așa că versiunile din GitHub nu sunt aici. Copiile de pe acest dispozitiv sunt mai jos.</p>' + localPart);
+  if (!h || h.busy) return cxModal('Versiunile datelor', '<p class="cx-small cx-dim">Aduc lista din GitHub…</p>' + localPart);
+  if (h.err) return cxModal('Versiunile datelor', '<p class="cx-small cx-warn-t">'+cxE(h.err)+'</p><button type="button" class="cx-btn" data-action="cx-m-sync-hist" style="margin-top:10px;">Încearcă din nou</button>' + localPart);
+  const busy = cxSyncBusyNow ? ' disabled' : '';
+  const rows = h.list.map((it, i) => {
+    const dev = (it.msg.match(/de pe (.+)$/) || [])[1] || '';
+    const s = it.sum;
+    return '<div class="cx-vrow"><div class="cx-row" style="gap:8px;"><div class="cx-grow"><p style="margin:0; font-weight:600;">'+cxE(cxDateTime(it.at))+(i === 0 ? ' <span class="cx-tiny cx-ok-t">cea de acum</span>' : '')+'</p>' +
+      '<p class="cx-tiny cx-mute" style="margin:2px 0 0;">'+cxE(dev ? 'de pe ' + dev : it.msg.slice(0, 60))+(s ? ', ' + s.posts + ' postări, ' + s.ideas + ' idei, ' + s.leads + ' lead-uri' : '')+'</p>' + (it.err ? '<p class="cx-tiny cx-warn-t" style="margin:2px 0 0;">'+cxE(it.err)+'</p>' : '') + '</div>' +
+      (i === 0 ? '' : it.payload ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-restore" data-sha="'+cxA(it.sha)+'"'+busy+'>Întoarce-o</button>'
+        : '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-sync-peek" data-sha="'+cxA(it.sha)+'"'+(it.busy ? ' disabled' : '')+'>'+(it.busy ? 'Aduc…' : 'Vezi ce are')+'</button>') + '</div></div>';
+  }).join('');
+  const local = cxSyncSummary({ leads: state.leads, calendar: state.calendar, content: state.content, testimonials: state.testimonials });
+  return cxModal('Versiunile datelor', '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">Fiecare sincronizare e o versiune. Dacă ai șters ceva din greșeală, întoarce o versiune de dinainte. Ce ai acum ('+local.posts+' postări, '+local.ideas+' idei) se salvează întâi ca o copie.</p>' +
+    '<p class="cx-h-sm" style="margin:6px 0 4px;">În sincronizare (GitHub)</p>' + (rows || '<p class="cx-small cx-dim">Încă nu e nicio versiune.</p>') + localPart);
+}
+async function cxSafeAsync(fn){ try { return await fn(); } catch(e) { return null; } }
+/* „Îmbină-le” din foaia de alegere: păstrează schimbările din ambele părți */
+async function cxSyncMergeNow(){
+  if (cxSyncBusyNow) return;
+  cxSyncBusyNow = true; cxSyncRerender();
+  try {
+    const info = await cxSyncInfo();
+    if (!info) throw new Error('Nu mai găsesc fișierul de sincronizare.');
+    const remote = await cxSyncFetch();
+    cxSyncMetaUp({ on: true });
+    const ok = await cxSyncMergeRun(remote, info, cxSyncMeta(), true);
+    if (!ok) throw new Error('Datele nu au forma așteptată.');
+    cxSyncPending = null; cxSheet = null; cxRenderRoot();
+  } catch(e) {
+    if (e && (e.status === 409 || e.status === 422)) toast('Între timp a urcat alt dispozitiv. Mai apasă o dată.', 'error');
+    else toast('N-am schimbat nimic: ' + ((e && e.message) || e), 'error');
+  } finally { cxSyncBusyNow = false; cxSyncRerender(); if (cxSyncAgain) { cxSyncAgain = false; setTimeout(() => cxSyncRun(false), 1500); } }
+}
+/* întoarce true dacă a îmbinat și a urcat; false dacă trebuie întrebat Adrian */
+async function cxSyncMergeRun(remote, info, m0, union){
+  const startedAt = lastLocalChangeAt || 0;
+  // „păstrează tot”: fără versiunea comună, nimic nu se șterge; doar se adună din ambele părți
+  const base = union ? ((m0.sha && await cxSafeAsync(() => cxSyncBase(m0.sha))) || { data: {} }) : await cxSyncBase(m0.sha);
+  if (!base) return false;
+  const local = cxSyncPayload();
+  const st = { both: 0, dropped: 0 };
+  // eroarea de conexiune a motorului e a fiecărui dispozitiv: nu intră în îmbinare
+  const strip = (d) => { const c = JSON.parse(JSON.stringify(d || {})); try { delete c.calendar.studio.motor.err; } catch(e) {} return c; };
+  const data = cxMerge3(strip(base.data), strip(local.data), strip(remote.data), st);
+  if (!data || typeof data !== 'object' || (!data.goal && !data.leads && !data.checklist)) return false;
+  if ((lastLocalChangeAt || 0) !== startedAt) { cxSyncAgain = true; return true; }    // ai schimbat ceva între timp: reiau cu datele noi
+  if (st.both || union) {
+    await cxSyncCopy(JSON.parse(JSON.stringify(local)), 'datele de pe ' + cxSyncDeviceName() + ', înainte de îmbinarea cu ' + ((remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv'));
+    if ((lastLocalChangeAt || 0) !== startedAt) { cxSyncAgain = true; return true; }
+  }
+  const repo = cxRepoNow();
+  const merged = Object.assign({}, remote, { exportedAt: new Date().toISOString(), data: data });
+  await cxSnap('înainte de îmbinarea cu ' + ((remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv'), !union);
+  if ((lastLocalChangeAt || 0) !== startedAt) { cxSyncAgain = true; return true; }
+  const back = cxLocalMotorKeep();
+  if (!applyImportedData(merged)) return false;
+  back(); cxRepoKeep(repo);
+  // versiunea comună de acum e cea de acolo; ce am îmbinat e o schimbare de aici care trebuie urcată
+  // (dacă urcarea pică, la verificarea următoare îmbin din nou, de la versiunea de acolo)
+  lastLocalChangeAt = Date.now();
+  cxSyncMetaUp({ sha: info.sha, appliedAt: remote.exportedAt, conflict: null, err: '' });
+  await cxSyncPush(info.sha);
+  const prevMerge = cxSyncMeta().lastMerge;
+  cxSyncMetaUp({ lastMerge: { at: new Date().toISOString(), cu: (remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv', both: st.both } });
+  // o îmbinare simplă se vede în cardul de sincronizare; mesajul apare cel mult o dată la 10 minute, sau când ați schimbat același lucru
+  if (st.both || union || !prevMerge || Date.now() - Date.parse(prevMerge.at) > 600000) toast('Am îmbinat schimbările de aici cu cele de pe ' + ((remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv') + '.' + (st.both ? ' Unde ați schimbat același lucru, a rămas varianta de aici (cealaltă e în istoric).' : ''));
+  return true;
+}
+
 /* ---------- rularea: aduce, urcă sau întreabă ---------- */
 async function cxSyncRun(manual){
   if (!cxSyncOn()) return;
@@ -12412,17 +12736,17 @@ async function cxSyncRun(manual){
   if (manual) cxSyncRerender();
   try {
     const m0 = cxSyncMeta();
-    if (m0.conflict && !manual) return;            // așteaptă alegerea lui Adrian
+    // v70: o ciocnire veche nu mai blochează: încerc din nou îmbinarea; întreb doar dacă tot nu merge
     const info = await cxSyncInfo();
     if (!info) { await cxSyncPush(null); if (manual) toast('Datele de aici sunt acum și în sincronizare.'); return; }
     if (info.sha === m0.sha) {
       if (cxSyncDirty()) await cxSyncPush(info.sha);
-      else { cxSyncMetaUp({ lastOk: new Date().toISOString(), err: '' }); if (manual) toast('Ești la zi pe toate dispozitivele.'); }
+      else { cxSyncMetaUp({ lastOk: new Date().toISOString(), err: '', conflict: null }); if (manual) toast('Ești la zi pe toate dispozitivele.'); }
       return;
     }
     const remote = await cxSyncFetch();
     if (remote.dispozitiv && remote.dispozitiv.id === cxSyncDevice()) {   // e chiar ultima noastră urcare
-      cxSyncMetaUp({ sha: info.sha });
+      cxSyncMetaUp({ sha: info.sha, conflict: null });
       if (cxSyncDirty()) await cxSyncPush(info.sha);
       return;
     }
@@ -12432,9 +12756,12 @@ async function cxSyncRun(manual){
       toast('Am adus datele noi de pe ' + ((remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv') + '.');
       return;
     }
+    if (cxSyncEditing() && !manual) return;         // îmbin când nu scrii
+    try { if (await cxSyncMergeRun(remote, info, m0)) return; } catch(e) { if (e && (e.status === 409 || e.status === 422)) throw e; console.warn('Îmbinarea n-a mers', e); }
     const c = { sha: info.sha, at: remote.exportedAt || '', nume: (remote.dispozitiv && remote.dispozitiv.nume) || 'alt dispozitiv' };
+    const was = m0.conflict && m0.conflict.sha === c.sha;
     cxSyncMetaUp({ conflict: c });
-    toast('Datele s-au schimbat și aici, și pe ' + c.nume + '. Alege ce păstrezi, din Conținut → Automat.', 'error');
+    if (!was || manual) toast('Datele s-au schimbat și aici, și pe ' + c.nume + '. Alege ce păstrezi, din Conținut → Automat.', 'error');
   } catch(e) {
     // ciocnirea cu alt dispozitiv și căderile de net se rezolvă singure la verificarea următoare: nu le arăt ca eroare
     if (e && (e.status === 409 || e.status === 422)) cxSyncAgain = true;     // altcineva a urcat între timp: verificăm din nou
@@ -12456,6 +12783,7 @@ function cxSyncSchedule(){
 function cxSyncBoot(){
   if (cxSyncBoot.done) return;
   cxSyncBoot.done = true;
+  setTimeout(() => { cxSnapDaily(); }, 8000);
   setTimeout(() => cxSyncRun(false), 2500);
   document.addEventListener('visibilitychange', () => {
     if (!cxSyncOn()) return;
@@ -12465,6 +12793,7 @@ function cxSyncBoot(){
   window.addEventListener('focus', () => { if (cxSyncOn() && Date.now() - cxSyncLastTry > 10000) cxSyncRun(false); });
   window.addEventListener('online', () => { if (cxSyncOn()) cxSyncRun(false); });
   cxSyncPoll = setInterval(() => { if (document.visibilityState === 'visible') cxSyncRun(false); }, 60000);
+  setInterval(() => { if (cxSnapDay !== todayISO()) cxSnapDaily(); }, 300000);   // aplicația lăsată deschisă peste noapte: copia zilei noi
   cxLinkBoot();
 }
 
@@ -12536,24 +12865,26 @@ function cxSyncCardHtml(){
   if (!m.on) {
     return '<div class="cx-panel cx-syncc">' + head + '</div>' +
       '<p class="cx-small cx-dim" style="margin:0 0 12px;">Aceleași date pe telefon, Mac și PC. Se salvează în repo-ul tău privat, iar fiecare versiune rămâne în istoric. Tokenurile nu pleacă de pe dispozitiv.</p>' +
-      '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-start"'+(cxSyncBusyNow ? ' disabled' : '')+'>'+cxIco('undo')+(cxSyncBusyNow ? 'Verific…' : 'Pornește sincronizarea')+'</button></div>';
+      '<div class="cx-row cx-wrap" style="gap:8px;"><button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-start"'+(cxSyncBusyNow ? ' disabled' : '')+'>'+cxIco('undo')+(cxSyncBusyNow ? 'Verific…' : 'Pornește sincronizarea')+'</button>' +
+      '<button type="button" class="cx-btn cx-btn-quiet" data-action="cx-m-sync-hist">Copiile de pe dispozitiv</button></div></div>';
   }
   let stat;
   if (m.conflict) stat = '<span class="cx-mstat bad"><i></i>Datele s-au schimbat și pe '+cxE(m.conflict.nume)+'</span>';
   else if (m.err) stat = '<span class="cx-mstat bad"><i></i>'+cxE(m.err)+'</span>';
   else stat = '<span class="cx-mstat ok"><i></i>Activă'+(m.lastOk ? ', verificată '+cxE(cxAgo(m.lastOk)) : '')+'</span>';
-  const pending = cxSyncDirty() && !m.conflict ? '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Ai schimbări care pleacă în câteva secunde.</p>' : '';
+  const pending = (cxSyncDirty() && !m.conflict ? '<p class="cx-tiny cx-mute" style="margin:8px 0 0;">Ai schimbări care pleacă în câteva secunde.</p>' : '') +
+    (m.lastMerge && Date.now() - Date.parse(m.lastMerge.at) < 86400000 ? '<p class="cx-tiny cx-mute" style="margin:6px 0 0;">Am îmbinat singur schimbările cu '+cxE(m.lastMerge.cu)+', '+cxE(cxAgo(m.lastMerge.at))+'.</p>' : '');
   return '<div class="cx-panel cx-syncc">' + head +
       '<span class="cx-tiny cx-mute">'+cxE(cxSyncDeviceName())+'</span></div>' +
     '<div class="cx-row cx-wrap" style="gap:8px;">' + stat + '</div>' + pending +
-    (m.conflict ? '<p class="cx-small cx-dim" style="margin:8px 0 0;">Nu am ales nimic în locul tău. Ambele versiuni sunt în siguranță până alegi.</p>' : '') +
+    (m.conflict ? '<p class="cx-small cx-dim" style="margin:8px 0 0;">Nu am ales nimic în locul tău. Ambele versiuni sunt în siguranță. „Îmbină” păstrează schimbările din ambele părți.</p>' : '') +
     '<div class="cx-row cx-wrap" style="gap:8px; margin-top:12px;">' +
-      (m.conflict ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-conflict">Alege ce păstrezi</button>'
+      (m.conflict ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-merge"'+(cxSyncBusyNow ? ' disabled' : '')+'>'+cxIco('check')+(cxSyncBusyNow ? 'Îmbin…' : 'Îmbină: păstrează tot')+'</button><button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-sync-conflict">Alege ce păstrezi</button>'
         : '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-m-sync-now"'+(cxSyncBusyNow ? ' disabled' : '')+'>'+cxIco('undo')+(cxSyncBusyNow ? 'Sincronizez…' : 'Sincronizează acum')+'</button>') +
-      (hist ? '<a class="cx-btn cx-btn-sm cx-btn-quiet" href="'+cxA(hist)+'" target="_blank" rel="noopener">'+cxIco('ext')+'Istoricul versiunilor</a>' : '') +
+      '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-m-sync-hist">'+cxIco('undo')+'Versiunile vechi</button>' +
       '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-m-sync-link">'+cxIco('plus')+'Leagă alt dispozitiv</button>' +
       '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-m-sync-off">Oprește</button>' +
-    '</div><p class="cx-tiny cx-mute" style="margin:10px 0 0;">Se sincronizează singur: la câteva secunde după o schimbare, când deschizi aplicația și la fiecare minut cât e deschisă.</p></div>';
+    '</div><p class="cx-tiny cx-mute" style="margin:10px 0 0;">Se sincronizează singur: la câteva secunde după o schimbare, când deschizi aplicația și la fiecare minut cât e deschisă. Dacă ai lucrat pe două dispozitive deodată, îmbină singur schimbările din ambele.</p></div>';
 }
 function cxSyncSideHtml(title, s, when, cls){
   return '<div class="cx-sync-side '+(cls || '')+'"><p class="cx-h-sm" style="margin:0 0 4px;">'+cxE(title)+'</p>' +
@@ -12565,6 +12896,7 @@ function cxSyncSheetHtml(S){
   const localWhen = lastLocalChangeAt ? 'ultima schimbare ' + cxAgo(new Date(lastLocalChangeAt).toISOString()) : 'fără schimbări recente';
   const busy = cxSyncBusyNow ? ' disabled' : '';
   if (S.type === 'sync-link') return cxLinkSheetHtml(S);
+  if (S.type === 'sync-hist') return cxSyncHistHtml(S);
   if (S.type === 'sync-join') return cxJoinSheetHtml(S);
   if (S.type === 'sync-start' || S.type === 'sync-conflict') {
     const r = cxSyncPending;
@@ -12578,10 +12910,11 @@ function cxSyncSheetHtml(S){
       '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">'+cxE(intro)+'</p>' +
       '<div class="cx-sync-vs">' + cxSyncSideHtml('Aici (' + cxSyncDeviceName() + ')', local, localWhen) + cxSyncSideHtml('În sincronizare (' + rn + ')', rs, r.exportedAt ? 'urcate ' + cxAgo(r.exportedAt) : '') + '</div>' +
       '<div class="cx-col" style="gap:8px; margin-top:16px;">' +
-        '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-take"'+busy+' style="min-height:46px;">Folosește datele de pe '+cxE(rn)+'</button>' +
-        '<button type="button" class="cx-btn" data-action="cx-m-sync-keep"'+busy+' style="min-height:46px;">Folosește datele de aici</button>' +
+        '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-merge"'+busy+' style="min-height:46px;">'+cxIco('check')+'Îmbină-le: păstrează tot din ambele</button>' +
+        '<button type="button" class="cx-btn" data-action="cx-m-sync-take"'+busy+' style="min-height:46px;">Folosește doar datele de pe '+cxE(rn)+'</button>' +
+        '<button type="button" class="cx-btn" data-action="cx-m-sync-keep"'+busy+' style="min-height:46px;">Folosește doar datele de aici</button>' +
       '</div>' +
-      '<p class="cx-tiny cx-mute" style="margin:12px 0 0;">Dacă nu știi: alege dispozitivul pe care ai lucrat ultima dată. Oricare ai alege, poți reveni din „Istoricul versiunilor”.</p>');
+      '<p class="cx-tiny cx-mute" style="margin:12px 0 0;">Dacă nu știi: „Îmbină-le”. Nu se pierde nimic: ce ai șters doar pe un dispozitiv poate reapărea și îl ștergi din nou. Oricare ai alege, poți reveni din „Istoricul versiunilor”.</p>');
   }
   return '';
 }
@@ -12593,13 +12926,18 @@ async function cxSyncOpenConflict(){
   catch(e) { toast('Nu pot aduce cealaltă versiune: ' + ((e && e.message) || e), 'error'); cxSheet = null; }
   cxRenderRoot();
 }
-function cxSyncClick(action){
+function cxSyncClick(action, el){
   switch (action) {
     case 'cx-m-sync-start': cxSyncStart(); return true;
     case 'cx-m-sync-now': cxSyncRun(true); return true;
     case 'cx-m-sync-take': cxSyncTake(); return true;
     case 'cx-m-sync-keep': cxSyncKeep(); return true;
     case 'cx-m-sync-conflict': cxSyncOpenConflict(); return true;
+    case 'cx-m-sync-merge': cxSyncMergeNow(); return true;
+    case 'cx-m-sync-hist': cxSheet = { type: 'sync-hist' }; cxSnapsLoad(); if (cxSyncOn()) cxSyncHistLoad(); else cxRenderRoot(); return true;
+    case 'cx-m-sync-snapback': cxSnapRestore(el.dataset.id); return true;
+    case 'cx-m-sync-peek': cxSyncHistPeek(el.dataset.sha); return true;
+    case 'cx-m-sync-restore': cxSyncHistRestore(el.dataset.sha); return true;
     case 'cx-m-sync-link': cxLinkMake(); return true;
     case 'cx-m-sync-join': cxSheet = { type: 'sync-join', code: '' }; cxRenderRoot(); setTimeout(() => { const i = document.getElementById('cx-link-code'); if (i) i.focus(); }, 60); return true;
     case 'cx-m-sync-join-go': cxLinkUseFromSheet(); return true;
@@ -13448,6 +13786,17 @@ function cxReuse(p, f){
   else { n.hook = r.hook; n.body = r.pts.join('\n'); n.cta = r.cta; cxEnsure(n); }
   return n;
 }
+function cxFormatCarry(p, r){
+  const f = cxFmt(p), e = (x) => !String(x || '').trim(); let n = 0;
+  if (!r || (!r.hook && !r.pts.length && !r.cta)) return false;
+  if (f === 'broll') { if (e(p.broll.texts[0].t) && r.hook) { p.broll.texts[0].t = r.hook; n++; } if (p.broll.texts[1] && e(p.broll.texts[1].t) && r.pts[0]) { p.broll.texts[1].t = r.pts[0]; n++; } }
+  else if (f === 'voiceover') {
+    if (p.vo.lines.every(l => e(l.t))) { const mid = r.pts.slice(0, 3); if (r.pts.length > 3) mid[2] = r.pts.slice(2).join(' '); if (r.hook) { p.vo.lines[0].t = r.hook; n++; } mid.forEach((x, i) => { p.vo.lines[1 + i].t = x; n++; }); if (r.cta) { p.vo.lines[4].t = r.cta; n++; } }
+  }
+  else if (f === 'carusel') { if (e(p.car.angle)) { const a = [r.hook].concat(r.pts).filter(Boolean).join(' '); if (a) { p.car.angle = a; n++; } } }
+  else { if (e(p.hook) && r.hook) { p.hook = r.hook; n++; } if (e(p.body) && r.pts.length) { p.body = r.pts.join('\n'); n++; } if (e(p.cta) && r.cta) { p.cta = r.cta; n++; } }
+  return n > 0;
+}
 function cxReuseSheetHtml(p){
   const cur = cxFmt(p), r = cxReuseParts(p);
   const opts = ['carusel', 'broll', 'voiceover', 'talkinghead'].filter(f => f !== cur);
@@ -13697,18 +14046,18 @@ function cxNext0(p){
   if (f === 'broll' || f === 'voiceover') {
     if (f === 'broll') {
       const t0 = (p.broll.texts[0] || {}).t, lung = has(t0) && cxWords(t0) > CX_TEXT_MAX_WORDS;
-      step(ok('Hook pe ecran') && ok('Al doilea text'), ok('Hook pe ecran') ? { label: 'Scrie al doilea text', sub: 'întoarce ideea din hook', act: 'open', blk: 'texte' }
+      step(ok('Hook pe ecran') && ok('Al doilea text') || si >= 2, ok('Hook pe ecran') ? { label: 'Scrie al doilea text', sub: 'întoarce ideea din hook', act: 'open', blk: 'texte' }
         : { label: lung ? 'Scurtează hook-ul' : 'Scrie hook-ul', sub: lung ? 'cel mult ' + CX_TEXT_MAX_WORDS + ' cuvinte, acum ' + cxWords(t0) : 'se citește în 2–3 secunde', act: 'open', blk: 'texte' });
       const ci = p.broll.clips.findIndex(c => !has(c.name));
       step(ok('Clipuri alese') || si >= 1, { label: 'Alege clipurile', sub: ci >= 0 ? 'clipul ' + (ci + 1) + ' din ' + p.broll.clips.length : 'din biblioteca B-roll', act: 'open', blk: 'clipuri', ed: { action: 'cx-sheet', type: 'clip', target: 'broll', i: Math.max(0, ci) } });
     } else {
       const li = p.vo.lines.findIndex(l => !has(l.t) || cxWords(l.t) > CX_VO_MAX_WORDS);
       const lungi = li >= 0 && has(p.vo.lines[li].t);
-      step(ok('5 replici'), { label: lungi ? 'Scurtează replica ' + (li + 1) : 'Scrie replicile', sub: lungi ? 'cel mult ' + CX_VO_MAX_WORDS + ' cuvinte, acum ' + cxWords(p.vo.lines[li].t) : li >= 0 ? 'replica ' + (li + 1) + ' din 5' : 'scurte, câte o idee', act: 'open', blk: 'replici' });
+      step(ok('5 replici') || si >= 2 || (si >= 1 && ok('Voce înregistrată')), { label: lungi ? 'Scurtează replica ' + (li + 1) : 'Scrie replicile', sub: lungi ? 'cel mult ' + CX_VO_MAX_WORDS + ' cuvinte, acum ' + cxWords(p.vo.lines[li].t) : li >= 0 ? 'replica ' + (li + 1) + ' din 5' : 'scurte, câte o idee', act: 'open', blk: 'replici' });
       const miss = p.vo.lines.filter((l, i) => !p.vo.pick[i]).length;
       step(ok('Voce înregistrată') || si >= 1, { label: miss === 5 ? 'Înregistrează vocea' : 'Continuă înregistrarea', sub: miss === 5 ? '5 replici, una câte una' : miss === 1 ? 'o replică rămasă' : miss + ' replici rămase', act: 'rec' });
       const vi = p.vo.lines.findIndex(l => !(l.clip && has(l.clip.name)));
-      step(ok('Clipuri'), { label: 'Alege clipurile', sub: vi >= 0 ? 'sub replica ' + (vi + 1) : 'din biblioteca B-roll', act: 'open', blk: 'vo-clip', ed: { action: 'cx-sheet', type: 'clip', target: 'vo', i: Math.max(0, vi) } });
+      step(ok('Clipuri') || si >= 2, { label: 'Alege clipurile', sub: vi >= 0 ? 'sub replica ' + (vi + 1) : 'din biblioteca B-roll', act: 'open', blk: 'vo-clip', ed: { action: 'cx-sheet', type: 'clip', target: 'vo', i: Math.max(0, vi) } });
     }
     // descrierea e gata când are și cuvântul ManyChat (sau ai ales „Fără cuvânt”)
     const kw = cxKwOf(p);
@@ -13743,7 +14092,8 @@ function cxNext0(p){
   }
 
   // talking head, demonstrație
-  step(has(p.hook) && has(p.body), { label: 'Scrie scriptul', sub: has(p.hook) ? 'corpul, după hook' : 'hook-ul, apoi corpul', act: 'open', blk: 'script' });
+  // ai marcat „Filmat”: scriptul și-a făcut treaba, chiar dacă nu l-ai scris aici
+  step(has(p.hook) && has(p.body) || si >= 1, { label: 'Scrie scriptul', sub: has(p.hook) ? 'corpul, după hook' : 'hook-ul, apoi corpul', act: 'open', blk: 'script' });
   if (next) return out(Object.assign({ done: done }, next));
   if (si < 1) return out({ done: 1, label: 'Am filmat', sub: 'teleprompterul e în editor, la Scriptul', act: 'status', s: 1 });
   const job = cxJobOfPost(p);
@@ -14818,7 +15168,11 @@ function cxResearchReq(){
   };
 }
 function cxResearchJobs(){ return (typeof cxMotor === 'function' ? cxMotor().jobs : []).filter(j => j && j.tip === 'cercetare'); }
-function cxResearchLast(){ return cxResearchJobs().slice().sort((a, b) => String(b.creat || '').localeCompare(String(a.creat || '')))[0] || null; }
+function cxResearchLast(){
+  // o cercetare anulată (sau o eroare veche, înlocuită) nu ascunde rezultatul de dinainte
+  const L = cxResearchJobs().slice().sort((a, b) => String(b.creat || '').localeCompare(String(a.creat || '')));
+  return L.find(j => j.stare !== 'anulat' && !(typeof cxJobSuperseded === 'function' && cxJobSuperseded(j))) || L[0] || null;
+}
 function cxResearchCount(d){ return d && d.feed && Array.isArray(d.feed.ideas) ? d.feed.ideas.length : 0; }
 function cxResearchBusy(j){ return !!j && ['trimis', 'in-lucru', 'de-aprobat', 'programat'].indexOf(j.stare) >= 0; }
 /* ultimul rezultat gata devine feed-ul lui Claude, dacă e mai nou decât claude-feed.json */
@@ -15002,7 +15356,7 @@ function cxCompNowHtml(){
   if (!merge.length && !todo.length) return '';
   let h = '<section class="cx-panel cx-comp-now"><h3 class="cx-h-sm" style="margin:0 0 4px;">Ce merge acum în nișă</h3><p class="cx-tiny cx-mute" style="margin:0 0 12px;">Pe scurt, din ultima cercetare la toți competitorii.</p>';
   if (merge.length || nu.length) h += '<div class="cx-comp-now-cols">' + (merge.length ? '<div><p class="cx-comp-now-h ok">Merge</p><ul>'+merge.map(x => '<li>'+cxE(x)+'</li>').join('')+'</ul></div>' : '') + (nu.length ? '<div><p class="cx-comp-now-h no">Nu merge</p><ul>'+nu.map(x => '<li>'+cxE(x)+'</li>').join('')+'</ul></div>' : '') + '</div>';
-  if (todo.length) h += '<p class="cx-comp-now-h" style="margin-top:14px;">Ce faci tu săptămâna asta</p>' + todo.map((x, i) => {
+  if (todo.length) h += '<p class="cx-comp-now-h" style="margin-top:14px;">Ce faci tu săptămâna aceasta</p>' + todo.map((x, i) => {
     const t = typeof x === 'string' ? x : (x.titlu || ''), why = typeof x === 'string' ? '' : (x.de_ce || '');
     return '<div class="cx-comp-take-i"><span class="cx-st-n" aria-hidden="true">'+(i + 1)+'</span><div class="cx-grow" style="min-width:0;"><p class="t">'+cxE(t)+'</p>'+(why ? '<p class="m">'+cxE(why)+'</p>' : '')+'</div>' +
       (done.has(t) ? '<span class="cx-tiny cx-mute">în idei</span>' : '<button type="button" class="cx-btn cx-btn-xs cx-btn-primary" data-action="cx-comp-now" data-i="'+i+'">'+cxIco('plus')+'Idee</button>') + '</div>'; }).join('');
@@ -15350,6 +15704,12 @@ const CX_TIPS = {
   'cx-m-change': 'Spune ce trebuie schimbat la montaj.',
   'cx-m-change-go': 'Trimite modificările la Claude.',
   'cx-m-cancel': 'Anulează cererea trimisă la motor.',
+  'cx-m-sync-merge': 'Păstrează schimbările din ambele dispozitive; versiunea de aici se salvează întâi ca o copie.',
+  'cx-m-sync-hist': 'Vezi versiunile salvate ale datelor și întoarce una, dacă ai șters ceva din greșeală.',
+  'cx-idea-more': 'Arată următoarele idei din bancă.',
+  'cx-old-bank': 'Scoate postările vechi din plan și pune-le înapoi în banca de idei, cu textele scrise.',
+  'cx-old-free': 'Mută postările vechi pe primele zile libere din plan.',
+  'cx-m-sync-snapback': 'Întoarce datele la copia de pe acest dispozitiv; ce e acum se salvează întâi.',
   'cx-m-hide': 'Scoate eroarea din listă și închide cererea în motor.',
   'cx-m-retry': 'Trimite din nou cererea la motor.',
   'cx-m-copy': 'Copiază cererea, ca s-o dai manual lui Claude.',
@@ -22589,7 +22949,8 @@ async function init(){
   // Baseline for the "this backup is older than your data here" warning: the
   // newest real save recorded on this device, read back from the stored
   // stamps (not "now" — the app merely being opened is not a change).
-  lastLocalChangeAt = CHANGE_TRACKED_KEYS.reduce((max, k) => { const rec = lsGet(k); return rec && rec.t > max ? rec.t : max; }, 0);
+  lastLocalChangeAt = CHANGE_TRACKED_KEYS.reduce((max, k) => { const rec = lsGet(k); const wt = (window.__osaWinT || {})[k] || 0; return Math.max(max, rec && rec.t || 0, wt); }, 0);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch(e) {}
   if (appMeta.importedStampAt && appMeta.importedDataAsOf && lastLocalChangeAt <= appMeta.importedStampAt + 3000) {
     // Nothing was saved here since the last import — the data is as old as that backup.
     const asOf = new Date(appMeta.importedDataAsOf).getTime();
