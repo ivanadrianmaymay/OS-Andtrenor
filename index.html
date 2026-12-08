@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v73';
+  var BUILD = 'v74';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1992,7 +1992,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v73</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v74</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2023,7 +2023,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v73</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v74</p>
       </div>
     </div>
   </aside>
@@ -11714,6 +11714,26 @@ async function cxMotorSync(force){
       const st = cxStateFromLabels(labels, is.state);
       if (st && st !== job.stare && !(st === 'gata' && job.stare === 'anulat')) { job.stare = st; changed = true; }
       if (job.url !== is.html_url) { job.url = is.html_url || job.url; changed = true; }
+      job.act = is.updated_at || job.act;
+    }
+    // v74: o cerere rămasă „în lucru” aici, dar terminată pe GitHub (de ex. o copie veche venită de pe alt dispozitiv),
+    // nu mai apare în lista „since”: o verific direct, cel mult 6 o dată, fiecare la cel mult 10 minute
+    const seen = new Set((issues || []).map(x => x.number));
+    const stuck = m.jobs.filter(x => x && x.issue && !x.local && !seen.has(x.issue) && ['trimis', 'in-lucru', 'de-aprobat', 'programat'].indexOf(x.stare) >= 0 && (!x.chk || Date.now() - x.chk > 600000)).slice(0, 6);
+    for (const job of stuck) {
+      job.chk = Date.now();
+      let is = null;
+      try { is = await cxGh('GET', '/repos/{repo}/issues/' + job.issue); } catch(e) { continue; }
+      if (!is || is.pull_request) continue;
+      if ((is.comments || 0) > (job.nc || 0)) {
+        try {
+          const cs = await cxGh('GET', '/repos/{repo}/issues/' + is.number + '/comments?per_page=100');
+          (cs || []).slice(job.nc || 0).forEach(c => cxParseOsa(c.body).forEach(o => { if (cxApplyResult(job, o, c.created_at)) changed = true; }));
+          job.nc = (cs || []).length; changed = true;
+        } catch(e) {}
+      }
+      const st = cxStateFromLabels((is.labels || []).map(l => typeof l === 'string' ? l : l.name), is.state);
+      if (st && st !== job.stare && !(st === 'gata' && job.stare === 'anulat')) { job.stare = st; changed = true; }
       job.act = is.updated_at || job.act;
     }
     // v67: caruselele cu slide-uri se leagă de postarea lor; dacă postarea lipsește pe acest dispozitiv, o refac din cerere
