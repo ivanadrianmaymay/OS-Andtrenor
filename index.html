@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v72';
+  var BUILD = 'v73';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -32,7 +32,7 @@
       else if (a === 'safe') { location.href = location.pathname + '?safe=1&v=' + Date.now(); }
       else if (a === 'cache') {
         var jobs = [];
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ var u = ((r.active || r.waiting || r.installing) || {}).scriptURL || ''; return /sw-notif\.js/.test(u) ? null : r.unregister(); })); }));
         if (window.caches && caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
         Promise.all(jobs).then(function(){ location.href = bust(); }, function(){ location.href = bust(); });
       }
@@ -1972,13 +1972,27 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
   .cx-scr-row.on .cx-scr-box{background:var(--cx-orange); border-color:transparent; color:#160A02;}
   .cx-scr-row .cx-scr-box svg{width:14px; height:14px;}
   .cx-scr-t{display:block; font-weight:600; font-size:14px;}
+
+  /* v73: seria de lucru și notificările */
+  .cx-serie span{font-size:12px; color:var(--cx-dim);}
+  .cx-serie.ok b{color:var(--cx-orange);}
+  .cx-serie.risc b{color:var(--cx-chalk);}
+  .cx-serie .cx-serie-azi{margin-left:4px; padding:2px 7px; border-radius:999px; border:1px solid currentColor; font-size:11px; color:#F2B33D;}
+  .cx-notif-card{display:flex; gap:12px; align-items:flex-start; margin:0 0 16px; padding:14px; border:1px solid var(--cx-line, rgba(255,255,255,.12)); border-radius:16px; background:rgba(242,107,29,.07);}
+  .cx-notif-ico{display:inline-flex; width:36px; height:36px; flex-shrink:0; align-items:center; justify-content:center; border-radius:12px; background:rgba(242,107,29,.16); color:var(--cx-orange);}
+  .cx-notif-ico svg{width:20px; height:20px;}
+  .cx-notif-t{margin:0; font-weight:600; color:var(--cx-chalk);}
+  .cx-notif-s{margin:3px 0 0; font-size:13px; color:var(--cx-dim); line-height:1.4;}
+  .cx-notif-steps{list-style:none; margin:0; padding:0; display:grid; gap:12px;}
+  .cx-notif-step{display:flex; gap:12px; align-items:flex-start;}
+  .cx-notif-n{display:inline-flex; width:28px; height:28px; flex-shrink:0; align-items:center; justify-content:center; border-radius:50%; background:var(--cx-orange); color:#111; font-weight:700;}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v72</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v73</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2009,7 +2023,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v72</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v73</p>
       </div>
     </div>
   </aside>
@@ -7964,6 +7978,7 @@ const CX_ICONS = {
   wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
   bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
   alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
 };
 function cxIco(name, cls){
   return '<svg class="'+(cls||'cx-g')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(CX_ICONS[name]||'')+'</svg>';
@@ -8001,11 +8016,13 @@ function cxSave(withUndo){
   clearTimeout(cxSaveTimer); cxSaveTimer = null;
   const autoId = cxEditId || (typeof cxRecState !== 'undefined' && cxRecState && cxRecState.postId);
   if (autoId && typeof cxAutoStatus === 'function') { const ep = cxPost(autoId); if (ep) cxAutoStatus(ep); }
+  if (typeof cxSerieTouch === 'function') cxSafe(cxSerieTouch, 0);
   saveKey('calendar', state.calendar);
   cxSavedPing();
 }
 function cxSaveSoon(){
   clearTimeout(cxSaveTimer);
+  if (typeof cxSerieTouch === 'function') cxSafe(cxSerieTouch, 0);
   cxSaveTimer = setTimeout(() => { cxSaveTimer = null; saveKey('calendar', state.calendar); cxSavedPing(); }, 450);
 }
 function cxFlush(){ if (cxSaveTimer) { clearTimeout(cxSaveTimer); cxSaveTimer = null; saveKey('calendar', state.calendar); cxSavedPing(); } }
@@ -8333,7 +8350,7 @@ function cxAziHtml(){
       '<p class="cx-sub">'+(cxIsBusy(t) ? '<span class="cx-busy-tag" style="margin:0 6px 0 0;">zi plină</span>' : '')+(today.length ? 'Postate azi: '+posted+' din '+today.length : 'Nimic planificat azi.') +
         (today.some(p => cxSi(p) < 3 && !cxJobOfPost(p)) ? ' <button type="button" class="cx-linkbtn cx-moveday'+(cxIsBusy(t) ? ' on' : '')+'" data-action="cx-shift-day">'+(cxIsBusy(t) ? 'Mută ce n-apuci pe zilele libere' : 'Zi plină? Mută ziua')+'</button>' : '') + '</p>' +
     '</div>' +
-    (st.streak > 0 ? '<div class="cx-streak" title="Zile la rând cu cel puțin o postare"><b>'+st.streak+'</b>'+roCount(st.streak, 'zi', 'zile').replace(/^\d+ /, '')+' la rând</div>' : '') + '</header>';
+    (typeof cxSerieChipHtml === 'function' ? cxSafe(cxSerieChipHtml, '') : '') + '</header>' + (typeof cxNotifCardHtml === 'function' ? cxSafe(cxNotifCardHtml, '') : '');
 
   if (!seenNew) {
     h += '<div class="cx-new"><span style="color:var(--cx-orange); margin-top:2px;">'+cxIco('spark', 'cx-g cx-g-lg')+'</span><div class="cx-grow">' +
@@ -9643,6 +9660,7 @@ function cxSheetHtml(){
   if (S.type === 'cxset') return cxSetSheetHtml();
   if (S.type === 'planmore') return cxPlanMoreSheetHtml();
   if (S.type === 'scripts') return cxScriptSheetHtml(S);
+  if (S.type === 'notif-ios') return cxNotifSheetHtml(S);
   if (S.type === 'pick') {
     const F = CX_FORMATS[S.format] || CX_FORMATS.talkinghead;
     const used = new Set((state.calendar.posts || []).map(x => x.sourceIdeaId).filter(Boolean));
@@ -10389,7 +10407,7 @@ async function cxRecSaved(R){
   await cxTakePut(take);
   (cxTakes[R.postId] = cxTakes[R.postId] || []).push({ id: take.id, line: take.line, dur: take.dur, createdAt: take.createdAt, mime: take.mime });
   const p = cxPost(R.postId);
-  if (p) { cxEnsure(p); p.vo.pick[R.i] = take.id; cxSave(false); }
+  if (p) { cxEnsure(p); p.vo.pick[R.i] = take.id; if (typeof cxSerieMark === 'function') cxSafe(cxSerieMark, 0); cxSave(false); }
   if (p && p.claude && p.claude.tot && typeof cxAllTick === 'function' && p.vo.lines.every((l, k) => !!p.vo.pick[k])) setTimeout(() => { try { cxAllTick().catch(() => {}); } catch(e) {} }, 400);
   vibrate(14);
   if (cxRecState !== R) return;
@@ -10747,6 +10765,7 @@ function cxClick(action, el, e){
   if (el && el.dataset && el.dataset.shut && cxSheet) { cxSheet = null; cxRenderRoot(); }
   if ((action === 'cx-open-at' || action === 'cx-next-status' || action === 'cx-move-today' || action === 'cx-move-tomorrow' || action === 'cx-shift-day' || action === 'cx-rec-go' || action === 'cx-pasi-all' || action === 'cx-plan-next' || action === 'cx-stage-pick' || action === 'cx-status-pick' || action === 'cx-dash-go' || action === 'cx-cap-draft' || action === 'cx-pack-copy' || action === 'cx-pack-goto' || action === 'cx-reuse-go' || action === 'cx-reuse-open' || action === 'cx-hooks' || action === 'cx-hooks-again' || action === 'cx-hooks-parse' || action === 'cx-hook-pick' || action === 'cx-batch-start' || action === 'cx-batch-next' || action === 'cx-batch-end' || action === 'cx-hook-own' || action === 'cx-cta-put' || action === 'cx-recbatch-start' || action === 'cx-recbatch-next' || action === 'cx-recbatch-end' || action === 'cx-ever-go' || action === 'cx-ever-skip' || action === 'cx-send-all') && cxPasiClick(action, el)) return;
   if (action.indexOf('cx-comp-') === 0 && cxCompClick(action, el)) return;
+  if (action.indexOf('cx-notif-') === 0 && cxNotifClick(action)) return;
   if ((action.indexOf('cx-scr-') === 0 || action.indexOf('cx-hook-') === 0) && cxScriptClick(action, el)) return;
   if (action.indexOf('cx-tagset') === 0 && cxTagSetClick(action, el)) return;
   if (action.indexOf('cx-busy-') === 0 && cxBusyClick(action, el)) return;
@@ -11342,6 +11361,7 @@ async function cxGh(method, path, body){
   return j;
 }
 function cxB64Utf8(s){ return btoa(unescape(encodeURIComponent(s))); }
+function cxB64DecUtf8(s){ return decodeURIComponent(escape(atob(String(s || '').replace(/\s+/g, '')))); }
 function cxUtf8B64(b){ try { return decodeURIComponent(escape(atob(String(b || '').replace(/\s/g, '')))); } catch(e) { return ''; } }
 function cxBlobB64(blob){
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Nu pot citi fișierul.')); r.readAsDataURL(blob); });
@@ -11725,6 +11745,7 @@ async function cxMotorSync(force){
     if (changed) cxSave(false); else cxSaveSoon();
     cxMotorRerender();
     if (typeof cxAllTick === 'function') setTimeout(() => { try { cxAllTick().catch(() => {}); } catch(e) {} }, 50);
+    if (typeof cxNotifSoon === 'function') cxSafe(() => cxNotifSoon(), 0);
   }
 }
 let cxCfgTimer = null;
@@ -12024,6 +12045,7 @@ function cxMotorSheetHtml(S, p){
         '<input id="cx-m-firetok" class="cx-input" type="password" style="margin-top:8px;" placeholder="'+(sec.fireTok ? '••••••••  (lasă gol ca să-l păstrezi)' : 'tokenul declanșatorului')+'" autocomplete="off" /></details>' +
       '<div class="cx-row" style="gap:8px; margin-top:14px;"><button type="button" class="cx-btn cx-btn-primary cx-grow" data-action="cx-m-save">'+cxIco('check')+'Salvează și testează</button>' +
         (sec.gh ? '<button type="button" class="cx-btn cx-btn-danger" data-action="cx-m-forget">Deconectează</button>' : '') + '</div>' + res;
+    if (typeof cxNotifSettingsHtml === 'function') inner += cxSafe(cxNotifSettingsHtml, '');
     inner += '<p class="cx-label" style="margin:22px 0 4px;">Când îți cere aprobarea</p><div class="cx-list">' + CX_AUTONOMY.map(a =>
       '<div class="cx-li" style="padding:10px 2px; align-items:center;"><div class="cx-li-main"><p class="cx-li-title">'+cxE(a[1])+'</p><p class="cx-li-meta">'+cxE(a[2])+'</p></div>' +
       '<div class="cx-seg" role="group" aria-label="'+cxA(a[1])+'" style="flex-shrink:0;"><button type="button" class="'+(m.autonomy[a[0]] !== 'direct' ? 'on' : '')+'" data-action="cx-m-auto" data-k="'+a[0]+'" data-v="cere">Cere aprobare</button>' +
@@ -15925,6 +15947,264 @@ function cxScriptEntryHtml(cls){
   if (!L.length) return '';
   return '<button type="button" class="'+(cls || 'cx-pasi-claude cx-pasi-write')+'" data-action="cx-scr-open"><span class="cx-pasi-res-ico write" aria-hidden="true">'+cxIco('bolt')+'</span><span class="cx-grow cx-truncate"><b>'+(ready ? 'Claude face tot:' : 'Scrie textele cu Claude:')+'</b> '+cxDe(L.length, 'postare fără text', 'postări fără text')+'</span>'+cxIco('next')+'</button>';
 }
+
+/* =========================================================
+   NOTIFICĂRI ȘI SERIA DE LUCRU · v73
+   - Seria: zilele la rând în care ai făcut cel puțin un pas la conținut
+     (o schimbare salvată de tine, nu de Claude). Stă în calendar.serie, deci se sincronizează.
+   - Rezumatul zilei: aplicația scrie în repo-ul motorului notificari/stare.json
+     (pașii de azi și din zilele următoare, cât durează, seria, când ai intrat ultima dată).
+   - Trimiterea: GitHub Actions (notificari.yml din repo-ul motorului) citește rezumatul și
+     ce a terminat Claude și trimite notificarea pe telefon prin Web Push.
+   - Abonarea: sw-notif.js (doar push și tap pe notificare, fără cache) +
+     notificari/abonamente.json (un rând pe dispozitiv). Cheia publică VAPID: notificari/vapid_public.txt.
+========================================================= */
+const CX_NOTIF_SW = 'sw-notif.js';
+const CX_NOTIF_STARE = 'notificari/stare.json';
+const CX_NOTIF_ABON = 'notificari/abonamente.json';
+const CX_NOTIF_VAPID = 'notificari/vapid_public.txt';
+const CX_NOTIF_LOCAL = 'osa_notif';
+
+/* ---------- seria de lucru ---------- */
+let cxUserAt = 0;
+if (typeof document !== 'undefined') {
+  const mark = () => { cxUserAt = Date.now(); };
+  document.addEventListener('pointerdown', mark, true);
+  document.addEventListener('keydown', mark, true);
+  document.addEventListener('input', mark, true);
+}
+function cxSerie(){
+  const c = state.calendar || (state.calendar = {});
+  if (!c.serie || typeof c.serie !== 'object' || Array.isArray(c.serie)) c.serie = {};
+  if (!c.serie.zile || typeof c.serie.zile !== 'object' || Array.isArray(c.serie.zile)) c.serie.zile = {};
+  return c.serie;
+}
+/* chemată din cxSave: dacă salvarea vine dintr-un gest al tău (nu dintr-un rezultat de la Claude), ziua de azi contează */
+function cxSerieTouch(){
+  if (!cxUserAt || Date.now() - cxUserAt > 4000) return;
+  if (typeof activeTab !== 'undefined' && activeTab !== 'calendar') return;
+  cxSerieMark();
+}
+function cxSerieMark(){
+  const s = cxSerie(), t = todayISO();
+  if (s.zile[t]) return false;
+  s.zile[t] = 1;
+  const keys = Object.keys(s.zile).sort();
+  if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => { delete s.zile[k]; });
+  cxNotifSoon();
+  return true;
+}
+/* {n: zile la rând până azi (sau ieri, dacă azi încă nu), azi: ai făcut azi} */
+function cxSerieInfo(){
+  const z = cxSerie().zile, t = todayISO();
+  const azi = !!z[t];
+  let d = azi ? t : isoAddDays(t, -1), n = 0;
+  while (z[d] && n < 400) { n++; d = isoAddDays(d, -1); }
+  return { n: n, azi: azi };
+}
+function cxSerieChipHtml(){
+  const s = cxSerieInfo();
+  if (!s.n) return '<div class="cx-streak cx-serie" title="Zile la rând în care ți-ai făcut cel puțin un pas"><span>Fă un pas azi și pornești seria</span></div>';
+  return '<div class="cx-streak cx-serie'+(s.azi ? ' ok' : ' risc')+'" title="Zile la rând în care ți-ai făcut cel puțin un pas"><b>'+s.n+'</b>'+(s.n === 1 ? 'zi' : 'zile')+' la rând' +
+    (s.azi ? '' : '<span class="cx-serie-azi">azi încă nu</span>') + '</div>';
+}
+
+/* ---------- rezumatul pentru notificări ---------- */
+function cxNotifStep(x){
+  const p = x.p, n = x.n;
+  return { id: p.id, t: cxClip(cxTitle(p), 60), p: n.label, m: cxStepMin(p, n) || 0, f: cxFmt(p), tarziu: !!x.late };
+}
+function cxNotifState(){
+  const t = todayISO(), zile = {};
+  const pasi = cxPasiList().filter(x => x.n.tone !== 'wait');
+  const laClaude = cxPasiList().filter(x => x.n.tone === 'wait').length;
+  zile[t] = { pasi: pasi.slice(0, 12).map(cxNotifStep), postari: cxPostsOn(t).length, postate: cxPostsOn(t).filter(p => cxSi(p) >= 3).length };
+  for (let i = 1; i <= 6; i++) {
+    const d = isoAddDays(t, i);
+    const L = cxPostsOn(d).filter(p => cxSi(p) < 3).map(p => ({ p: p, n: cxNext(p), late: false })).filter(x => x.n.tone !== 'wait');
+    zile[d] = { pasi: L.slice(0, 12).map(cxNotifStep), postari: cxPostsOn(d).length, postate: 0 };
+  }
+  const s = cxSerieInfo();
+  return { v: 1, fus: 'Europe/Bucharest', azi: t, intrat: cxNotifLocal().intrat || t, serie: s.n, facutAzi: s.azi,
+    zileFacute: Object.keys(cxSerie().zile).sort().slice(-40), laClaude: laClaude, zile: zile };
+}
+function cxNotifLocal(){ try { const o = JSON.parse(localStorage.getItem(CX_NOTIF_LOCAL) || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e) { return {}; } }
+function cxNotifLocalUp(f){ const o = Object.assign(cxNotifLocal(), f); try { localStorage.setItem(CX_NOTIF_LOCAL, JSON.stringify(o)); } catch(e) {} return o; }
+function cxNotifOn(){ const m = cxSafe(() => cxMotor(), null); return !!(m && m.notif && m.notif.on); }
+
+let cxNotifTimer = null, cxNotifBusy = false;
+function cxNotifSoon(ms){
+  if (!cxNotifOn()) return;
+  clearTimeout(cxNotifTimer);
+  cxNotifTimer = setTimeout(() => { cxNotifTimer = null; cxNotifPush().catch(() => {}); }, ms == null ? 15000 : ms);
+}
+/* scrie rezumatul în repo doar dacă s-a schimbat ceva */
+async function cxNotifPush(force){
+  if (!cxNotifOn() || !cxMotorReady() || cxNotifBusy) return false;
+  const st = cxNotifState(), body = JSON.stringify(st);
+  if (!force && cxNotifLocal().ultim === body) return false;
+  cxNotifBusy = true;
+  try {
+    let sha = null;
+    try { const f = await cxGh('GET', '/repos/{repo}/contents/' + CX_NOTIF_STARE); sha = f && f.sha; } catch(e) { if (e.status !== 404) throw e; }
+    const put = Object.assign({ scris: new Date().toISOString() }, st);
+    await cxGh('PUT', '/repos/{repo}/contents/' + CX_NOTIF_STARE, { message: 'Notificări: rezumatul zilei', content: cxB64Utf8(JSON.stringify(put, null, 1)), sha: sha || undefined });
+    cxNotifLocalUp({ ultim: body, scrisLa: Date.now() });
+    return true;
+  } catch(e) { return false; }
+  finally { cxNotifBusy = false; }
+}
+/* la fiecare intrare: ziua în care ai intrat ultima dată */
+function cxNotifEnter(){
+  const t = todayISO(), L = cxNotifLocal();
+  if (L.intrat !== t) cxNotifLocalUp({ intrat: t });
+  cxNotifBadge();
+  cxNotifSoon(4000);
+}
+function cxNotifBadge(){
+  try {
+    if (!navigator.setAppBadge) return;
+    const n = cxPasiList().filter(x => x.n.tone !== 'wait').length;
+    if (n) navigator.setAppBadge(n).catch(() => {}); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  } catch(e) {}
+}
+
+/* ---------- abonarea pe acest dispozitiv ---------- */
+function cxNotifIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent || ''); }
+function cxNotifStandalone(){ try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch(e) { return false; } }
+function cxNotifSupported(){ return typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof window !== 'undefined' && 'PushManager' in window && 'Notification' in window; }
+/* ce poate face dispozitivul: 'ok' | 'ios-acasa' (iPhone, deschis din Safari) | 'nu' */
+function cxNotifCan(){
+  if (cxNotifSupported()) return 'ok';
+  if (cxNotifIOS() && !cxNotifStandalone()) return 'ios-acasa';
+  return 'nu';
+}
+function cxNotifHere(){ return !!cxNotifLocal().endpoint && (typeof Notification === 'undefined' || Notification.permission === 'granted'); }
+function cxB64ToU8(s){
+  const pad = '='.repeat((4 - s.length % 4) % 4), b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u;
+}
+async function cxNotifReg(){
+  const reg = await navigator.serviceWorker.register('./' + CX_NOTIF_SW);
+  await navigator.serviceWorker.ready;
+  return reg;
+}
+async function cxNotifAbon(edit){
+  let sha = null, list = [];
+  try {
+    const f = await cxGh('GET', '/repos/{repo}/contents/' + CX_NOTIF_ABON);
+    sha = f && f.sha;
+    try { list = JSON.parse(cxB64DecUtf8(f.content || '')); } catch(e) { list = []; }
+  } catch(e) { if (e.status !== 404) throw e; }
+  if (!Array.isArray(list)) list = [];
+  list = edit(list);
+  await cxGh('PUT', '/repos/{repo}/contents/' + CX_NOTIF_ABON, { message: 'Notificări: abonamente', content: cxB64Utf8(JSON.stringify(list, null, 1)), sha: sha || undefined });
+  return list;
+}
+let cxNotifWorking = false;
+async function cxNotifEnable(){
+  if (cxNotifWorking) return;
+  const can = cxNotifCan();
+  if (can === 'ios-acasa') { cxSheet = { type: 'notif-ios' }; cxRenderRoot(); return; }
+  if (can === 'nu') { toast('Browserul de aici nu primește notificări. Deschide aplicația în Chrome sau Safari.', 'error'); return; }
+  if (!cxMotorReady()) { toast('Conectează întâi motorul: Automat, apoi Setări.', 'error'); return; }
+  cxNotifWorking = true; cxRenderRoot();
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast(perm === 'denied' ? 'Notificările sunt blocate. Le permiți din setările telefonului, la OS Antrenor.' : 'Nu ai permis notificările.', 'error'); return; }
+    let key = '';
+    try { key = String(await cxGhRaw(CX_NOTIF_VAPID)).trim(); } catch(e) {
+      toast(e.status === 404 ? 'Trimiterea notificărilor nu e pregătită încă în motor. Se pregătește la următoarea urcare de pe Mac.' : 'Nu pot citi cheia de notificări: ' + e.message, 'error'); return;
+    }
+    const reg = await cxNotifReg();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cxB64ToU8(key) });
+    const j = sub.toJSON(), dev = cxSyncDevice();
+    await cxNotifAbon(list => list.filter(x => x && x.endpoint !== j.endpoint && x.id !== dev).concat([{ id: dev, dispozitiv: cxSyncDeviceName(), endpoint: j.endpoint, keys: j.keys, la: new Date().toISOString() }]));
+    cxNotifLocalUp({ endpoint: j.endpoint, pornitLa: Date.now(), ascuns: '' });
+    const m = cxMotor(); m.notif = { on: true, la: new Date().toISOString() }; cxSave(false);
+    await cxNotifPush(true);
+    try { await reg.showNotification('Notificările sunt pornite', { body: 'Dimineața îți spun ce ai de făcut azi, ziua ce a terminat Claude, seara ce a rămas.', icon: 'icon192.png', tag: 'osa-test' }); } catch(e) {}
+    toast('Notificările sunt pornite pe ' + cxSyncDeviceName() + '.');
+  } catch(e) {
+    toast('Nu am putut porni notificările: ' + (e && e.message ? e.message : 'eroare necunoscută'), 'error');
+  } finally { cxNotifWorking = false; cxRenderRoot(); if (cxView === 'automat' || cxView === 'azi') renderStudio(); }
+}
+async function cxNotifDisable(){
+  if (cxNotifWorking) return;
+  cxNotifWorking = true;
+  try {
+    let ep = cxNotifLocal().endpoint || '';
+    try { const reg = await navigator.serviceWorker.getRegistration('./'); const sub = reg && await reg.pushManager.getSubscription(); if (sub) { ep = sub.endpoint || ep; await sub.unsubscribe(); } } catch(e) {}
+    const dev = cxSyncDevice();
+    let left = [];
+    if (cxMotorReady()) left = await cxNotifAbon(list => list.filter(x => x && x.endpoint !== ep && x.id !== dev));
+    cxNotifLocalUp({ endpoint: '' });
+    if (!left.length) { const m = cxMotor(); m.notif = { on: false }; cxSave(false); }
+    toast('Notificările sunt oprite pe ' + cxSyncDeviceName() + '.');
+  } catch(e) { toast('Nu am putut opri notificările: ' + (e && e.message ? e.message : ''), 'error'); }
+  finally { cxNotifWorking = false; cxRenderRoot(); if (cxView === 'automat') renderStudio(); }
+}
+async function cxNotifTest(){
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('./');
+    if (!reg) { toast('Pornește întâi notificările.', 'error'); return; }
+    const s = cxNotifState(), z = s.zile[s.azi], m = z.pasi.reduce((a, x) => a + (x.m || 0), 0);
+    await reg.showNotification(z.pasi.length ? 'Azi: ' + z.pasi.length + (z.pasi.length === 1 ? ' pas' : ' pași') + ', cam ' + Math.max(1, m) + ' min' : 'Azi n-ai pași rămași',
+      { body: z.pasi.length ? 'Începi cu: ' + z.pasi[0].p + ' la „' + z.pasi[0].t + '”.' : 'Notificarea de probă a ajuns.', icon: 'icon192.png', tag: 'osa-test' });
+  } catch(e) { toast('Notificarea de probă n-a mers: ' + (e && e.message ? e.message : ''), 'error'); }
+}
+
+/* ---------- interfața ---------- */
+function cxNotifCardHtml(){
+  if (cxNotifHere() || cxNotifCan() === 'nu') return '';
+  const L = cxNotifLocal(), t = todayISO();
+  if (L.ascuns && L.ascuns >= t) return '';
+  const ios = cxNotifCan() === 'ios-acasa';
+  return '<div class="cx-notif-card"><span class="cx-notif-ico" aria-hidden="true">'+cxIco('bell')+'</span><div class="cx-grow"><p class="cx-notif-t">Pornește notificările</p>' +
+    '<p class="cx-notif-s">'+(ios ? 'Pe iPhone merg doar din aplicația pusă pe ecranul principal. Îți arăt cum, în 3 pași.' : 'Dimineața ce ai de făcut azi, ziua ce a terminat Claude, seara ce a rămas. Ca să nu pierzi seria.')+'</p>' +
+    '<div class="cx-row" style="gap:8px; margin-top:10px;"><button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-notif-on"'+(cxNotifWorking ? ' disabled' : '')+'>'+(cxNotifWorking ? 'Pornesc…' : ios ? 'Arată-mi cum' : 'Pornește')+'</button>' +
+    '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-notif-later">Nu acum</button></div></div></div>';
+}
+function cxNotifSettingsHtml(){
+  const here = cxNotifHere(), can = cxNotifCan();
+  let h = '<p class="cx-label" style="margin:22px 0 4px;">Notificări</p><div class="cx-list"><div class="cx-li" style="padding:10px 2px; align-items:center;"><div class="cx-li-main">' +
+    '<p class="cx-li-title">Pe '+cxE(cxSyncDeviceName())+': '+(here ? 'pornite' : 'oprite')+'</p>' +
+    '<p class="cx-li-meta">'+(can === 'ios-acasa' ? 'Pe iPhone merg doar din aplicația de pe ecranul principal.' : can === 'nu' ? 'Browserul de aici nu primește notificări.' : 'Dimineața planul, ziua ce a terminat Claude, seara ce a rămas. Cel mult 3 pe zi.')+'</p></div>' +
+    (here ? '<button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-notif-off">Oprește</button>' : '<button type="button" class="cx-btn cx-btn-sm cx-btn-primary" data-action="cx-notif-on">'+(can === 'ios-acasa' ? 'Arată-mi cum' : 'Pornește')+'</button>') + '</div></div>';
+  if (here) h += '<button type="button" class="cx-btn cx-btn-sm" data-action="cx-notif-test" style="margin-top:8px;">'+cxIco('bell')+'Trimite o notificare de probă</button>';
+  return h;
+}
+function cxNotifSheetHtml(S){
+  if (S.type !== 'notif-ios') return '';
+  const step = (n, t, s) => '<li class="cx-notif-step"><span class="cx-notif-n">'+n+'</span><span><b>'+t+'</b><br><span class="cx-small cx-dim">'+s+'</span></span></li>';
+  return cxModal('Notificări pe iPhone', '<p class="cx-small cx-dim" style="margin:-6px 0 12px;">Apple trimite notificări doar aplicațiilor puse pe ecranul principal. Durează 20 de secunde.</p><ol class="cx-notif-steps">' +
+    step(1, 'Apasă butonul Share', 'pătratul cu săgeata în sus, jos în Safari') +
+    step(2, 'Alege „Adaugă pe ecranul principal”', 'derulează puțin lista dacă nu-l vezi') +
+    step(3, 'Deschide OS Antrenor de pe ecran', 'apoi apasă „Pornește” la notificări') + '</ol>' +
+    '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-notif-ios-ok" style="width:100%; min-height:46px; margin-top:12px;">Am înțeles</button>');
+}
+function cxNotifClick(action){
+  switch (action) {
+    case 'cx-notif-on': cxNotifEnable(); return true;
+    case 'cx-notif-off': cxNotifDisable(); return true;
+    case 'cx-notif-test': cxNotifTest(); return true;
+    case 'cx-notif-later': cxNotifLocalUp({ ascuns: isoAddDays(todayISO(), 2) }); renderStudio(); return true;
+    case 'cx-notif-ios-ok': cxSheet = null; cxNotifLocalUp({ ascuns: isoAddDays(todayISO(), 1) }); cxRenderRoot(); renderStudio(); return true;
+  }
+  return false;
+}
+
+/* ---------- pornire: SW-ul de notificări rămâne, tap-ul pe notificare duce la Azi ---------- */
+(function(){
+  if (typeof window === 'undefined') return;
+  const goAzi = () => cxSafe(() => { if (typeof switchTab === 'function') switchTab('calendar'); cxEditId = null; cxView = 'azi'; renderStudio(); cxRenderRoot(); }, 0);
+  try { if (/[?&]din=notificare/.test(location.search)) { setTimeout(goAzi, 300); try { history.replaceState(null, '', location.pathname); } catch(e) {} } } catch(e) {}
+  try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.osa === 'notif') goAzi(); }); } catch(e) {}
+  const enter = () => setTimeout(() => cxSafe(cxNotifEnter, 0), 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enter); else enter();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cxSafe(cxNotifEnter, 0); });
+})();
 
 /* ---------- descrieri la butoane: țin mouse-ul 1,5 secunde pe un buton și apare ce face ---------- */
 const CX_TIP_DELAY = 1500;
@@ -23537,7 +23817,7 @@ init().catch(e => {
   // at this path (e.g. opened locally rather than deployed).
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { const u = ((r.active || r.waiting || r.installing) || {}).scriptURL || ''; if (!/sw-notif\.js/.test(u)) r.unregister(); })).catch(() => {});
     });
   }
 </script>
