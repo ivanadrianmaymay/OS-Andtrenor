@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v76';
+  var BUILD = 'v77';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -2075,7 +2075,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v76</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v77</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2106,7 +2106,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v76</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v77</p>
       </div>
     </div>
   </aside>
@@ -13957,7 +13957,7 @@ function cxJobNext0(job){
   const ask = CX_JOB_ASK[job.pas] || 'pasul pregătit';
   if (job.stare === 'de-aprobat' && typeof cxJobIsPublish === 'function' && cxJobIsPublish(job)) return { label: 'Publică', sub: 'video-ul e gata: îl vezi, apoi pleacă la ora aleasă', act: 'goto', tone: 'do' };
   if (job.stare === 'de-aprobat') return { label: job.tip === 'carusel' ? 'Aprobă slide-urile' : job.pas === 'final' ? 'Aprobă varianta' : job.pas === 'fisa' ? 'Aprobă fișa' : job.pas === 'carusel' ? 'Aprobă slide-urile' : job.pas === 'efecte' ? 'Aprobă efectele' : job.pas === 'alegere' ? 'Aprobă planul' : 'Aprobă', sub: 'Claude a pregătit ' + ask, act: 'goto', tone: 'do' };
-  if (job.stare === 'eroare') return { label: 'Vezi ce n-a mers', sub: String(job.eroare || 'eroare la motor').slice(0, 90), act: 'goto', tone: 'warn' };
+  if (job.stare === 'eroare') return { label: 'Rezolvă, apoi retrimite', sub: 'Claude s-a oprit: ' + String(job.eroare || 'eroare la motor').replace(/\s+/g, ' ').slice(0, 90), act: 'goto', tone: 'warn' };
   if (job.stare === 'programat') return { label: 'Programat', sub: job.rez && job.rez.cand ? 'pleacă ' + cxCandText(job.rez.cand) : 'pleacă singur', act: 'goto', tone: 'wait' };
   if (job.stare === 'gata') return { label: 'Marchează postat', sub: 'Claude a terminat', act: 'status', s: 3, tone: 'do' };
   if (job.local) return { label: 'Conectează motorul', sub: 'cererea așteaptă: pe acest dispozitiv motorul nu e conectat', act: 'settings', tone: 'warn' };
@@ -13975,7 +13975,7 @@ function cxNext(p){
   // v72: pașii de scris, de ales clipuri și descrierea îi face Claude, într-o singură cerere
   if (n.act === 'open' && !n.send && CX_CLAUDE_BLK.indexOf(n.blk) >= 0 && cxSi(p) < 3 && cxMotorReady() && typeof cxAllAction === 'function') {
     const j = cxSafe(() => cxJobOfPost(p), null);
-    if (j && cxJobLive(j)) return Object.assign({}, n, cxJobNext(j), { rail: n.rail, rk: n.rk, done: n.done });
+    if (j && (cxJobLive(j) || cxPostStuck(p))) return Object.assign({}, n, cxJobNext(j), { rail: n.rail, rk: n.rk, done: n.done });
     const a = cxSafe(() => cxAllAction(p), '');
     if (a) return Object.assign({}, n, { label: 'Trimite la Claude', sub: 'Claude ' + (cxSafe(() => cxAllWhat(p), '') || 'face singur pașii'), act: 'open', send: 'all', tone: 'do', ed: null });
   }
@@ -15832,11 +15832,17 @@ const CX_JOB_OK = ['trimis', 'in-lucru', 'de-aprobat', 'programat', 'gata'];
 function cxPostSentAs(p, tip){
   return (cxMotor().jobs || []).some(j => j && j.postId === p.id && j.tip === tip && CX_JOB_OK.indexOf(j.stare) >= 0 && !(j.local && j.stare === 'trimis'));
 }
+/* v77: ultima cerere a postării s-a oprit la motor (nu la trimitere): n-o mai trimit iar până nu rezolvi motivul */
+function cxPostStuck(p){
+  const j = cxSafe(() => cxJobOfPost(p), null);
+  return j && j.stare === 'eroare' && !j.local && j.issue && !cxPostSentAs(p, j.tip) ? j : null;
+}
+function cxStuckWhy(j){ return String((j && j.eroare) || 'motorul s-a oprit').replace(/\s+/g, ' ').trim().slice(0, 110); }
 /* ce cerere pleacă acum pentru postare ('' = nimic de trimis) */
 function cxAllAction(p){
   if (!cxScriptFits(p)) return '';
   const f = cxFmt(p), j = cxJobOfPost(p);
-  if (cxJobLive(j) || cxScriptJobFor(p)) return '';
+  if (cxJobLive(j) || cxScriptJobFor(p) || cxPostStuck(p)) return '';
   if (f === 'carusel') return (p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel') ? '' : 'carusel';
   if (f === 'broll') return cxSi(p) >= 2 || cxPostSentAs(p, 'montaj') ? '' : 'montaj';
   if (f === 'voiceover') { if (!cxScriptHas(p)) return 'scripturi'; return cxVoRecorded(p) && cxSi(p) < 2 && !cxPostSentAs(p, 'montaj') ? 'montaj' : ''; }
@@ -15877,6 +15883,7 @@ function cxAllDone(p){
   const j = cxJobOfPost(p), sj = cxScriptJobFor(p);
   if (sj) return 'Claude scrie textele acum';
   if (j && cxJobLive(j)) return 'la Claude acum';
+  const st = cxPostStuck(p); if (st) return 'oprit: ' + cxStuckWhy(st);
   if (cxFmt(p) === 'carusel' && ((p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel'))) return 'slide-urile sunt făcute';
   if (cxPostSentAs(p, 'montaj') || cxSi(p) >= 2) return 'montajul e făcut';
   if (cxFmt(p) === 'voiceover' && cxScriptHas(p) && !cxVoRecorded(p)) return 'textele sunt gata, urmează vocea ta';
@@ -16095,7 +16102,7 @@ let cxScrSel = null;
 function cxScriptSheetHtml(S){
   const L = cxScriptCandidates(), ready = cxMotorReady();
   const act = (p) => ready ? cxSafe(() => cxAllAction(p), '') : (cxScriptJobFor(p) ? '' : 'scripturi');
-  const stare = (p) => act(p) ? (ready ? 'Claude ' + cxAllWhat(p) : 'Claude scrie textele') : 'deja: ' + cxAllDone(p);
+  const stare = (p) => act(p) ? (ready ? 'Claude ' + cxAllWhat(p) : 'Claude scrie textele') : (d => /^oprit/.test(d) ? 'Claude s-a ' + d : 'deja: ' + d)(cxAllDone(p));
   if (!cxScrSel) cxScrSel = new Set(L.filter(p => act(p)).map(p => p.id));
   const n = [...cxScrSel].filter(id => { const p = L.find(x => x.id === id); return p && act(p); }).length;
   let h = '<p class="cx-small cx-dim" style="margin:-6px 0 10px;">'+(ready ? 'Sub fiecare postare scrie exact ce face Claude. Cele deja făcute sau în lucru nu mai pleacă a doua oară.' : 'Claude le scrie pe vocea ta, gândite să țină omul până la final, cu 3 hook-uri la fiecare.')+'</p>';
