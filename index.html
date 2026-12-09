@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v75';
+  var BUILD = 'v76';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -2075,7 +2075,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v75</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v76</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2106,7 +2106,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v75</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v76</p>
       </div>
     </div>
   </aside>
@@ -11665,6 +11665,25 @@ async function cxMotorPoke(job){
       body: JSON.stringify({ text: 'Cerere nouă din OS Antrenor: ' + job.id + (job.issue ? ' (issue #' + job.issue + ')' : '') }) });
   } catch(e) { /* pornirea directă e opțională; motorul o ia oricum la următoarea rulare */ }
 }
+/* dublurile: o cerere „trimis” pentru o postare care mai are una de același fel, mai veche, făcută sau în lucru */
+function cxJobDedupe(){
+  const J = cxMotor().jobs || [];
+  let n = 0;
+  J.forEach(j => {
+    if (!j || j.stare !== 'trimis' || j.local || !j.issue || j.dub || n >= 10) return;
+    let dup = false;
+    if (j.postId) dup = J.some(o => o && o !== j && o.postId === j.postId && o.tip === j.tip && ['in-lucru', 'de-aprobat', 'programat', 'gata'].indexOf(o.stare) >= 0 && String(o.creat || '') < String(j.creat || ''));
+    else if (j.tip === 'scripturi' && Array.isArray(j.posts) && j.posts.length) dup = j.posts.every(id => { const p = cxPost(id); return !p || cxScriptHas(p); });
+    if (!dup) return;
+    j.dub = true; n++;
+    // doar dacă pe GitHub cererea chiar n-a început (deschisă, cu eticheta „trimis”)
+    cxGh('GET', '/repos/{repo}/issues/' + j.issue).then(is => {
+      const lab = ((is && is.labels) || []).map(l => typeof l === 'string' ? l : l.name);
+      if (is && is.state === 'open' && lab.indexOf('trimis') >= 0) return cxJobDecide(j, 'anulat', 'Dublură: postarea e deja făcută sau în lucru la Claude.');
+    }).catch(() => {});
+  });
+  return n;
+}
 async function cxJobDecide(job, decizie, nota){
   if (!job) return;
   const now = new Date().toISOString();
@@ -11813,6 +11832,8 @@ async function cxMotorSync(force){
       if (job.url !== is.html_url) { job.url = is.html_url || job.url; changed = true; }
       job.act = is.updated_at || job.act;
     }
+    // v75.1: dublurile (aceeași postare, același fel de cerere, încă neîncepute) se anulează singure
+    if (cxSafe(() => cxJobDedupe(), 0)) changed = true;
     // v74: o cerere rămasă „în lucru” aici, dar terminată pe GitHub (de ex. o copie veche venită de pe alt dispozitiv),
     // nu mai apare în lista „since”: o verific direct, cel mult 6 o dată, fiecare la cel mult 10 minute
     const seen = new Set((issues || []).map(x => x.number));
@@ -13956,7 +13977,7 @@ function cxNext(p){
     const j = cxSafe(() => cxJobOfPost(p), null);
     if (j && cxJobLive(j)) return Object.assign({}, n, cxJobNext(j), { rail: n.rail, rk: n.rk, done: n.done });
     const a = cxSafe(() => cxAllAction(p), '');
-    if (a) return Object.assign({}, n, { label: 'Trimite la Claude', sub: a === 'montaj' && cxFmt(p) === 'voiceover' ? 'alege clipurile, scrie descrierea și face montajul' : (CX_ALL_SUB[cxFmt(p)] || 'face singur toți pașii'), act: 'open', send: 'all', tone: 'do', ed: null });
+    if (a) return Object.assign({}, n, { label: 'Trimite la Claude', sub: 'Claude ' + (cxSafe(() => cxAllWhat(p), '') || 'face singur pașii'), act: 'open', send: 'all', tone: 'do', ed: null });
   }
   // în editor, ultimul pas deschide pachetul de postare: descrierea de copiat, cuvântul, ora, apoi „Am postat”
   if (n.act === 'status' && n.s === 3 && !n.ed) n.ed = { action: 'cx-sheet', type: 'postpack' };
@@ -14201,7 +14222,7 @@ function cxSendQueue(){
 }
 function cxSendAllEntryHtml(){
   const q = cxSendQueue(); if (!q.length) return '';
-  return '<button type="button" class="cx-pasi-claude cx-pasi-write" data-action="cx-send-all"><span class="cx-pasi-res-ico write" aria-hidden="true">'+cxIco('bolt')+'</span><span class="cx-grow cx-truncate"><b>Trimite tot la Claude</b> · '+(q.length === 1 ? 'o postare' : cxDe(q.length, 'postare', 'postări'))+'</span>'+cxIco('next')+'</button>';
+  return '<button type="button" class="cx-pasi-claude cx-pasi-write" data-action="cx-scr-open"><span class="cx-pasi-res-ico write" aria-hidden="true">'+cxIco('bolt')+'</span><span class="cx-grow cx-truncate"><b>Trimite tot la Claude</b> · '+(q.length === 1 ? 'o postare' : cxDe(q.length, 'postare', 'postări'))+'</span>'+cxIco('next')+'</button>';
 }
 async function cxSendAll(){
   const q = cxSendQueue(); if (!q.length) { toast('Nu e nimic gata de trimis.'); return; }
@@ -15806,14 +15827,19 @@ const CX_ALL_SUB = {
 };
 function cxVoRecorded(p){ cxEnsure(p); return !!(p.vo && p.vo.lines.every((l, k) => !!p.vo.pick[k])); }
 function cxJobLive(j){ return !!j && ['gata', 'eroare', 'anulat'].indexOf(j.stare) < 0; }
+/* v75.1: o postare făcută (sau în lucru) la Claude nu mai pleacă a doua oară, chiar dacă o cerere mai nouă a dat eroare */
+const CX_JOB_OK = ['trimis', 'in-lucru', 'de-aprobat', 'programat', 'gata'];
+function cxPostSentAs(p, tip){
+  return (cxMotor().jobs || []).some(j => j && j.postId === p.id && j.tip === tip && CX_JOB_OK.indexOf(j.stare) >= 0 && !(j.local && j.stare === 'trimis'));
+}
 /* ce cerere pleacă acum pentru postare ('' = nimic de trimis) */
 function cxAllAction(p){
   if (!cxScriptFits(p)) return '';
   const f = cxFmt(p), j = cxJobOfPost(p);
   if (cxJobLive(j) || cxScriptJobFor(p)) return '';
-  if (f === 'carusel') return p.car.imagini && p.car.imagini.length ? '' : 'carusel';
-  if (f === 'broll') return cxSi(p) >= 2 || (j && j.tip === 'montaj' && j.stare === 'gata') ? '' : 'montaj';
-  if (f === 'voiceover') { if (!cxScriptHas(p)) return 'scripturi'; return cxVoRecorded(p) && cxSi(p) < 2 && !(j && j.stare === 'gata') ? 'montaj' : ''; }
+  if (f === 'carusel') return (p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel') ? '' : 'carusel';
+  if (f === 'broll') return cxSi(p) >= 2 || cxPostSentAs(p, 'montaj') ? '' : 'montaj';
+  if (f === 'voiceover') { if (!cxScriptHas(p)) return 'scripturi'; return cxVoRecorded(p) && cxSi(p) < 2 && !cxPostSentAs(p, 'montaj') ? 'montaj' : ''; }
   return cxScriptHas(p) ? '' : 'scripturi';
 }
 /* la cererea de montaj: ce trebuie să scrie sau să aleagă Claude la pasul „fisa” (null = nimic) */
@@ -15830,6 +15856,32 @@ function cxFisaWrite(p){
   return { texte: texte, sloturi_text: sloturi, descriere: descriere, clipuri: clipuri, reguli: CX_SCRIPT_RULES.slice(), cere: R.cere, skill: R.skill, durata: R.durata, deja: R.deja,
     cuvinte_comentarii: CX_KEYWORDS.slice(), cuvant: (state.brand && state.brand.keyword) || '', fara_cuvant: !!p.faraKw,
     raspuns: 'date.texte_scrise = {hooks: [3], hook_ales, texte: [2] (b-roll) sau replici: [5] (voiceover), descriere (cu unul dintre cuvinte_comentarii, dacă fara_cuvant e false), de_ce}; textele le pui și în fișă (fisa.texte), clipurile alese în fisa.clipuri' };
+}
+/* v75.1: exact ce face Claude la postare, cu cuvintele tale („scrie textele, alege 2 clipuri, face montajul”) */
+function cxAllWhat(p){
+  const a = cxSafe(() => cxAllAction(p), ''), f = cxFmt(p);
+  if (a === 'scripturi') return f === 'voiceover' ? 'scrie cele 5 replici, 3 hook-uri și descrierea' : 'scrie scriptul, 3 hook-uri și descrierea';
+  if (a === 'carusel') return (String(p.car.angle || '').trim() ? '' : 'alege unghiul, ') + 'face slide-urile și scrie descrierea';
+  if (a === 'montaj') {
+    const w = cxSafe(() => cxFisaWrite(p), null) || {}, L = [];
+    if (w.texte) L.push(f === 'voiceover' ? 'scrie replicile' : 'scrie textele');
+    if (w.descriere) L.push('scrie descrierea');
+    if (w.clipuri) L.push(w.clipuri === 1 ? 'alege clipul' : 'alege ' + w.clipuri + ' clipuri');
+    L.push('face montajul');
+    return L.length > 1 ? L.slice(0, -1).join(', ') + ' și ' + L[L.length - 1] : L[0];
+  }
+  return '';
+}
+/* ce s-a întâmplat deja cu postarea la Claude (pentru rândurile care nu mai pleacă) */
+function cxAllDone(p){
+  const j = cxJobOfPost(p), sj = cxScriptJobFor(p);
+  if (sj) return 'Claude scrie textele acum';
+  if (j && cxJobLive(j)) return 'la Claude acum';
+  if (cxFmt(p) === 'carusel' && ((p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel'))) return 'slide-urile sunt făcute';
+  if (cxPostSentAs(p, 'montaj') || cxSi(p) >= 2) return 'montajul e făcut';
+  if (cxFmt(p) === 'voiceover' && cxScriptHas(p) && !cxVoRecorded(p)) return 'textele sunt gata, urmează vocea ta';
+  if (cxScriptHas(p)) return 'textele sunt scrise';
+  return 'făcută';
 }
 async function cxJobQuiet(tip, p){
   const m = cxMotor(), job = cxJobNew(tip, p);
@@ -16043,16 +16095,10 @@ let cxScrSel = null;
 function cxScriptSheetHtml(S){
   const L = cxScriptCandidates(), ready = cxMotorReady();
   const act = (p) => ready ? cxSafe(() => cxAllAction(p), '') : (cxScriptJobFor(p) ? '' : 'scripturi');
-  const stare = (p) => {
-    const j = cxJobOfPost(p);
-    if (cxScriptJobFor(p) || cxJobLive(j)) return 'la Claude acum';
-    if (cxFmt(p) === 'voiceover' && cxScriptHas(p) && !cxVoRecorded(p)) return 'textele sunt gata, urmează vocea ta';
-    if (!act(p)) return 'gata';
-    return CX_ALL_SUB[cxFmt(p)] || '';
-  };
-  if (!cxScrSel) cxScrSel = new Set(L.filter(p => act(p) && !(p.claude && p.claude.tot) && (!cxScriptHas(p) || cxFmt(p) === 'broll' || cxFmt(p) === 'carusel')).map(p => p.id));
+  const stare = (p) => act(p) ? (ready ? 'Claude ' + cxAllWhat(p) : 'Claude scrie textele') : 'deja: ' + cxAllDone(p);
+  if (!cxScrSel) cxScrSel = new Set(L.filter(p => act(p)).map(p => p.id));
   const n = [...cxScrSel].filter(id => { const p = L.find(x => x.id === id); return p && act(p); }).length;
-  let h = '<p class="cx-small cx-dim" style="margin:-6px 0 10px;">'+(ready ? 'Claude face singur toți pașii pe care îi poate face, fără să-ți ceară aprobarea: textele pe vocea ta, cu 3 hook-uri, slide-urile, clipurile și montajul. Tu doar înregistrezi vocea sau filmezi unde e nevoie, apoi editezi ce vrei.' : 'Claude le scrie pe vocea ta, gândite să țină omul până la final, cu 3 hook-uri la fiecare.')+'</p>';
+  let h = '<p class="cx-small cx-dim" style="margin:-6px 0 10px;">'+(ready ? 'Sub fiecare postare scrie exact ce face Claude. Cele deja făcute sau în lucru nu mai pleacă a doua oară.' : 'Claude le scrie pe vocea ta, gândite să țină omul până la final, cu 3 hook-uri la fiecare.')+'</p>';
   if (!L.length) return cxModal('Trimite la Claude', h + '<p class="cx-small">Nu ai postări nepostate în următoarele 3 săptămâni. Pune întâi idei în plan.</p>');
   h += '<div class="cx-row cx-wrap" style="gap:8px; margin-bottom:8px;"><button type="button" class="cx-btn cx-btn-sm" data-action="cx-scr-all">Toate</button><button type="button" class="cx-btn cx-btn-sm" data-action="cx-scr-empty">Doar cele nescrise</button><button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-scr-none">Niciuna</button></div><div class="cx-scr-list">';
   h += L.map(p => {
@@ -16061,7 +16107,7 @@ function cxScriptSheetHtml(S){
       '<span class="cx-scr-box">'+(on ? cxIco('check') : '')+'</span><span class="cx-grow"><span class="cx-scr-t">'+cxE(cxClip(cxTitle(p), 70))+'</span>' +
       '<span class="cx-tiny cx-mute">'+cxE(F.label)+', '+cxE(cxDateShort(p.date))+', '+cxE(stare(p))+'</span></span></button>';
   }).join('') + '</div>';
-  h += '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-scr-go" style="width:100%; min-height:46px; margin-top:12px;"'+(n ? '' : ' disabled')+'>'+cxIco(ready ? 'bolt' : 'copy')+(ready ? 'Claude face tot (' + n + ')' : 'Copiază cererea și deschide Claude (' + n + ')')+'</button>';
+  h += '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-scr-go" style="width:100%; min-height:46px; margin-top:12px;"'+(n ? '' : ' disabled')+'>'+cxIco(ready ? 'bolt' : 'copy')+(ready ? (!n ? 'Nimic de trimis' : n === 1 ? 'Trimite o postare la Claude' : 'Trimite ' + cxDe(n, 'postare', 'postări') + ' la Claude') : 'Copiază cererea și deschide Claude (' + n + ')')+'</button>';
   if (!ready) h += '<p class="cx-tiny cx-mute" style="margin:6px 2px 0;">Motorul nu e conectat pe acest dispozitiv: cererea de texte se copiază și o lipești în Claude. Cu motorul, Claude face și restul pașilor.</p>';
   return cxModal('Trimite la Claude', h);
 }
@@ -16549,7 +16595,7 @@ function cxDashNowGo(el){
   if (d.k === 'motor') { try { window.open(CX_MOTOR_TASK_URL, '_blank', 'noopener'); } catch(e) {} return; }
   if (d.k === 'fu') { if (typeof appFuStart === 'function') appFuStart(); else switchTab('crm'); return; }
   switchTab('calendar'); cxEditId = null; cxView = 'azi'; renderStudio();
-  if (d.k === 'send') { cxSendAll(); return; }
+  if (d.k === 'send') { cxScrSel = null; cxSheet = { type: 'scripts' }; cxRenderRoot(); return; }
   if (d.k === 'week') { cxWeekGo(); return; }
   if (d.k === 'win' && d.id) { cxWinMore(d.id); return; }
   if (d.k === 'studio') { cxPasiClick('cx-recbatch-start', document.body); return; }
