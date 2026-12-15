@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v77';
+  var BUILD = 'v78';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -2075,7 +2075,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v77</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v78</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2106,7 +2106,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v77</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v78</p>
       </div>
     </div>
   </aside>
@@ -12015,18 +12015,18 @@ function cxDurata(iso){
   return z === 1 ? 'o zi' : z + (z >= 20 ? ' de zile' : ' zile');
 }
 function cxDe(n, sg, pl){ const r = n % 100; return n === 1 ? '1 ' + sg : n + (n > 0 && (r === 0 || r >= 20) ? ' de ' : ' ') + pl; }
-/* „Starea Macului”: pulsul urcat de motor la fiecare rulare (doar da/nu, fără secrete) */
+/* „Starea laptopului”: pulsul urcat de motor la fiecare rulare (doar da/nu, fără secrete) */
 function cxMacHtml(){
   const mac = cxMotor().mac;
-  const head = '<p class="cx-label" style="margin:0 0 10px;">Starea Macului</p>';
-  if (!mac || !mac.la) return '<div class="cx-panel cx-mac">' + head + '<p class="cx-small cx-dim" style="margin:0;">Încă n-a dat semn. Apare după prima rulare a sarcinii programate pe Mac.</p></div>';
+  const head = '<p class="cx-label" style="margin:0 0 10px;">Starea laptopului</p>';
+  if (!mac || !mac.la) return '<div class="cx-panel cx-mac">' + head + '<p class="cx-small cx-dim" style="margin:0;">Încă n-a dat semn. Apare după prima rulare a sarcinii programate pe laptop.</p></div>';
   const ore = (Date.now() - Date.parse(mac.la)) / 3600000, acum = new Date().getHours();
   // sarcina rulează din oră în oră, între 7 și 23: noaptea, ultima rulare e cea de la 23
   const viu = ore < 2.5 || (acum < 8 && ore < 10);
   const dr = mac.drive || {}, tk = mac.tokenuri || {}, n = Number(mac.clipuri) || 0;
   const driveOk = !!(dr.reel_raw && dr.de_aprobat && dr.gata && dr.top);
   const rows = [
-    [true, 'MacBook', 'motorul a rulat ultima dată ' + cxAgo(mac.la) + (cxMotorDirect() ? '. Pornește când apeși un buton' : '. Pornește doar când îl chemi')],
+    [true, 'Laptop', 'motorul a rulat ultima dată ' + cxAgo(mac.la) + (cxMotorDirect() ? '. Pornește când apeși un buton' : '. Pornește doar când îl chemi')],
     [driveOk, 'Google Drive', driveOk ? 'cele 4 foldere sunt la locul lor' : 'lipsește un folder din OS Antrenor'],
     [n > 0, 'Reel Raw', n > 0 ? cxDe(n, 'clip', 'clipuri') : 'gol: mută aici clipurile filmate'],
     [!!mac.ffmpeg, 'Montaj', mac.ffmpeg ? 'ffmpeg pregătit' : 'lipsește ffmpeg'],
@@ -12035,7 +12035,7 @@ function cxMacHtml(){
     [!!tk.tiktok, 'TikTok', tk.tiktok ? 'trimite ciorne' : 'lipsește tokenul TikTok'],
   ];
   const bad = rows.filter(r => !r[0]).length;
-  return '<div class="cx-panel cx-mac">' + '<div class="cx-row" style="margin-bottom:10px;"><p class="cx-label cx-grow" style="margin:0;">Starea Macului</p><span class="cx-tiny '+(bad ? 'cx-warn-t' : 'cx-ok-t')+'">'+(bad ? cxDe(bad, 'lucru de rezolvat', 'lucruri de rezolvat') : 'totul merge')+'</span></div>' +
+  return '<div class="cx-panel cx-mac">' + '<div class="cx-row" style="margin-bottom:10px;"><p class="cx-label cx-grow" style="margin:0;">Starea laptopului</p><span class="cx-tiny '+(bad ? 'cx-warn-t' : 'cx-ok-t')+'">'+(bad ? cxDe(bad, 'lucru de rezolvat', 'lucruri de rezolvat') : 'totul merge')+'</span></div>' +
     '<ul class="cx-mac-grid">' + rows.map(r => '<li class="'+(r[0] ? 'ok' : 'bad')+'"><i aria-hidden="true"></i><b>'+cxE(r[1])+'</b><span>'+cxE(r[2])+'</span></li>').join('') + '</ul></div>';
 }
 /* o cerere trimisă pe care n-a luat-o nimeni de peste 90 de minute, în orele în care rulează sarcina de pe Mac */
@@ -12060,20 +12060,20 @@ function cxAutomatHtml(){
   const stale = ready ? cxMotorStale(jobs) : null;
   { const wait = ready ? jobs.filter(j => j.stare === 'trimis' && !j.local) : [];
     if (wait.length) h += '<div class="cx-panel cx-stale cx-waitrun"><div class="cx-grow" style="min-width:0;"><p class="cx-h-sm" style="margin:0 0 4px;">'+cxIco('alert')+(wait.length === 1 ? 'O cerere așteaptă motorul' : cxDe(wait.length, 'cerere așteaptă', 'cereri așteaptă') + ' motorul')+'</p>' +
-      '<p class="cx-small cx-dim" style="margin:0;">'+cxE(wait.slice(0, 3).map(j => '„' + cxClip(j.titlu || '', 50) + '”').join(', '))+'. O singură pornire le face pe toate: apasă butonul, apoi „Run now”, cu Mac-ul deschis.</p></div>' +
+      '<p class="cx-small cx-dim" style="margin:0;">'+cxE(wait.slice(0, 3).map(j => '„' + cxClip(j.titlu || '', 50) + '”').join(', '))+'. O singură pornire le face pe toate: apasă butonul, apoi „Run now”, cu laptopul deschis.</p></div>' +
       '<div style="flex-shrink:0;">'+cxMotorRunBtn(wait.length > 1 ? 'Pornește-le pe toate' : '')+'</div></div>'; }
   if (ready) h += cxMacHtml() + cxSyncCardHtml();
   if (!ready) h += cxSafe(cxSyncJoinCardHtml, '');
   if (!ready) {
     const R = 'os-antrenor-motor';
     h += '<div class="cx-panel cx-setup"><p class="cx-h-sm">Ce mai lipsește, o singură dată</p>' +
-      '<p class="cx-tiny cx-mute" style="margin:4px 0 12px;">Pe MacBook, folderul may-lifestyle are deja motorul, iar Google Drive e legat.</p><ol class="cx-steps-v">' +
+      '<p class="cx-tiny cx-mute" style="margin:4px 0 12px;">Pe laptop (Mac sau Windows), folderul may-lifestyle are deja motorul, iar Google Drive e legat.</p><ol class="cx-steps-v">' +
       '<li><b>Repo privat, gol</b><span>E doar cutia poștală dintre aplicație și Claude. Numele: '+R+', vizibilitate Private.</span>' +
         '<a class="cx-btn cx-btn-xs cx-btn-quiet cx-step-go" href="https://github.com/new?name='+R+'&amp;visibility=private&amp;description=Cutia%20po%C8%99tal%C4%83%20OS%20Antrenor" target="_blank" rel="noopener">'+cxIco('ext')+'Fă repo-ul pe GitHub</a></li>' +
-      '<li><b>Token doar pentru '+R+'</b><span>Fine-grained, cu Contents și Issues pe „Read and write”. Îl lipești aici, la Motor, și pe Mac în setari-motor/secrete.env.</span>' +
+      '<li><b>Token doar pentru '+R+'</b><span>Fine-grained, cu Contents și Issues pe „Read and write”. Îl lipești aici, la Motor, și pe laptop în setari-motor/secrete.env.</span>' +
         '<a class="cx-btn cx-btn-xs cx-btn-quiet cx-step-go" href="https://github.com/settings/personal-access-tokens/new?name=OS%20Antrenor%20motor&amp;expires_in=366&amp;contents=write&amp;issues=write" target="_blank" rel="noopener">'+cxIco('ext')+'Fă tokenul</a></li>' +
-      '<li><b>Sarcina programată pe Mac</b><span>O pornește Claude din chat: din oră în oră, între 7 și 23, lucrează după PROMPT-MAC.md.</span></li>' +
-      '<li><b>Meta și TikTok</b><span>Tokenurile pentru publicare și pentru statisticile trial reels. Stau doar pe Mac, în secrete.env.</span></li>' +
+      '<li><b>Sarcina programată pe laptop</b><span>O pornește Claude din chat: din oră în oră, între 7 și 23, lucrează după PROMPT-MAC.md.</span></li>' +
+      '<li><b>Meta și TikTok</b><span>Tokenurile pentru publicare și pentru statisticile trial reels. Stau doar pe laptop, în secrete.env.</span></li>' +
       '</ol><button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-settings" style="width:100%; margin-top:14px; min-height:46px;">'+cxIco('bolt')+'Conectează motorul</button></div>';
   }
   // v44: când nu e nimic, o singură căsuță în loc de două goale
@@ -12105,7 +12105,7 @@ function cxAutoBlockHtml(p){
   if (f === 'carusel') return cxCarAutoHtml(p);
   const job = cxJobForPost(p.id, 'montaj') || cxJobForPost(p.id, 'publicare');
   const mo = cxMontajOf(p), ready = cxMotorReady();
-  let h = '<div class="cx-block cx-auto"><div class="cx-block-head"><h3 class="cx-h-sm">Montaj automat</h3><span class="cx-tiny cx-mute">'+(mo.unde === 'cod' ? 'Claude, cu cod' : 'Claude în Edits, pe MacBook')+'</span></div>';
+  let h = '<div class="cx-block cx-auto"><div class="cx-block-head"><h3 class="cx-h-sm">Montaj automat</h3><span class="cx-tiny cx-mute">'+(mo.unde === 'cod' ? 'Claude, cu cod' : 'Claude în Edits, pe laptop')+'</span></div>';
   if (job && job.stare !== 'gata') {
     const S = CX_JOB_STATES[job.stare] || CX_JOB_STATES.trimis;
     h += '<div class="cx-job mini" style="--jc:'+S.color+'"><p class="cx-small" style="margin:0 0 8px;"><span class="cx-job-state">'+cxE(S.label)+'</span> · '+cxE(cxAgo(job.act))+'</p>' + cxJobStepsHtml(job) +
@@ -12178,7 +12178,7 @@ function cxMotorSheetHtml(S, p){
     let inner = '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">Aplicația lasă cererile într-un repo privat pe GitHub. Claude le ia de acolo, lucrează și îți răspunde aici. Tokenurile rămân doar pe acest dispozitiv și nu intră în backup.</p>' +
       '<label class="cx-field"><span class="cx-label">Repo-ul privat</span><input id="cx-m-repo" class="cx-input" value="'+cxA(m.repo || 'ivanadrianmaymay/os-antrenor-motor')+'" placeholder="utilizator/os-antrenor-motor" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>' +
       '<label class="cx-field" style="margin-top:10px;"><span class="cx-label">Token GitHub <span class="cx-tiny cx-mute">'+(sec.gh ? 'salvat pe acest dispozitiv' : 'fine-grained, doar pentru repo-ul de mai sus')+'</span></span><input id="cx-m-gh" class="cx-input" type="password" value="" placeholder="'+(sec.gh ? '••••••••  (lasă gol ca să-l păstrezi)' : 'github_pat_…')+'" autocomplete="off" /></label>' +
-      '<details class="cx-details" style="margin-top:10px;"><summary>Pornire directă'+(cxMotorDirect() ? ' · pornită' : '')+'</summary><p class="cx-tiny cx-mute" style="margin:8px 0;">Doar pentru o sarcină care are pornire prin API. Sarcina de pe Mac nu are, așa că după o cerere apeși „Pornește motorul”, apoi „Run now”.</p>' +
+      '<details class="cx-details" style="margin-top:10px;"><summary>Pornire directă'+(cxMotorDirect() ? ' · pornită' : '')+'</summary><p class="cx-tiny cx-mute" style="margin:8px 0;">Doar pentru o sarcină care are pornire prin API. Sarcina de pe laptop nu are, așa că după o cerere apeși „Pornește motorul”, apoi „Run now”.</p>' +
         '<input id="cx-m-fire" class="cx-input" value="'+cxA(sec.fire || '')+'" placeholder="https://api.anthropic.com/v1/claude_code/routines/…/fire" autocomplete="off" />' +
         '<input id="cx-m-firetok" class="cx-input" type="password" style="margin-top:8px;" placeholder="'+(sec.fireTok ? '••••••••  (lasă gol ca să-l păstrezi)' : 'tokenul declanșatorului')+'" autocomplete="off" /></details>' +
       '<div class="cx-row" style="gap:8px; margin-top:14px;"><button type="button" class="cx-btn cx-btn-primary cx-grow" data-action="cx-m-save">'+cxIco('check')+'Salvează și testează</button>' +
@@ -12396,7 +12396,7 @@ function cxStoryJobHtml(iso){
   const j = cxStoryJobs(iso)[0]; if (!j || j.stare === 'anulat') return '';
   let t = '', bad = false;
   if (j.local) t = cxMotorReady() ? 'Cererea n-a plecat încă. Apasă din nou „Cere de la Claude”.' : 'Motorul nu e conectat pe acest dispozitiv: cererea s-a copiat, o lipești tu în Claude.';
-  else if (j.stare === 'trimis') { const w = (Date.now() - Date.parse(j.creat || j.act)) / 60000; t = 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (w > 15 ? 'Motorul n-a pornit încă: Mac-ul să fie deschis, cu aplicația Claude deschisă.' : 'Motorul pornește acum pe Mac.') : 'Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis.'); }
+  else if (j.stare === 'trimis') { const w = (Date.now() - Date.parse(j.creat || j.act)) / 60000; t = 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (w > 15 ? 'Motorul n-a pornit încă: laptopul (Mac sau Windows) să fie deschis, cu aplicația Claude deschisă.' : 'Motorul pornește acum pe Mac.') : 'Apasă „Pornește motorul”, apoi „Run now”, cu laptopul deschis.'); }
   else if (j.stare === 'in-lucru') t = 'Claude scrie acum story-urile.';
   else if (j.stare === 'eroare') { t = j.eroare || 'Cererea s-a oprit. Apasă din nou „Cere de la Claude”.'; bad = true; }
   else if (j.stare === 'gata') { const n = (j.rez && j.rez.secventeN) || 0; t = n ? 'Gata ' + cxAgo(j.act) + ': ' + cxDe(n, 'secvență', 'secvențe') + ' mai jos.' : 'Claude a terminat ' + cxAgo(j.act) + ', dar n-a trimis secvențe.'; }
@@ -12411,14 +12411,24 @@ function cxMotorDirect(){ const s = cxSecret(); return !!(s && s.fire && s.fireT
 
 /* motorul nu are program orar și nici pornire prin API (sarcina de pe Mac nu o permite): butonul duce la pagina sarcinii, unde apeși „Run now” */
 const CX_MOTOR_TASK_URL = 'https://claude.ai/scheduled-task/trig_01PWQ2RTGXiVnwW2sBQxZKym';
-function cxMotorRunBtn(label){ return cxMotorDirect() ? '' : '<a class="cx-btn cx-btn-sm cx-btn-primary" href="'+CX_MOTOR_TASK_URL+'" target="_blank" rel="noopener">'+cxIco('play')+cxE(label || 'Pornește motorul')+'</a>'; }
+/* v78: motorul merge pe oricare laptop. Pe Windows (sau când ultimul semn a venit de pe Windows) butonul duce la sarcina de pe Windows */
+const CX_MOTOR_TASK_URL_WIN = '';
+function cxMotorTaskUrl(){
+  const m = cxMotor(), win = m.taskWin || CX_MOTOR_TASK_URL_WIN;
+  if (!win) return m.taskMac || CX_MOTOR_TASK_URL;
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  if (/Windows/.test(ua)) return win;
+  if (/Macintosh/.test(ua)) return m.taskMac || CX_MOTOR_TASK_URL;
+  return m.mac && /win/i.test(String(m.mac.os || '')) ? win : (m.taskMac || CX_MOTOR_TASK_URL);
+}
+function cxMotorRunBtn(label){ return cxMotorDirect() ? '' : '<a class="cx-btn cx-btn-sm cx-btn-primary" href="'+cxMotorTaskUrl()+'" target="_blank" rel="noopener">'+cxIco('play')+cxE(label || 'Pornește motorul')+'</a>'; }
 
 /* v61: după orice cerere, un mesaj cu „Pornește motorul” chiar acolo (motorul pornește doar când îl chemi) */
 function cxToastRun(msg){
   const root = document.getElementById('toast-root'); if (!root) { toast(msg + ' Pornește motorul din Automat.'); return; }
   const el = document.createElement('div');
   el.className = 'animate-fade toast cx-toast-undo cx-toast-run';
-  el.innerHTML = '<span>'+cxE(msg)+' Apasă o dată „Pornește motorul”: face toți pașii, la toate.</span><a href="'+CX_MOTOR_TASK_URL+'" target="_blank" rel="noopener">Pornește motorul</a><button type="button" aria-label="Închide">'+cxIco('x')+'</button>';
+  el.innerHTML = '<span>'+cxE(msg)+' Apasă o dată „Pornește motorul”: face toți pașii, la toate.</span><a href="'+cxMotorTaskUrl()+'" target="_blank" rel="noopener">Pornește motorul</a><button type="button" aria-label="Închide">'+cxIco('x')+'</button>';
   root.appendChild(el);
   const kill = () => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); };
   el.querySelector('a').addEventListener('click', () => setTimeout(kill, 0));
@@ -13961,7 +13971,7 @@ function cxJobNext0(job){
   if (job.stare === 'programat') return { label: 'Programat', sub: job.rez && job.rez.cand ? 'pleacă ' + cxCandText(job.rez.cand) : 'pleacă singur', act: 'goto', tone: 'wait' };
   if (job.stare === 'gata') return { label: 'Marchează postat', sub: 'Claude a terminat', act: 'status', s: 3, tone: 'do' };
   if (job.local) return { label: 'Conectează motorul', sub: 'cererea așteaptă: pe acest dispozitiv motorul nu e conectat', act: 'settings', tone: 'warn' };
-  if (typeof cxMotorStale === 'function' && cxMotorStale([job])) return { label: 'Pornește motorul', sub: 'cerută ' + cxAgo(job.act) + '. Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis', act: 'goto', tone: 'warn' };
+  if (typeof cxMotorStale === 'function' && cxMotorStale([job])) return { label: 'Pornește motorul', sub: 'cerută ' + cxAgo(job.act) + '. Apasă „Pornește motorul”, apoi „Run now”, cu laptopul deschis', act: 'goto', tone: 'warn' };
   return { label: 'La Claude', sub: (job.stare === 'in-lucru' ? 'lucrează la ' : 'urmează ') + ask, act: 'goto', tone: 'wait' };
 }
 
@@ -14319,7 +14329,7 @@ function cxNext0(p){
     if (job) return out(Object.assign({ done: base + Math.min(cxJobPhase(job), 2) }, cxJobNext(job)));
     if (si >= 2) return out({ done: base + 2, label: 'Marchează postat', sub: 'sau programează-l la Publicare', act: 'status', s: 3 });
     const mac = cxMotor().mac, gol = mac && mac.la && Number(mac.clipuri) === 0;
-    return out({ done: base, label: 'Trimite la montaj', sub: !cxMotorReady() ? 'motorul nu e conectat: cererea așteaptă în Automat' : gol ? 'în Reel Raw nu e încă niciun clip: urcă-le din telefon în Google Drive' : 'Claude îl montează pe Mac și îți arată varianta', act: 'open', blk: 'auto', send: 'montaj' });
+    return out({ done: base, label: 'Trimite la montaj', sub: !cxMotorReady() ? 'motorul nu e conectat: cererea așteaptă în Automat' : gol ? 'în Reel Raw nu e încă niciun clip: urcă-le din telefon în Google Drive' : 'Claude îl montează pe laptop și îți arată varianta', act: 'open', blk: 'auto', send: 'montaj' });
   }
 
   if (f === 'carusel') {
@@ -14332,6 +14342,8 @@ function cxNext0(p){
     step(has(p.idea) && has(p.car.angle), { label: has(p.idea) ? 'Scrie unghiul' : 'Scrie subiectul', sub: 'o propoziție: ce poveste spune', act: 'open', blk: has(p.idea) ? 'unghi' : 'titlu' });
     if (next) return out(Object.assign({ done: done }, next));
     const job = cxJobOfPost(p);
+    // v78: caruselul oprit la motor nu mai cere „Trimite din nou”: arată motivul, până îl rezolvi
+    if (job && job.stare === 'eroare' && typeof cxPostStuck === 'function' && cxPostStuck(p)) return out(Object.assign({ done: 1 }, cxJobNext(job)));
     if (job && job.stare !== 'eroare') {
       const ph = job.stare === 'gata' ? 2 : job.pas === 'final' ? 1 : 0;
       return out(Object.assign({ done: 1 + ph }, cxJobNext(job)));
@@ -15072,7 +15084,7 @@ function cxCompHtml(){
   const list = cxComp(), active = list.filter(c => !c.paused).length;
   const bad = list.filter(c => cxCompState(c).issues.length).length;
   let h = '<header class="cx-head"><div><h2 class="cx-display cx-date">Competitori</h2>' +
-    '<p class="cx-sub">Apeși „Pornește cercetarea”, Claude îi analizează pe Mac. Ideile bune ajung la „Idei noi”.</p>' + cxSafe(cxCompFreshHtml, '') + '</div></header>';
+    '<p class="cx-sub">Apeși „Pornește cercetarea”, Claude îi analizează pe laptop. Ideile bune ajung la „Idei noi”.</p>' + cxSafe(cxCompFreshHtml, '') + '</div></header>';
   h += cxSafe(cxResearchHtml, '');
   h += '<section class="cx-panel cx-comp-add"><label class="cx-label" for="cx-comp-new"><span>Adaugă un competitor</span><span class="cx-tiny cx-mute">nume, @nume sau linkul profilului</span></label>' +
     '<div class="cx-comp-addrow"><input id="cx-comp-new" class="cx-input" placeholder="de exemplu @armand.pilos" autocomplete="off" autocapitalize="off" spellcheck="false" />' +
@@ -15474,14 +15486,14 @@ function cxResearchHtml(mini){
   const btn = (txt, dis) => '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-comp-research"'+(dis || !n ? ' disabled' : '')+'>'+cxIco('bolt')+cxE(txt)+'</button>';
   let line = '', acts = '';
   if (!j || j.stare === 'anulat') {
-    line = n ? 'Claude se uită la ultimele postări ale celor ' + cxDe(n, 'competitor urmărit', 'competitori urmăriți') + ' și îți scrie idei noi. Durează 15–30 de minute, cu Mac-ul deschis.' : 'Adaugă cel puțin un competitor ca să pornești cercetarea.';
+    line = n ? 'Claude se uită la ultimele postări ale celor ' + cxDe(n, 'competitor urmărit', 'competitori urmăriți') + ' și îți scrie idei noi. Durează 15–30 de minute, cu laptopul deschis.' : 'Adaugă cel puțin un competitor ca să pornești cercetarea.';
     acts = btn('Pornește cercetarea');
   } else if (j.local) {
     line = cxMotorReady() ? 'Cererea n-a plecat încă.' : 'Motorul nu e conectat pe acest dispozitiv. Conectează-l din Automat, apoi apasă din nou.';
     acts = btn('Pornește cercetarea') + '<button type="button" class="cx-btn cx-btn-quiet" data-action="cx-m-copy" data-job="'+cxA(j.id)+'">'+cxIco('copy')+'Copiază cererea</button>';
   } else if (cxResearchBusy(j)) {
     const wait = j.stare === 'trimis' ? (Date.now() - Date.parse(j.creat || j.act)) / 60000 : 0;
-    line = j.stare === 'trimis' ? 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (wait > 15 ? 'Motorul n-a pornit încă: Mac-ul să fie deschis, cu aplicația Claude deschisă și Chrome logat pe Instagram.' : 'Motorul pornește acum pe Mac. Durează 15–30 de minute.') : 'Așteaptă pornirea motorului. Apasă „Pornește motorul”, apoi „Run now”, cu Mac-ul deschis.') : 'Claude analizează acum competitorii.';
+    line = j.stare === 'trimis' ? 'Cerută ' + cxAgo(j.creat) + '. ' + (cxMotorDirect() ? (wait > 15 ? 'Motorul n-a pornit încă: laptopul (Mac sau Windows) să fie deschis, cu aplicația Claude deschisă și Chrome logat pe Instagram.' : 'Motorul pornește acum pe Mac. Durează 15–30 de minute.') : 'Așteaptă pornirea motorului. Apasă „Pornește motorul”, apoi „Run now”, cu laptopul deschis.') : 'Claude analizează acum competitorii.';
     acts = (j.stare === 'trimis' ? cxMotorRunBtn() : '') + btn('Cercetare în lucru', true);
   } else if (j.stare === 'eroare') {
     line = j.eroare || 'Cercetarea s-a oprit.';
@@ -15697,7 +15709,7 @@ function cxCompRedraw(c){
 
 /* =========================================================
    SCRIPTURI CU CLAUDE · v71 (v72: Claude face tot)
-   Ceri textele pentru una sau mai multe postări dintr-o dată: motorul (Claude pe Mac) le scrie
+   Ceri textele pentru una sau mai multe postări dintr-o dată: motorul (Claude pe laptop) le scrie
    pe vocea ta, gândite să țină omul în video, cu 3 hook-uri diferite la fiecare. Când sunt gata,
    intră singure în postări: unde e gol se completează, unde ai scris tu rămâne textul tău și
    varianta lui Claude stă alături, la un tap.
@@ -16325,7 +16337,7 @@ async function cxNotifEnable(){
     if (perm !== 'granted') { toast(perm === 'denied' ? 'Notificările sunt blocate. Le permiți din setările telefonului, la OS Antrenor.' : 'Nu ai permis notificările.', 'error'); return; }
     let key = '';
     try { key = String(await cxGhRaw(CX_NOTIF_VAPID)).trim(); } catch(e) {
-      toast(e.status === 404 ? 'Trimiterea notificărilor nu e pregătită încă în motor. Se pregătește la următoarea urcare de pe Mac.' : 'Nu pot citi cheia de notificări: ' + e.message, 'error'); return;
+      toast(e.status === 404 ? 'Trimiterea notificărilor nu e pregătită încă în motor. Se pregătește la următoarea urcare de pe laptop.' : 'Nu pot citi cheia de notificări: ' + e.message, 'error'); return;
     }
     const reg = await cxNotifReg();
     let sub = await reg.pushManager.getSubscription();
@@ -16599,7 +16611,7 @@ function cxDashAziMount(){
 }
 function cxDashNowGo(el){
   const d = el.dataset || {};
-  if (d.k === 'motor') { try { window.open(CX_MOTOR_TASK_URL, '_blank', 'noopener'); } catch(e) {} return; }
+  if (d.k === 'motor') { try { window.open(cxMotorTaskUrl(), '_blank', 'noopener'); } catch(e) {} return; }
   if (d.k === 'fu') { if (typeof appFuStart === 'function') appFuStart(); else switchTab('crm'); return; }
   switchTab('calendar'); cxEditId = null; cxView = 'azi'; renderStudio();
   if (d.k === 'send') { cxScrSel = null; cxSheet = { type: 'scripts' }; cxRenderRoot(); return; }
@@ -16874,14 +16886,14 @@ const CX_VIEW_TIP = {
   plan: 'Săptămâna pe zile și formate. Aici pui, muți și cauți postări.',
   idei: 'Banca de idei, plus ideile noi de la Claude. De aici le pui în plan.',
   filmare: 'Lista de cadre de filmat și biblioteca de clipuri B-roll.',
-  automat: 'Motorul de pe Mac: montaje, trial reels, postare automată.',
+  automat: 'Motorul de pe laptop: montaje, trial reels, postare automată.',
   rezultate: 'Cum au mers postările: vizionări, urmăriri, ce format și ce zi merg.',
   competitori: 'Conturile analizate de Claude. Adaugi, ștergi, pui pe pauză, vezi ce a mers la ei.',
 };
 const CX_SHEET_TIP = {
   planmore: 'Restul uneltelor pentru săptămână: selecție, zile pline, calendar, copiază, printează, golește, setări.',
   clip: 'Alege clipul din bibliotecă pentru locul respectiv.',
-  fisa: 'Fișa motorului: setările pe care le citește Mac-ul.',
+  fisa: 'Fișa motorului: setările pe care le citește motorul.',
   format: 'Schimbă formatul postării (carusel, B-roll, voiceover…). Textele rămân.',
   kw: 'Alege cuvântul ManyChat din descriere.',
   more: 'Alte acțiuni: duplică, refolosește, șterge postarea.',
@@ -17097,7 +17109,7 @@ const CX_TIPS = {
   'cx-comp-copy': 'Copiază lista de competitori, pentru competitori.md sau pentru Claude.',
   'cx-comp-go': 'Deschide lista de competitori.',
   'cx-comp-idea': 'Pune subiectul postării competitorului în banca ta de idei, cu linkul spre ea.',
-  'cx-comp-ask': 'Copiază cererea de analiză pentru Claude, când Mac-ul e oprit.',
+  'cx-comp-ask': 'Copiază cererea de analiză pentru Claude, când laptopul e oprit.',
   'cx-rec': 'Înregistrează vocea pentru postare.',
   'cx-rec-line': 'Înregistrează replica respectivă.',
   'cx-rec-go': 'Pornește înregistrarea vocii.',
@@ -17179,7 +17191,7 @@ const CX_TIPS = {
   'cx-m-copy': 'Copiază cererea, ca s-o dai manual lui Claude.',
   'cx-m-copyfisa': 'Copiază fișa motorului (JSON).',
   'cx-m-goto': 'Deschide cererea în Automat.',
-  'cx-m-settings': 'Setările motorului de pe Mac.',
+  'cx-m-settings': 'Setările motorului de pe laptop.',
   'cx-m-save': 'Salvează setările și verifică legătura cu motorul.',
   'cx-m-forget': 'Deconectează motorul de la aplicație.',
   'cx-m-auto': 'Alege dacă motorul cere aprobarea ta sau merge singur.',
