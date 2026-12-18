@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v85';
+  var BUILD = 'v87';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -1973,6 +1973,11 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
   .cx-scr-row.on .cx-scr-box{background:var(--cx-orange); border-color:transparent; color:#160A02;}
   .cx-scr-row .cx-scr-box svg{width:14px; height:14px;}
   .cx-scr-t{display:block; font-weight:600; font-size:14px;}
+  /* v86: rândurile nu se mai strâng peste text (se suprapuneau pe telefon) */
+  .cx-scr-row{flex-shrink:0; min-height:0; align-items:flex-start;}
+  .cx-scr-row .cx-scr-box{margin-top:2px; flex-shrink:0;}
+  .cx-scr-row .cx-grow{min-width:0;}
+  .cx-scr-row .cx-tiny{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:2px; line-height:1.35;}
 
   /* v73: seria de lucru și notificările */
   .cx-serie span{font-size:12px; color:var(--cx-dim);}
@@ -8037,6 +8042,21 @@ const CX_STAGES = [
 ];
 const CX_STAGE_PILLAR = { TOFU: 'tehnic', MOFU: 'mindset', BOFU: 'vanzare' };
 const CX_KEYWORDS = ['GHID', 'CARDIO', 'MITURI', 'PROTOCOL'];
+/* v86: ce primește omul pentru fiecare cuvânt (materialele din Drive → PDF). Le poți schimba la „Ce primesc”. */
+const CX_KW_DEFAULTS = {
+  GHID: 'ghidul cu cele 5 greșeli care te țin pe loc la slăbit',
+  CARDIO: 'ghidul despre cardio după 30 de ani: mai puțin cardio, rezultate mai bune',
+  MITURI: 'cele 20 de mituri din fitness demontate',
+  PROTOCOL: 'protocolul de 14 zile, ca să începi simplu',
+};
+/* v86: CTA-uri fără cuvânt ManyChat */
+const CX_CTA_ALT = [
+  { k: 'salveaza', label: 'Salvează', line: 'Salvează postarea, ca s-o ai la îndemână când îți trebuie.' },
+  { k: 'trimite', label: 'Trimite unui prieten', line: 'Trimite-o prietenului care are nevoie s-o vadă.' },
+  { k: 'urmareste', label: 'Urmărește-mă', line: 'Urmărește-mă pentru sfaturi simple despre slăbit, fără diete grele.' },
+  { k: 'intreaba', label: 'Întrebare în comentarii', line: 'Spune-mi în comentarii: ție ce ți se pare cel mai greu?' },
+  { k: 'dm', label: 'Scrie-mi în privat', line: 'Scrie-mi în privat și îți spun ce aș face în locul tău.' },
+];
 const CX_WPS = 2.4;           // cuvinte pe secundă, vorbit calm
 const CX_VO_TARGET = 30;      // secunde
 const CX_VO_MAX_WORDS = 12;   // pe replică
@@ -13769,7 +13789,7 @@ function cxLinkSheetHtml(S){
 }
 function cxJoinSheetHtml(S){
   return cxModal('Leagă acest dispozitiv',
-    '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">Pe dispozitivul care merge deja: Conținut → Automat → „Leagă alt dispozitiv”. Acolo vezi PIN-ul.</p>' +
+    '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">Pe dispozitivul care merge deja: Claude → Sincronizare între dispozitive → „Leagă alt dispozitiv”. Acolo vezi PIN-ul.</p>' +
     (S.code ? '' : '<div class="cx-field"><label class="cx-label" for="cx-link-code"><span>Linkul sau codul</span></label><input id="cx-link-code" class="cx-input" placeholder="lipește linkul primit" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>') +
     '<div class="cx-field" style="margin-top:10px;"><label class="cx-label" for="cx-link-pin"><span>PIN-ul (6 cifre)</span></label><input id="cx-link-pin" class="cx-input cx-link-pinin" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="000 000" /></div>' +
     '<button type="button" class="cx-btn cx-btn-primary" data-action="cx-m-sync-join-go"'+(cxSyncBusyNow ? ' disabled' : '')+' style="width:100%; min-height:46px; margin-top:14px;">'+(cxSyncBusyNow ? 'Leg…' : 'Leagă și adu datele')+'</button>' +
@@ -13898,6 +13918,7 @@ function cxTopStore(){
 function cxKwStore(){
   const s = cxStore();
   if (!s.kw || typeof s.kw !== 'object') s.kw = {};
+  CX_KEYWORDS.forEach(k => { if (!String(s.kw[k] || '').trim() && CX_KW_DEFAULTS[k]) s.kw[k] = CX_KW_DEFAULTS[k]; });
   return s.kw;
 }
 function cxTrialDayType(iso){
@@ -14338,9 +14359,12 @@ function cxKwPillsHtml(p){
   const cap = String(p.caption || '');
   const cur = CX_KEYWORDS.find(k => new RegExp('\\b' + k + '\\b').test(cap)) || '';
   const missing = cur && !String(cxKwStore()[cur] || '').trim();
+  const alt = (CX_CTA_ALT.find(a => cap.indexOf(a.line) >= 0) || {}).k || '';
   return '<div class="cx-field" style="margin-top:10px;"><span class="cx-label"><span>Cuvânt ManyChat</span><button type="button" class="cx-btn cx-btn-xs cx-btn-quiet" data-action="cx-sheet" data-type="kw" style="min-height:24px;">Ce primesc</button></span>' +
     '<div class="cx-fx">' + CX_KEYWORDS.map(k => '<button type="button" class="cx-chip'+(cur === k ? ' on' : '')+'" data-action="cx-kw-cta" data-k="'+k+'" aria-pressed="'+(cur === k ? 'true' : 'false')+'">'+k+'</button>').join('') +
-      (cur ? '' : '<button type="button" class="cx-chip'+(p.faraKw ? ' on' : '')+'" data-action="cx-kw-none" aria-pressed="'+(p.faraKw ? 'true' : 'false')+'">Fără cuvânt</button>') + '</div>' +
+      (cur ? '' : '<button type="button" class="cx-chip'+(p.faraKw && !alt ? ' on' : '')+'" data-action="cx-kw-none" aria-pressed="'+(p.faraKw && !alt ? 'true' : 'false')+'">Fără cuvânt</button>') + '</div>' +
+    (cur ? '<p class="cx-tiny cx-mute" style="margin:6px 0 0;">'+cxE(cur)+': '+cxE(cxKwStore()[cur] || '')+'</p>' : '') +
+    '<span class="cx-label" style="margin-top:10px;">Sau alt CTA</span><div class="cx-fx">' + CX_CTA_ALT.map(a => '<button type="button" class="cx-chip'+(alt === a.k ? ' on' : '')+'" data-action="cx-cta-alt" data-k="'+a.k+'" aria-pressed="'+(alt === a.k)+'">'+cxE(a.label)+'</button>').join('') + '</div>' +
     (missing ? '<p class="cx-tiny" style="color:var(--cx-amber); margin:6px 0 0;">Scrie la „Ce primesc” ce primește omul pentru '+cxE(cur)+', ca descrierea, mesajul din DM și pagina să spună același lucru.</p>' : '') + '</div>';
 }
 
@@ -14408,13 +14432,23 @@ function cxTrialClick(action, el){
       const p = cxEditId ? cxPost(cxEditId) : null; if (!p) return true;
       let cap = String(p.caption || '');
       const lines = cap.split('\n');
-      const isCta = l => CX_KEYWORDS.some(k => new RegExp('\\b' + k + '\\b').test(l)) && /coment|scrie|r[aă]spunde/i.test(l);
+      const isCta = l => (CX_KEYWORDS.some(k => new RegExp('\\b' + k + '\\b').test(l)) && /coment|scrie|r[aă]spunde/i.test(l)) || CX_CTA_ALT.some(a => l.trim() === a.line);
       const idx = lines.map((l, i) => isCta(l) ? i : -1).filter(i => i >= 0).pop();
       const line = cxKwCtaLine(d.k);
       if (idx !== undefined && idx >= 0) lines[idx] = line; else { while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); lines.push('', line); }
       p.caption = lines.join('\n').replace(/^\n+/, '');
       delete p.faraKw;
       cxSave(false); cxRenderRoot(); toast('CTA-ul cu ' + d.k + ' e în descriere.'); return true;
+    }
+    case 'cx-cta-alt': {
+      const p = cxEditId ? cxPost(cxEditId) : null, A = CX_CTA_ALT.find(a => a.k === d.k); if (!p || !A) return true;
+      pushUndo();
+      const lines = String(p.caption || '').split('\n');
+      const isCta = l => (CX_KEYWORDS.some(k => new RegExp('\\b' + k + '\\b').test(l)) && /coment|scrie|r[aă]spunde/i.test(l)) || CX_CTA_ALT.some(a => l.trim() === a.line);
+      const idx = lines.map((l, i) => isCta(l) ? i : -1).filter(i => i >= 0).pop();
+      if (idx !== undefined && idx >= 0) lines[idx] = A.line; else { while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); lines.push('', A.line); }
+      p.caption = lines.join('\n').replace(/^\n+/, ''); p.faraKw = true;
+      cxSave(false); cxRenderRoot(); toast('CTA-ul e în descriere.'); return true;
     }
     case 'cx-kw-none': {
       const p = cxEditId ? cxPost(cxEditId) : null; if (!p) return true;
@@ -16330,6 +16364,8 @@ function cxScriptReq(ids){
     postari: posts.map(cxScriptPostReq),
     reguli: CX_SCRIPT_RULES.slice(),
     cuvant: (state.brand && state.brand.keyword) || '',
+    cuvinte_ce_primesc: Object.assign({}, cxKwStore()),
+    cta_fara_cuvant: CX_CTA_ALT.map(a => a.line),
     raspuns: 'date.postari = [{id, hooks: [3 hook-uri diferite], hook_ales: 0|1|2, hook, corp, cta (vorbit, demonstrație), replici: [5] (voiceover), texte: [2] (b-roll), unghi (carusel), descriere, de_ce: o propoziție despre ce ține omul până la final}]',
   };
 }
@@ -16413,6 +16449,7 @@ function cxAllAction(p){
   if (!cxScriptFits(p)) return '';
   const f = cxFmt(p), j = cxJobOfPost(p);
   if (cxJobLive(j) || cxScriptJobFor(p) || cxPostStuck(p)) return '';
+  if (p.scriptAlt && !cxScriptHas(p)) return '';   // v86: Claude a scris deja; varianta te așteaptă în postare
   if (f === 'carusel') return (p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel') ? '' : 'carusel';
   if (f === 'broll') return cxSi(p) >= 2 || cxPostSentAs(p, 'montaj') ? '' : 'montaj';
   if (f === 'voiceover') { if (!cxScriptHas(p)) return 'scripturi'; return cxVoRecorded(p) && cxSi(p) < 2 && !cxPostSentAs(p, 'montaj') ? 'montaj' : ''; }
@@ -16430,7 +16467,7 @@ function cxFisaWrite(p){
   const POS = { top: 'sus', mid: 'mijloc', bot: 'jos' };
   const sloturi = f === 'broll' ? p.broll.texts.map((x, i) => ({ i: i, de_la: cxR1m(x.from), pana_la: cxR1m(x.to), pozitie: POS[x.pos] || 'sus', gol: !t(x.t) })) : null;
   return { texte: texte, sloturi_text: sloturi, descriere: descriere, clipuri: clipuri, reguli: CX_SCRIPT_RULES.slice(), cere: R.cere, skill: R.skill, durata: R.durata, deja: R.deja,
-    cuvinte_comentarii: CX_KEYWORDS.slice(), cuvant: (state.brand && state.brand.keyword) || '', fara_cuvant: !!p.faraKw,
+    cuvinte_comentarii: CX_KEYWORDS.slice(), ce_primesc: Object.assign({}, cxKwStore()), cuvant: (state.brand && state.brand.keyword) || '', fara_cuvant: !!p.faraKw,
     raspuns: 'date.texte_scrise = {hooks: [3], hook_ales, texte: [2] (b-roll) sau replici: [5] (voiceover), descriere (cu unul dintre cuvinte_comentarii, dacă fara_cuvant e false), de_ce}; textele le pui și în fișă (fisa.texte), clipurile alese în fisa.clipuri' };
 }
 /* v75.1: exact ce face Claude la postare, cu cuvintele tale („scrie textele, alege 2 clipuri, face montajul”) */
@@ -16453,7 +16490,7 @@ function cxAllDone(p){
   const j = cxJobOfPost(p), sj = cxScriptJobFor(p);
   if (sj) return 'Claude scrie textele acum';
   if (j && cxJobLive(j)) return 'la Claude acum';
-  const st = cxPostStuck(p); if (st) return 'oprit: ' + cxStuckWhy(st);
+  const st = cxPostStuck(p); if (st) return cxJobShoot(st) ? 'filmează: ' + cxClip(cxJobShotList(st).join(', ').toLowerCase() || 'cadrele lipsă', 90) : 'oprit: ' + cxStuckWhy(st);
   if (cxFmt(p) === 'carusel' && ((p.car.imagini && p.car.imagini.length) || cxPostSentAs(p, 'carusel'))) return 'slide-urile sunt făcute';
   if (cxPostSentAs(p, 'montaj') || cxSi(p) >= 2) return 'montajul e făcut';
   if (cxFmt(p) === 'voiceover' && cxScriptHas(p) && !cxVoRecorded(p)) return 'textele sunt gata, urmează vocea ta';
@@ -16670,13 +16707,16 @@ function cxScriptBtnHtml(p, label){
 /* ---------- foaia: alegi postările ---------- */
 let cxScrSel = null;
 function cxScriptSheetHtml(S){
-  const L = cxScriptCandidates(), ready = cxMotorReady();
-  const act = (p) => ready ? cxSafe(() => cxAllAction(p), '') : (cxScriptJobFor(p) ? '' : 'scripturi');
-  const stare = (p) => act(p) ? (ready ? 'Claude ' + cxAllWhat(p) : 'Claude scrie textele') : (d => /^oprit/.test(d) ? 'Claude s-a ' + d : 'deja: ' + d)(cxAllDone(p));
+  const ready = cxMotorReady();
+  const act = (p) => ready ? cxSafe(() => cxAllAction(p), '') : (cxScriptJobFor(p) || p.scriptAlt ? '' : 'scripturi');
+  // v86: ce e deja trimis, făcut sau așteaptă filmarea ta nu mai apare aici
+  const ALL = cxScriptCandidates(), L = ALL.filter(p => act(p)), gone = ALL.length - L.length;
+  const stare = (p) => act(p) ? (ready ? 'Claude ' + cxAllWhat(p) : 'Claude scrie textele') : (d => /^oprit/.test(d) ? 'Claude s-a ' + d : /^filmeaz/.test(d) ? 'de filmat de tine: ' + d.replace(/^filmează: /, '') : 'deja: ' + d)(cxAllDone(p));
   if (!cxScrSel) cxScrSel = new Set(L.filter(p => act(p)).map(p => p.id));
   const n = [...cxScrSel].filter(id => { const p = L.find(x => x.id === id); return p && act(p); }).length;
   let h = '<p class="cx-small cx-dim" style="margin:-6px 0 10px;">'+(ready ? 'Sub fiecare postare scrie exact ce face Claude. Cele deja făcute sau în lucru nu mai pleacă a doua oară.' : 'Claude le scrie pe vocea ta, gândite să țină omul până la final, cu 3 hook-uri la fiecare.')+'</p>';
-  if (!L.length) return cxModal('Trimite la Claude', h + '<p class="cx-small">Nu ai postări nepostate în următoarele 3 săptămâni. Pune întâi idei în plan.</p>');
+  if (!L.length) return cxModal('Trimite la Claude', h + '<p class="cx-small">'+(gone ? 'Totul e deja la Claude sau făcut. Ce așteaptă filmarea ta vezi la Claude, în „De filmat de tine”.' : 'Nu ai postări nepostate în următoarele 3 săptămâni. Pune întâi idei în plan.')+'</p>');
+  if (gone) h += '<p class="cx-tiny cx-mute" style="margin:0 0 8px;">'+(gone === 1 ? 'O postare e deja trimisă sau făcută și nu mai apare aici.' : gone + ' postări sunt deja trimise sau făcute și nu mai apar aici.')+'</p>';
   h += '<div class="cx-row cx-wrap" style="gap:8px; margin-bottom:8px;"><button type="button" class="cx-btn cx-btn-sm" data-action="cx-scr-all">Toate</button><button type="button" class="cx-btn cx-btn-sm" data-action="cx-scr-empty">Doar cele nescrise</button><button type="button" class="cx-btn cx-btn-sm cx-btn-quiet" data-action="cx-scr-none">Niciuna</button></div><div class="cx-scr-list">';
   h += L.map(p => {
     const F = CX_FORMATS[cxFmt(p)] || CX_FORMATS.talkinghead, b = !act(p), on = cxScrSel.has(p.id) && !b;
