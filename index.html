@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v88';
+  var BUILD = 'v89';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -8917,6 +8917,7 @@ function cxOldPostsHtml(){
 function cxPostToIdea(p){
   cxEnsure(p);
   const f = cxFmt(p), it = { id: uid(), text: cxTitle(p), hook: p.hook || '', format: f, stage: cxStageOf(p), src: 'adrian' };
+  it.fromPost = p.id;   // v89: cererile lui Claude (video-ul montat) se mută înapoi pe postare când ideea revine în plan
   ['cta', 'caption', 'why'].forEach(k => { if (p[k]) it[k] = p[k]; });
   if (f === 'voiceover' && p.vo && p.vo.lines.some(l => String(l.t || '').trim())) it.vo = { lines: p.vo.lines.map(l => ({ t: l.t || '' })) };
   if (f === 'broll' && p.broll && p.broll.texts.some(x => String(x.t || '').trim())) it.broll = { texts: p.broll.texts.map(x => ({ t: x.t || '' })) };
@@ -9267,6 +9268,7 @@ function cxFillGaps(onlyDays){
 function cxPostFromIdea(it, pillar, iso, format){
   const fmt = format || cxIdeaFormat(it);
   const p = { id: uid(), date: iso, pillar: pillar || CX_STAGE_PILLAR[it.stage] || 'tehnic', idea: it.text || '', status: 'idee', sourceIdeaId: it.id, format: fmt };
+  if (it.fromPost) p.fromPost = it.fromPost;
   if (it.stage) p.stage = it.stage;
   const ref = typeof cxRefOf === 'function' ? cxSafe(() => cxRefOf(it), null) : null;
   if (ref) p.ref = { handle: ref.handle, plat: ref.plat, link: ref.link };
@@ -12317,6 +12319,7 @@ async function cxMotorFetchIndex(force){
 let cxSyncTry = 0;
 async function cxMotorSync(force){
   const m = cxMotor();
+  cxSafe(() => cxJobsRelink(), 0);
   if (!cxMotorReady() || cxSyncBusy) return;
   if (!force && m.synced && Date.now() - Date.parse(m.synced) < 25000) return;
   if (!force && cxSyncTry && Date.now() - cxSyncTry < 25000) return;
@@ -12682,8 +12685,26 @@ async function cxUpFiles(postId, files){
   if (ok.length) toast(ok.length === 1 ? 'Clipul e urcat. Trimite-l la Claude când ești gata.' : ok.length + ' clipuri urcate. Trimite-le la Claude când ești gata.');
 }
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.upPost) { cxUpFiles(t.dataset.upPost, t.files); t.value = ''; } });
+/* v89: o cerere a cărei postare a dispărut (mutată în idei și pusă din nou în plan, sau refăcută) se leagă de postarea nouă */
+function cxJobsRelink(){
+  const m = cxMotor(), posts = state.calendar.posts || [], have = new Set(posts.map(p => p.id));
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 40);
+  let n = 0;
+  (m.jobs || []).forEach(j => {
+    if (!j.postId || have.has(j.postId) || j.stare === 'anulat') return;
+    let p = posts.find(q => q.fromPost === j.postId);
+    if (!p && j.titlu && norm(j.titlu).length >= 20) {
+      const L = posts.filter(q => q.status !== 'postat' && cxFmt(q) === (j.tip === 'carusel' ? 'carusel' : cxFmt(q)) && norm(cxTitle(q)) === norm(j.titlu) && !(m.jobs || []).some(o => o !== j && o.postId === q.id && o.tip === j.tip && o.stare !== 'anulat'));
+      if (L.length === 1) p = L[0];
+    }
+    if (p) { j.postId = p.id; n++; if (!String(p.caption || '').trim() && j.rez && j.rez.descriere) p.caption = String(j.rez.descriere); }
+  });
+  if (n) cxSave(false);
+  return n;
+}
 /* v88: video-ul montat de Claude, din Google Drive */
 function cxPostVideo(p){
+  cxSafe(() => cxJobsRelink(), 0);
   const J = (cxMotor().jobs || []).filter(j => p && j.postId === p.id && j.rez && (cxSafeUrl(j.rez.preview_url) || cxSafeUrl(j.rez.video_final)));
   return J.length ? J[J.length - 1].rez : null;
 }
