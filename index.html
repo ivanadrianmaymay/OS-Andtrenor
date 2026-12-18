@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v89';
+  var BUILD = 'v90';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -8049,13 +8049,14 @@ const CX_STAGES = [
   { id: 'BOFU', label: 'Vânzare' },
 ];
 const CX_STAGE_PILLAR = { TOFU: 'tehnic', MOFU: 'mindset', BOFU: 'vanzare' };
-const CX_KEYWORDS = ['GHID', 'CARDIO', 'MITURI', 'PROTOCOL'];
+const CX_KEYWORDS = ['GHID', 'CARDIO', 'MITURI', 'PROTOCOL', 'CALCULATOR'];
 /* v86: ce primește omul pentru fiecare cuvânt (materialele din Drive → PDF). Le poți schimba la „Ce primesc”. */
 const CX_KW_DEFAULTS = {
   GHID: 'ghidul cu cele 5 greșeli care te țin pe loc la slăbit',
   CARDIO: 'ghidul despre cardio după 30 de ani: mai puțin cardio, rezultate mai bune',
   MITURI: 'cele 20 de mituri din fitness demontate',
   PROTOCOL: 'protocolul de 14 zile, ca să începi simplu',
+  CALCULATOR: 'calculatorul de calorii și macronutrienți',
 };
 /* v86: CTA-uri fără cuvânt ManyChat */
 const CX_CTA_ALT = [
@@ -8063,7 +8064,6 @@ const CX_CTA_ALT = [
   { k: 'trimite', label: 'Trimite unui prieten', line: 'Trimite-o prietenului care are nevoie s-o vadă.' },
   { k: 'urmareste', label: 'Urmărește-mă', line: 'Urmărește-mă pentru sfaturi simple despre slăbit, fără diete grele.' },
   { k: 'intreaba', label: 'Întrebare în comentarii', line: 'Spune-mi în comentarii: ție ce ți se pare cel mai greu?' },
-  { k: 'dm', label: 'Scrie-mi în privat', line: 'Scrie-mi în privat și îți spun ce aș face în locul tău.' },
 ];
 const CX_WPS = 2.4;           // cuvinte pe secundă, vorbit calm
 const CX_VO_TARGET = 30;      // secunde
@@ -8396,6 +8396,39 @@ function cxStorySuggest(iso){
   if (!g || !g.items.length) return null;
   const wk = Math.floor(new Date(iso + 'T12:00:00').getTime() / (7 * 864e5));
   return { type: g.items[(wk + cxDow(iso)) % g.items.length], stage: st };
+}
+
+/* ---------- v90: planul săptămânii venit de la Claude ----------
+   Rezultatul unei cercetări poate avea `plan`: postări noi puse direct pe zile (din ideile trimise),
+   postări existente mutate pe alte zile, goluri scoase în idei, ora de postare și ce primește omul la fiecare cuvânt.
+   Se aplică o singură dată (job.planAplicat), cu pas înapoi. */
+function cxPlanApply(plan, ideas){
+  if (!plan || typeof plan !== 'object') return 0;
+  pushUndo();
+  const m = cxMotor(), ora = /^\d{2}:\d{2}$/.test(String(plan.ora || '')) ? plan.ora : '';
+  if (ora) { m.pub = m.pub || {}; m.pub.time = ora; }
+  const pubFix = p => { const u = cxPubOf(p); if (ora) u.time = ora; if (plan.platforme) { u.ig = !!plan.platforme.ig; u.fb = !!plan.platforme.fb; u.tt = !!plan.platforme.tt; } };
+  if (plan.cuvinte && typeof plan.cuvinte === 'object') { const K = cxKwStore(); Object.keys(plan.cuvinte).forEach(k => { if (CX_KEYWORDS.indexOf(k) >= 0 && String(plan.cuvinte[k] || '').trim()) K[k] = String(plan.cuvinte[k]).trim(); }); }
+  let n = 0;
+  (plan.scoate || []).forEach(id => {
+    const p = cxPost(id); if (!p || p.status === 'postat') return;
+    const it = cxPostToIdea(p), pl = p.pillar && state.content.ideas[p.pillar] ? p.pillar : (CX_STAGE_PILLAR[it.stage] || 'tehnic');
+    (state.content.ideas[pl] = state.content.ideas[pl] || []).push(it);
+    state.calendar.posts = state.calendar.posts.filter(q => q.id !== id);
+  });
+  (plan.muta || []).forEach(x => { const p = x && cxPost(x.id); if (!p || p.status === 'postat' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) return; p.date = x.date; pubFix(p); if (x.nota) p.notaClaude = String(x.nota); });
+  const s = cxStore();
+  (plan.posturi || []).forEach(x => {
+    const it = (ideas || []).find(i => i && i.id === x.idee); if (!it || !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) return;
+    let p = (state.calendar.posts || []).find(q => q.sourceIdeaId === it.id);
+    if (!p) { p = cxPostFromIdea(it, CX_STAGE_PILLAR[it.stage] || 'tehnic', x.date); state.calendar.posts.push(p); n++; }
+    else if (p.status !== 'postat') p.date = x.date;
+    pubFix(p); if (x.nota) p.notaClaude = String(x.nota);
+    if (s.feed.done.indexOf(it.id) < 0) s.feed.done.push(it.id);
+  });
+  saveKey('content', state.content); cxSave(false);
+  if (typeof toast === 'function') toast('Am pus săptămâna de la Claude în plan' + (n ? ': ' + cxDe(n, 'postare nouă', 'postări noi') : '') + '.');
+  return n;
 }
 
 /* =========================================================
@@ -9021,7 +9054,7 @@ function cxIcsWeek(){
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OS Antrenor//Continut//RO', 'CALSCALE:GREGORIAN'];
   ps.forEach(p => {
     const u = typeof cxPubOf === 'function' && cxFmt(p) !== 'carusel' ? cxPubOf(p) : null;
-    const hm = String((u && u.time) || '18:30').split(':'), d = p.date.replace(/-/g, '');
+    const hm = String((u && u.time) || '18:17').split(':'), d = p.date.replace(/-/g, '');
     const h1 = String(hm[0] || '18').padStart(2, '0'), m1 = String(hm[1] || '30').padStart(2, '0');
     const end = new Date(2000, 0, 1, +h1, +m1 + 15), h2 = String(end.getHours()).padStart(2, '0'), m2 = String(end.getMinutes()).padStart(2, '0');
     const n = cxNext(p), F = CX_FORMATS[cxFmt(p)] || CX_FORMATS.talkinghead;
@@ -11858,7 +11891,7 @@ function cxMotor(){
   // v72: ce face Claude (fișa, efectele, caruselele) nu mai intră la aprobare; publicarea rămâne alegerea ta
   if (!m.autoV72) { ['fisa', 'efecte', 'carusel'].forEach(k => { m.autonomy[k] = 'direct'; }); m.autoV72 = true; }
   CX_AUTONOMY.forEach(a => { if (m.autonomy[a[0]] !== 'direct') m.autonomy[a[0]] = 'cere'; });
-  if (!m.pub || typeof m.pub !== 'object') m.pub = { ig: true, fb: true, tt: true, time: '18:30', grad: 'MANUAL', music: true };
+  if (!m.pub || typeof m.pub !== 'object') m.pub = { ig: true, fb: true, tt: true, time: '18:17', grad: 'MANUAL', music: true };
   if (!m.trial || typeof m.trial !== 'object') m.trial = {};
   if (!Array.isArray(m.jobs)) m.jobs = [];
   if (!Array.isArray(m.top)) m.top = [];
@@ -11999,7 +12032,7 @@ function cxFisaFromPost(p, realCues){
 }
 function cxPubOf(p){
   const m = cxMotor();
-  if (!p.pub || typeof p.pub !== 'object') p.pub = { ig: m.pub.ig, fb: m.pub.fb, tt: m.pub.tt, time: m.pub.time || '18:30', trial: false, music: m.pub.music !== false, musicQ: '', file: '' };
+  if (!p.pub || typeof p.pub !== 'object') p.pub = { ig: m.pub.ig, fb: m.pub.fb, tt: m.pub.tt, time: m.pub.time || '18:17', trial: false, music: m.pub.music !== false, musicQ: '', file: '' };
   return p.pub;
 }
 function cxPubTrialCopy(p){
@@ -12011,11 +12044,11 @@ function cxPubTrialCopy(p){
 function cxPubPast(p){
   if (!p || !p.date) return false;
   const t = todayISO(); if (p.date !== t) return p.date < t;
-  const hm = String(cxPubOf(p).time || '18:30').split(':'), now = new Date();
+  const hm = String(cxPubOf(p).time || '18:17').split(':'), now = new Date();
   return now.getHours() * 60 + now.getMinutes() > (+hm[0] || 0) * 60 + (+hm[1] || 0) - 15;
 }
 function cxLateDay(p){
-  const f = cxFmt(p), t = todayISO(), hm = String(cxPubOf(p).time || '18:30').split(':'), now = new Date();
+  const f = cxFmt(p), t = todayISO(), hm = String(cxPubOf(p).time || '18:17').split(':'), now = new Date();
   const start = now.getHours() * 60 + now.getMinutes() > (+hm[0] || 0) * 60 + (+hm[1] || 0) - 15 ? isoAddDays(t, 1) : t;
   const free = iso => !cxSafe(() => cxIsBusy(iso), false) && !cxPostsOn(iso).some(q => q !== p && cxFmt(q) === f);
   for (let i = 0; i < 21; i++) { const iso = isoAddDays(start, i); if (free(iso) && cxSafe(() => cxSlotsOn(iso).some(s => cxSlotFits(s, f)), true)) return iso; }
@@ -12024,7 +12057,7 @@ function cxLateDay(p){
 }
 function cxPubFromPost(p){
   const u = cxPubOf(p);
-  return { platforme: { instagram: !!u.ig, facebook: !!u.fb, tiktok: !!u.tt }, cand: p.date + 'T' + (u.time || '18:30'), fus_orar: cxTz(),
+  return { platforme: { instagram: !!u.ig, facebook: !!u.fb, tiktok: !!u.tt }, cand: p.date + 'T' + (u.time || '18:17'), fus_orar: cxTz(),
     trial: { activ: !!u.trial, graduare: 'MANUAL' }, trial_copie: cxPubTrialCopy(p),
     muzica: { din_biblioteca: u.music !== false, cauta: u.musicQ || cxMontajOf(p).muzica || '', audio_id: u.audioId || null, volum_muzica: 25, volum_video: 100 },
     descriere: cxCaptionText(p), fisier_final: u.file || '' };
@@ -12208,7 +12241,7 @@ async function cxJobDecide(job, decizie, nota){
   if (p && cxUpClips(p).length) mod.clipuri_urcate = cxUpClips(p).map(c => ({ path: c.path, nume: c.nume }));
   if (p && decizie === 'aprobat' && (job.pas === 'final' || job.pas === 'publicare') && ['montaj', 'publicare', 'hooktest'].indexOf(job.tip) >= 0 && cxPubPast(p)) { p.date = cxLateDay(p); mutata = p.date; saveKey('calendar', state.calendar); }
   if (p && (job.pas === 'final' || job.pas === 'publicare')) mod.publicare = cxPubFromPost(p);
-  if (mutata && typeof toast === 'function') toast('Data trecuse: am pus-o pe ' + (mutata === todayISO() ? 'azi' : cxDateShort(mutata)) + ', la ' + (cxPubOf(p).time || '18:30') + '.');
+  if (mutata && typeof toast === 'function') toast('Data trecuse: am pus-o pe ' + (mutata === todayISO() ? 'azi' : cxDateShort(mutata)) + ', la ' + (cxPubOf(p).time || '18:17') + '.');
   const body = { osa: 'aprobare', jobId: job.id, pas: job.pas, decizie: decizie, nota: nota || '', modificari: Object.keys(mod).length ? mod : null, cand: now };
   if (job.local || !job.issue) {
     if (decizie === 'anulat') { job.stare = 'anulat'; job.istoric.push({ t: now, stare: 'anulat', pas: job.pas, text: 'Anulat' }); cxSave(true); cxMotorRerender(); }
@@ -12289,6 +12322,7 @@ function cxApplyResult(job, o, at){
   }
   if (job.tip === 'story' && o.stare === 'gata' && typeof cxStoryImport === 'function') cxSafe(() => cxStoryImport(job, o.date || {}), 0);
   if (job.tip === 'scripturi' && o.stare === 'gata' && typeof cxScriptImport === 'function') cxSafe(() => cxScriptImport(job, o.date || {}), 0);
+  if (job.tip === 'cercetare' && o.stare === 'gata' && o.date && o.date.plan && !job.planAplicat && typeof cxPlanApply === 'function') { job.planAplicat = true; cxSafe(() => cxPlanApply(o.date.plan, (o.date.feed || {}).ideas || []), 0); }
   const p = job.postId ? cxPost(job.postId) : null;
   if (p) {
     const d = o.date || {};
@@ -12770,9 +12804,9 @@ function cxPublishBlockHtml(p){
   if (f === 'carusel') return '';
   const u = cxPubOf(p), job = cxJobForPost(p.id, 'montaj') || cxJobForPost(p.id, 'publicare');
   const tog = (k, label) => '<button type="button" class="cx-chip'+(u[k] ? ' on' : '')+'" data-action="cx-m-pub" data-k="'+k+'" aria-pressed="'+(u[k] ? 'true' : 'false')+'">'+(u[k] ? cxIco('check') : '')+label+'</button>';
-  let h = '<div class="cx-block cx-pub"><div class="cx-block-head"><h3 class="cx-h-sm">Publicare</h3><span class="cx-tiny cx-mute">'+cxE(cxDateShort(p.date))+', ora '+cxE(u.time || '18:30')+'</span></div>' +
+  let h = '<div class="cx-block cx-pub"><div class="cx-block-head"><h3 class="cx-h-sm">Publicare</h3><span class="cx-tiny cx-mute">'+cxE(cxDateShort(p.date))+', ora '+cxE(u.time || '18:17')+'</span></div>' +
     '<div class="cx-fx">' + tog('ig', 'Instagram') + tog('fb', 'Facebook') + tog('tt', 'TikTok') + '</div>' +
-    '<div class="cx-trial-grid" style="margin-top:12px;"><label class="cx-field"><span class="cx-label">Ora</span><input class="cx-input" type="time" data-mx="pub-time" value="'+cxA(u.time || '18:30')+'" /></label>' +
+    '<div class="cx-trial-grid" style="margin-top:12px;"><label class="cx-field"><span class="cx-label">Ora</span><input class="cx-input" type="time" data-mx="pub-time" value="'+cxA(u.time || '18:17')+'" /></label>' +
       '<div class="cx-field"><span class="cx-label">Muzica din Instagram</span><button type="button" class="cx-switch'+(u.music !== false ? ' on' : '')+'" data-action="cx-m-pub" data-k="music" role="switch" aria-checked="'+(u.music !== false ? 'true' : 'false')+'" aria-label="Muzică din biblioteca Instagram" style="margin-top:6px;"><i></i></button></div></div>' +
     (u.ig && !cxFold.pubtr ? '<button type="button" class="cx-btmore" data-action="cx-fold" data-k="pubtr" data-ed="1" aria-expanded="false" style="margin-top:12px;"><span class="cx-grow">Trial: '+(u.trial ? 'doar trial reel' : cxPubTrialCopy(p) ? 'copie trial înainte' : 'fără')+'</span><span class="cx-tiny cx-mute">Schimbă</span>'+cxIco('next', 'cx-g cx-fold-ico')+'</button>' : '') +
     (u.ig && cxFold.pubtr ? '<div class="cx-row" style="gap:10px; margin-top:12px; align-items:center;"><button type="button" class="cx-switch'+(cxPubTrialCopy(p) ? ' on' : '')+'" data-action="cx-m-pub" data-k="trialCopy" role="switch" aria-checked="'+(cxPubTrialCopy(p) ? 'true' : 'false')+'" aria-label="Copie trial înainte"'+(u.trial ? ' disabled' : '')+'><i></i></button>' +
@@ -12813,7 +12847,7 @@ function cxMotorSheetHtml(S, p){
     const pd = m.pub;
     const tog = (k, label) => '<button type="button" class="cx-chip'+(pd[k] ? ' on' : '')+'" data-action="cx-m-pubdef" data-k="'+k+'" aria-pressed="'+(pd[k] ? 'true' : 'false')+'">'+(pd[k] ? cxIco('check') : '')+label+'</button>';
     inner += '<p class="cx-label" style="margin:22px 0 8px;">Publicare, pentru postările noi</p><div class="cx-fx">' + tog('ig', 'Instagram') + tog('fb', 'Facebook') + tog('tt', 'TikTok') + '</div>' +
-      '<label class="cx-field" style="margin-top:10px; max-width:180px;"><span class="cx-label">Ora obișnuită</span><input class="cx-input" type="time" data-mx="pubdef-time" value="'+cxA(pd.time || '18:30')+'" /></label>';
+      '<label class="cx-field" style="margin-top:10px; max-width:180px;"><span class="cx-label">Ora obișnuită</span><input class="cx-input" type="time" data-mx="pubdef-time" value="'+cxA(pd.time || '18:17')+'" /></label>';
     return cxModal('Motor Claude', inner);
   }
   if (S.type === 'm-change') {
@@ -14941,7 +14975,7 @@ function cxPostPackHtml(p){
   const copied = !!(cxSheet && cxSheet.copied);
   const nTags = (tags.match(/#[^\s#]+/g) || []).length;
   const step = (n, title, body, ok) => '<div class="cx-pack-step'+(ok ? ' ok' : '')+'"><span class="cx-pack-n">'+(ok ? cxIco('check') : n)+'</span><div class="cx-grow"><p class="cx-pack-t">'+title+'</p>'+body+'</div></div>';
-  let h = '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">'+cxE(cxTitle(p))+'<br>'+cxE(cxDateLong(p.date))+(u ? ', ora ' + cxE(u.time || '18:30') : '')+(plat.length ? ', pe ' + cxE(plat.join(', ').replace(/, ([^,]*)$/, ' și $1')) : '')+'</p>';
+  let h = '<p class="cx-small cx-dim" style="margin:-6px 0 14px;">'+cxE(cxTitle(p))+'<br>'+cxE(cxDateLong(p.date))+(u ? ', ora ' + cxE(u.time || '18:17') : '')+(plat.length ? ', pe ' + cxE(plat.join(', ').replace(/, ([^,]*)$/, ' și $1')) : '')+'</p>';
   let k = 1;
   if (f === 'carusel') {
     const png = !!(p.car && p.car.checks && p.car.checks.png);
@@ -19306,7 +19340,7 @@ function cxInspToIdea(id){
 }
 /* v43: setările conținutului, într-un singur loc */
 function cxSetSheetHtml(){
-  const goal = (computeContentStats() || {}).weekGoal || 5, m = cxSafe(() => cxMotor(), null), tm = (m && m.pub && m.pub.time) || '18:30';
+  const goal = (computeContentStats() || {}).weekGoal || 5, m = cxSafe(() => cxMotor(), null), tm = (m && m.pub && m.pub.time) || '18:17';
   const row = (title, sub, ctl) => '<div class="cx-set-row"><div class="cx-grow" style="min-width:0;"><p class="cx-set-t">'+title+'</p>'+(sub ? '<p class="cx-tiny cx-mute" style="margin:2px 0 0;">'+sub+'</p>' : '')+'</div>'+ctl+'</div>';
   const go = (act, type, label) => '<button type="button" class="cx-btn cx-btn-sm" data-action="'+act+'"'+(type ? ' data-type="'+type+'"' : '')+'>'+label+'</button>';
   const body =
