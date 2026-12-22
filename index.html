@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v90';
+  var BUILD = 'v91';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -2256,13 +2256,82 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
 .cx-up label.cx-btn { position: relative; cursor: pointer; }
 .cx-up label.is-busy { opacity: .7; pointer-events: none; }
 .cx-vid { margin-bottom: 12px; }
+/* ---------- PRODUCȚIE v91 ---------- */
+.pz{--o:#F26B1F; --p:#161614; --r:#1F1E1B; --l:rgba(237,234,228,.12); --t:#EDEAE4; --d:rgba(237,234,228,.72); --m:rgba(237,234,228,.58); --ok:#4CC38A; --w:#F4B740; --b:#F2705B; --f:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif; color:var(--t); font-size:15px; line-height:1.45; max-width:620px; margin:0 auto;}
+.pz *{box-sizing:border-box;} .pz p,.pz h1,.pz h2,.pz ul,.pz ol{margin:0;}
+.pz .g{flex:1; min-width:0;} .pz small{display:block; font-size:13px; color:var(--m);} .pz b{font-weight:600;}
+.pz h1{font-family:var(--f); font-weight:600; font-size:30px; line-height:1.05;} .pz h2{font-size:14px; font-weight:600; color:var(--d); margin:18px 0 8px;}
+.pz :focus-visible{outline:2px solid var(--o); outline-offset:2px;}
+.pz-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;}
+.pz-sync{white-space:nowrap; flex-shrink:0; border:0; background:transparent; color:var(--m); font-size:13px; min-height:36px; padding:0 0 0 16px; position:relative; cursor:pointer; text-align:right;}
+.pz-sync::before{content:""; position:absolute; left:2px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:var(--m);}
+.pz-sync.ok::before{background:var(--ok);} .pz-sync.lucru::before{background:var(--w);} .pz-sync.warn{color:var(--w);} .pz-sync.warn::before{background:var(--w);} .pz-sync.bad{color:#160A02; background:var(--b); border-radius:8px; padding:0 12px 0 24px; font-weight:600;} .pz-sync.bad::before{left:10px; background:#160A02;}
+.pz-b{display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 16px; border-radius:12px; border:1px solid var(--l); background:transparent; color:var(--t); font:inherit; font-weight:500; cursor:pointer; text-decoration:none; text-align:center;}
+.pz-b:hover{background:rgba(237,234,228,.06);} .pz-b.pri{background:var(--o); border-color:var(--o); color:#160A02; font-weight:700;} .pz-b.lat{width:100%; margin-top:10px;} .pz-b.mic{min-height:40px; padding:0 13px; font-size:14px; flex-shrink:0;} .pz-b.ic{min-height:44px; width:44px; padding:0; font-size:24px; border-color:transparent; color:var(--d); flex-shrink:0;}
+.pz-b.lat.pri{min-height:54px; font-size:17px;}
+.pz-lk{border:0; background:transparent; color:var(--o); font:inherit; font-size:14px; padding:8px 0; cursor:pointer; text-decoration:none; display:inline-block;}
+.pz-zi{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;} .pz-zi .pz-b{min-height:42px; padding:0 4px; font-size:14px; color:var(--d);} .pz-zi .on{background:var(--t); color:#141413; border-color:var(--t); font-weight:600;}
+.pz-bug{font-size:14px; color:var(--d); margin:8px 0 14px !important;} .pz-bug .pz-lk{margin-left:6px; padding:4px 0;}
+.pz-big{display:block; width:100%; text-align:left; border:0; border-radius:18px; background:var(--o); color:#160A02; padding:20px 20px 22px; cursor:pointer; font:inherit;}
+.pz-big .k{display:block; font-size:14px; font-weight:600;} .pz-big .t{display:block; font-family:var(--f); font-weight:700; font-size:38px; line-height:1; margin:8px 0;} .pz-big .s{display:block; font-size:15px;}
+.pz-big:active{transform:scale(.99);} .pz-big.gata{background:var(--p); color:var(--t); cursor:default; border:1px solid var(--l);} .pz-big.gata .k{color:var(--ok);}
+.pz-row{display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:10px 0; border:0; border-bottom:1px solid var(--l); background:transparent; color:var(--t); font:inherit; text-align:left; text-decoration:none;} button.pz-row,a.pz-row{cursor:pointer;} .pz-row b{display:block;} .pz-row .m{color:var(--d); font-size:14px; flex-shrink:0;}
+.pz-apoi .pz-row:last-child{border-bottom:0;}
+.pz-carduri{margin-top:14px;} .pz-card{background:var(--p); border:0; border-radius:12px; padding:12px 14px; margin-top:8px;} .pz-card.on{box-shadow:inset 0 0 0 2px var(--o);}
+.pz-tag{display:inline-block; font-size:13px; font-weight:600; color:var(--c); padding-left:14px; position:relative;} .pz-tag::before{content:""; position:absolute; left:0; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:2px; background:var(--c);}
+.pz-pct{display:flex; align-items:center; gap:8px; margin-top:6px;} .pz-pct .d{display:flex; gap:3px;} .pz-pct i{width:14px; height:4px; border-radius:2px; background:rgba(237,234,228,.18);} .pz-pct i.f{background:var(--ok);} .pz-pct i.a{background:var(--o);} .pz-pct em{font-style:normal; font-size:13px; color:var(--d);}
+.pz-p{color:var(--d); margin:0 0 12px !important;} .pz-p.warn{color:var(--w);} .pz-gol{color:var(--m); font-size:14px;}
+.pz-lista{background:var(--p); border-radius:14px; padding:4px 16px 16px; font-size:14px;} .pz-lista p{color:var(--d);} .pz-lista ul{list-style:none; padding:0; margin:0 0 10px;} .pz-lista li{display:flex; gap:10px; padding:7px 0; border-bottom:1px solid var(--l);} .pz-lista li .pz-tag{flex:0 0 104px;}
+.pz-seg,.pz-chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;} .pz-seg .pz-b,.pz-chips .pz-b{min-height:42px; font-size:14px;} .pz-seg .pz-b{flex:1;} .pz-seg .on,.pz-chips .on{background:var(--t); color:#141413; border-color:var(--t); font-weight:600;} .pz-chips.mari .pz-b{min-height:50px; flex:1 1 44%; font-size:15px;}
+.pz-wk{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;} .pz-gen{margin-bottom:14px;} .pz-gen p{font-size:14px; color:var(--d); margin-top:8px;}
+.pz-ziua{display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--l);} .pz-ziua.tr{opacity:.62;} .pz-zcap{align-self:flex-start; flex:0 0 66px; border:0; background:transparent; color:var(--t); font:inherit; text-align:left; padding:4px 0; cursor:pointer; min-height:48px;} .pz-zcap:disabled{cursor:default;} .pz-zcap span{font-family:var(--f); font-size:20px; font-weight:600; margin-left:6px;} .pz-zcap b{font-size:14px;} .pz-zcap em{display:block; font-style:normal; font-size:12.5px; color:var(--m);} .pz-zcap em.liber{color:var(--ok);} .pz-ziua.azi .pz-zcap b,.pz-ziua.azi .pz-zcap span{color:var(--o);}
+.pz-ziua .pz-row{padding:4px 0; border:0; min-height:46px;} .pz-ziua .pz-gol{display:block; padding-top:12px;} .pz-fl{display:block; width:100%; text-align:left; border:0; border-left:3px solid var(--o); background:var(--p); color:var(--d); font:inherit; font-size:14px; padding:9px 12px; margin:2px 0 6px; cursor:pointer; min-height:42px;}
+.pz-opt{border-top:1px solid var(--l); margin-top:8px;} .pz-opt p{font-size:14px; color:var(--d); margin:6px 0 10px;}
+body.pz-lock{overflow:hidden;} body.pz-lock .fab-button{display:none;} body.pz-nou .fab-button,body.pz-nou #fab-menu-root{display:none !important;}
+.pz-sh{position:fixed; inset:0; z-index:95; max-width:none; margin:0; background:#0D0D0C; overflow:hidden;} .pz-sh-in{height:100%; overflow-y:auto; overscroll-behavior:contain; padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px)); max-width:680px; margin:0 auto;}
+.pz-fh{display:flex; align-items:center; gap:12px; margin-bottom:8px;} .pz-fh span.g{font-size:14px; color:var(--d);} .pz-hook{font-size:32px !important; margin:0 0 4px !important; text-wrap:balance;}
+.pz-act{margin:14px 0;} .pz-act>.lat:first-child{margin-top:0;} .pz-3{display:flex; gap:8px; margin-top:10px;} .pz-3 .pz-b{flex:1; padding:0 8px; font-size:14px;} .pz-act .pz-3 .pz-b{min-height:52px; font-size:15px;}
+.pz-av{font-size:14px; color:var(--w); margin:0 0 12px !important;} .pz-av.ok{color:var(--ok);}
+.pz-2{display:grid; grid-template-columns:148px 1fr; gap:14px; align-items:start;} .pz-2.st{grid-template-columns:190px 1fr;} .pz-lab{font-size:13px; color:var(--m); margin-top:12px !important;} .pz-lab:first-child{margin-top:0 !important;} .pz-2.st .pz-b{margin-top:14px; font-size:14px; padding:0 12px;}
+.pz-c{display:flex; gap:10px; align-items:flex-start; width:100%; border:0; border-radius:10px; background:transparent; color:var(--t); font:inherit; text-align:left; padding:7px 8px; cursor:pointer; min-height:44px;} .pz-c.on{background:var(--r);} .pz-c b{display:block; font-size:14px; line-height:1.3;} .pz-c small{font-size:12.5px;}
+.pz-c .n{flex:0 0 24px; height:24px; border-radius:50%; border:1px solid var(--l); display:flex; align-items:center; justify-content:center; font-size:13px;} .pz-c .n.f{background:var(--ok); color:#06231A; border-color:var(--ok);} .pz-c .n.x{border-color:var(--w); color:var(--w);}
+.pz-det{font-size:14.5px; color:var(--d); padding:12px 0; border-bottom:1px solid var(--l);} .pz-det b{color:var(--t);} .pz-det em{font-style:normal; color:var(--w);}
+.pz-d{padding:12px 0; border-bottom:1px solid var(--l);} .pz-d summary{cursor:pointer; min-height:24px;} .pz-d ul{padding:8px 0 0 18px; color:var(--d); font-size:14.5px;}
+.pz-fraze{padding:12px 0;} .pz-fraze p{display:flex; gap:10px; padding:6px 0; font-size:17px;} .pz-fraze i{font-style:normal; color:var(--o); font-weight:700;}
+.pz-cap p{font-size:14.5px; color:var(--d); overflow-wrap:anywhere;} .pz-cap .tg{margin-top:8px; color:var(--m);} .pz textarea,.pz input{width:100%; background:var(--r); border:1px solid var(--l); border-radius:12px; color:var(--t); font:inherit; font-size:16px; padding:12px;}
+.pz-mini{margin-top:16px; border-top:1px solid var(--l);} .pz-mini p{display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--l); font-size:14.5px;} .pz-mini span{flex:0 0 116px; color:var(--m);}
+.pz-jos{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;} .pz-jos .pz-b{font-size:14px; min-height:44px; flex:1 1 30%;}
+.pz-q{background:var(--r); border-radius:14px; padding:14px; margin-top:12px;} .pz-q b{display:block; margin:2px 0 10px; font-size:17px;} .pz-q .pz-chips .pz-b{min-height:44px; font-size:14px;} .pz-in{display:flex; gap:8px; margin-top:10px;} .pz-in .pz-b{flex-shrink:0;}
+.pz-ol{padding:0 0 6px 20px; font-size:16px;} .pz-ol li{padding:6px 0;} .pz-f{display:block; margin-top:12px;} .pz-f span{display:block; font-size:14px; color:var(--d); margin-bottom:5px;} .pz-f3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;} .pz-up{margin-top:10px;}
+/* previzualizarea 9:16 și zonele sigure (Instagram: sus 14%, jos 20%, dreapta 11%) */
+.pz-pv{position:relative; width:100%; aspect-ratio:9/16; background:#2A2823; border-radius:10px; overflow:hidden; container-type:inline-size; color:#fff;}
+.pz-pv-f{position:absolute; left:6%; right:6%; bottom:21%; height:36%; display:flex; align-items:flex-end; justify-content:center;} .pz-pv-f svg{width:100%; height:100%;}
+.pz-pv-t{position:absolute; left:6%; right:13%; top:15%; display:flex; flex-direction:column; align-items:flex-start; gap:1.1cqw;} .pz-pv .r{font-size:calc(4.3cqw*var(--k,1)); line-height:1.22; background:rgba(0,0,0,.72); padding:.7cqw 1.8cqw; border-radius:1.2cqw; font-weight:600; margin:0; color:#fff;} .pz-pv .r.h{font-size:calc(6cqw*var(--k,1)); background:#fff; color:#111;} .pz-pv .r.cta{background:var(--o); color:#160A02;}
+.pz-z{position:absolute; background:repeating-linear-gradient(135deg,rgba(255,255,255,.13) 0 3px,transparent 3px 7px); pointer-events:none;} .z1{left:0; right:0; top:0; height:14%;} .z2{left:0; right:0; bottom:0; height:20%;} .z3{right:0; top:45%; bottom:20%; width:11%;}
+.pz-pv.story .pz-pv-t{left:8%; right:8%; align-items:center; text-align:center;} .pz-pv.story .r.h{font-size:6.4cqw;} .pz-pv-reel{position:absolute; left:26%; right:26%; top:32%; height:27%; background:#454137; border-radius:2.4cqw; display:flex; align-items:center; justify-content:center; padding:3cqw; text-align:center;} .pz-pv-reel span{font-size:4.2cqw; line-height:1.2;} .pz-pv-poll{position:absolute; left:12%; right:12%; bottom:19%; background:#fff; color:#111; border-radius:3cqw; padding:2.6cqw; text-align:center;} .pz-pv-poll span{display:block; font-weight:700; font-size:4.8cqw; line-height:1.2; margin-bottom:1.6cqw;} .pz-pv-poll i{display:block; font-style:normal; background:#ECE9E2; border-radius:1.8cqw; padding:1.3cqw; font-size:4.4cqw; margin-top:1.2cqw;} .pz-pv.story .z2{height:14%;}
+.pz-fig{fill:none; stroke:currentColor; stroke-width:5; stroke-linecap:round; stroke-linejoin:round;} .pz-fig .sol{stroke-width:1.5; opacity:.4;} .pz-fig .cap{fill:currentColor; stroke:none;} .pz-fig .br{stroke:#F7A36F;} .pz-fig .sp{opacity:.45;} .pz-fig .db{fill:#F26B1F; stroke:none;} .pz-fig .rope{stroke:#F26B1F; stroke-width:2;} .pz-fig .tel{fill:#F26B1F; stroke:none;} .pz-fig .raza{stroke:#F26B1F; stroke-width:1.5; stroke-dasharray:3 4; opacity:.8;} .pz-fig .farf{stroke-width:3;} .pz-fig .mancare{fill:#4CC38A; stroke:none;}
+/* filmarea: un cadru pe ecran */
+.pz-fm{position:fixed; inset:0; z-index:99; background:#0D0D0C; display:flex; flex-direction:column; padding:calc(8px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));} .pz-fm-s{display:flex; align-items:center; gap:12px; font-size:15px; color:var(--d);} .pz-fm-p{flex:1; display:flex; gap:4px;} .pz-fm-p i{flex:1; height:5px; border-radius:3px; background:rgba(237,234,228,.18);} .pz-fm-p .f{background:var(--ok);} .pz-fm-p .a{background:var(--o);}
+.pz-fm-c{flex:1; overflow-y:auto; max-width:620px; width:100%; margin:0 auto; padding:6px 0 12px;} .pz-fm-v{height:min(30vh,250px); background:var(--p); border-radius:16px; display:flex; justify-content:center; padding:8px; margin-bottom:14px;} .pz-fm-v svg{height:100%; width:100%;} .pz-fm-c h1{font-size:33px;} .pz-fm-c .ce{font-size:18px; color:var(--d); margin-top:8px;}
+.pz-fm-i{display:grid; grid-template-columns:68px 1.3fr 1fr; gap:12px; margin:14px 0 4px; font-size:16px; font-weight:600; line-height:1.3;} .pz-fm-i small{font-weight:400;} .pz-fm-t{background:var(--p); border-radius:12px; padding:12px 14px; margin-top:14px;} .pz-fm-t p{font-size:17px; font-weight:600; margin-top:4px;} .pz-fm-j{max-width:620px; width:100%; margin:0 auto;} .pz-fm-j .pri{min-height:62px; font-size:20px;}
+.pz-tele p{font-size:38px; line-height:1.18; font-weight:600; padding:14px 0; color:var(--m); cursor:pointer; text-wrap:pretty;} .pz-tele p.on{color:#fff;}
+@media(max-width:359px){.pz-2{grid-template-columns:120px 1fr;} .pz-big .t{font-size:33px;}}
+@media(min-width:900px){.pz-2{grid-template-columns:230px 1fr;}}
+body.pz-lock #toast-root{bottom:auto !important; top:calc(6px + env(safe-area-inset-top,0px));}
+.pz-cap .scurt{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;}
+.pz-mini{margin-top:0; border-top:0;} .pz-mini p{padding:7px 0;} .pz-mini .pz-lk{padding:0; font-size:14.5px;} .pz-cadre .pz-c{padding:5px 8px;}
+.pz-up .cx-up-in{position:absolute; width:1px; height:1px; opacity:0; padding:0;} .pz-up{min-height:0 !important; padding:0 !important;} .pz-up .cx-up{position:relative;}
+.pz-up.cx{padding-bottom:0 !important; margin-bottom:10px;} .pz-fh{align-items:flex-start;} .pz-fh .pz-tag,.pz-fh span.g{line-height:44px;} .pz-fh h1{padding-top:6px;}
+.pz-lista li .pz-tag{align-self:flex-start;} .pz-lista li .pz-tag::before{top:10px;}
+.pz-num{width:100%; border-collapse:collapse; margin:4px 0 8px; font-size:14.5px;} .pz-num th{font-weight:500; color:var(--m); text-align:right; padding:6px 0;} .pz-num td{padding:8px 0; border-top:1px solid var(--l);} .pz-num td+td{text-align:right; width:72px; font-variant-numeric:tabular-nums; font-weight:600;} .pz-zcap em.concediu{color:var(--ok);}
+.pz-num .rau td{color:var(--b);}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v83</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v91</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2293,7 +2362,7 @@ body.ap-fu-on #toast-root{top:calc(12px + env(safe-area-inset-top, 0px)); bottom
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v83</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v91</p>
       </div>
     </div>
   </aside>
@@ -3040,7 +3109,8 @@ function escapeAttr(str){ return escapeHtml(str).replace(/\n/g,'&#10;'); }
 function normalize(str){ return String(str||'').toLowerCase(); }
 function toast(msg, tone){
   const root = document.getElementById('toast-root');
-  Array.prototype.forEach.call(root.querySelectorAll('.toast'), t => { if (t.textContent === String(msg)) t.remove(); });
+  const unul = typeof prMode === 'function' && cxSafe(() => prMode() !== 'vechi', false);   // v91: un singur mesaj pe ecran
+  Array.prototype.forEach.call(root.querySelectorAll('.toast'), t => { if (unul && !t.querySelector('button') || t.textContent === String(msg)) t.remove(); });
   const el = document.createElement('div');
   el.className = 'animate-fade toast' + (tone === 'error' ? ' error' : '');
   el.textContent = msg;
@@ -5405,6 +5475,8 @@ function cyclePostStatus(id){
 function setPostStatus(id, status){
   const post = state.calendar.posts.find(p => p.id === id);
   if (!post || POST_STATUSES.indexOf(status) < 0 || post.status === status) return;
+  // v91: un Reel nu trece de „De filmat” fără cadre video reale, din nicio parte a aplicației
+  if (post.pf && post.pf !== 'carusel' && status !== 'idee' && !cxSafe(() => prVideoOk(post), true)) { toast('Reel-ul are nevoie de cadre video reale. Pozele nu trec.', 'error'); return; }
   pushUndo();
   const first = status === 'postat' && !post.postedAt;
   post.status = status;
@@ -7052,7 +7124,7 @@ function renderNav(){
     items.map((item, i) => {
       const active = item.id === activeTab;
       let badge = '';
-      if (item.id === 'checklist') badge = '<span class="nav-badge tabular '+(active?'muted':'mute3')+'">'+stats.pct+'%</span>';
+      if (item.id === 'checklist' && prMode() === 'vechi') badge = '<span class="nav-badge tabular '+(active?'muted':'mute3')+'">'+stats.pct+'%</span>';
       if (item.id === 'crm' && urgent > 0) badge = '<span class="nav-badge-alert">'+urgent+'</span>';
       if (item.id === 'calendar') { const cxn = cxPasiCount(); if (cxn) badge = '<span class="nav-badge-cx">'+cxn+'</span>'; }
       const hotkey = HOTKEYS[item.id];
@@ -7082,14 +7154,16 @@ function renderTopbar(){
   const stats = computeChecklistStats();
   const urgent = computeUrgentLeads().length;
   document.getElementById('topbar-badges').innerHTML =
-    '<span class="badge">Azi: <strong style="color:var(--text); font-weight:600;">'+stats.pct+'%</strong></span>' +
+    (prMode() !== 'vechi' ? '' : '<span class="badge">Azi: <strong style="color:var(--text); font-weight:600;">'+stats.pct+'%</strong></span>') +
     (urgent > 0 ? '<button data-action="goto-urgent-leads" class="badge badge-danger" style="cursor:pointer; border:none;">'+urgent+(urgent===1?' urgență':' urgențe')+'</button>' : '');
   const undoBtn = document.getElementById('btn-undo');
   const redoBtn = document.getElementById('btn-redo');
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (redoBtn) redoBtn.disabled = redoStack.length === 0;
 }
+function renderVenit(){ renderDashboard0(); appFoldCards('dash', 'ap-foldme'); const c = document.getElementById('content'); [...c.querySelectorAll('p.h2')].forEach(h => { if (/De făcut azi/.test(h.textContent)) { const k = h.closest('.card'); if (k) k.remove(); } }); }
 function render(){
+  document.body.classList.remove('pz-on'); cxSafe(prMeniu, 0);
   renderNav();
   renderTopbar();
   renderDataLoadBanner();
@@ -7106,6 +7180,8 @@ function render(){
   else if (activeTab === 'library') renderLibrary();
   else if (activeTab === 'testimonials') renderTestimonials();
   else if (activeTab === 'flow') renderFlow();
+  else if (activeTab === 'venit') { if (prMode() === 'vechi') { activeTab = 'dashboard'; renderDashboard(); } else renderVenit(); }
+  if (prSheet || prFilm) cxSafe(prRoot, 0);
 }
 function renderDataLoadBanner(){
   const el = document.getElementById('data-load-banner');
@@ -7298,7 +7374,7 @@ function moreMenuOverlayHtml(){
   const urgent = computeUrgentLeads().length;
   const tiles = getOrderedNavFlat().map(item => {
     let sub = '';
-    if (item.id === 'checklist') sub = stats.done + '/' + stats.total + ' azi';
+    if (item.id === 'checklist' && prMode() === 'vechi') sub = stats.done + '/' + stats.total + ' azi';
     else if (item.id === 'crm' && urgent > 0) sub = urgent + (urgent === 1 ? ' follow-up azi' : ' follow-up-uri azi');
     else if (item.id === 'calendar') { const cxn = cxPasiCount(); if (cxn) sub = cxn + (cxn === 1 ? ' pas azi' : ' pași azi'); }
     return '<button data-action="more-goto" data-tab="'+item.id+'" class="more-tile'+(item.id===activeTab?' active':'')+'">' +
@@ -7447,7 +7523,7 @@ function renderProgress0(){
     '</div>' +
   '</div>';
 }
-function renderDashboard(){ renderDashboard0(); appFoldCards('dash', 'ap-foldme'); if (typeof cxDashAziMount === 'function') cxSafe(cxDashAziMount, 0); }
+function renderDashboard(){ { const M = prMode(); if (M === 'nou') { prAzi(); return; } if (M === 'oferta') { prOferta(); return; } } renderDashboard0(); appFoldCards('dash', 'ap-foldme'); if (typeof cxDashAziMount === 'function') cxSafe(cxDashAziMount, 0); }
 function renderDashboard0(){
   const g = computeGoalStats();
   const cs = computeChecklistStats();
@@ -8568,7 +8644,7 @@ function cxEnsure(p){
   if (f === 'broll') {
     if (!p.broll || typeof p.broll !== 'object') p.broll = {};
     const b = p.broll;
-    b.dur = [6,7,8,9,10,12,15].indexOf(Number(b.dur)) >= 0 ? Number(b.dur) : 8;
+    b.dur = p.pf && Number(b.dur) > 0 ? Math.min(60, Number(b.dur)) : [6,7,8,9,10,12,15].indexOf(Number(b.dur)) >= 0 ? Number(b.dur) : 8;
     if (!Array.isArray(b.clips) || !b.clips.length) b.clips = [{ name: '' }, { name: '' }];
     if (!Array.isArray(b.texts) || !b.texts.length) b.texts = [{ t: p.hook || '', from: 0, to: b.dur / 2, pos: 'top', st: 'w' }, { t: '', from: b.dur / 2, to: b.dur, pos: 'top', st: 'w' }];
     b.texts.forEach(x => { x.from = Math.max(0, Math.min(b.dur, Number(x.from) || 0)); x.to = Math.max(x.from + 0.5, Math.min(b.dur, Number(x.to) || b.dur)); x.pos = x.pos || 'top'; x.st = x.st || 'w'; });
@@ -8750,6 +8826,8 @@ function cxNavMoreSheetHtml(){
 
 /* ---------- randarea principală ---------- */
 function renderStudio(){
+  { const M = prMode(); if (M === 'oferta') { prOferta(); cxRenderRoot(); document.body.classList.remove('cx-tab'); return; }
+    if (M === 'nou' && ['azi', 'plan', 'filmare'].indexOf(cxView) >= 0) { cxView = 'azi'; cxSafe(cxMotorLoop, 0); prSapt(); cxRenderRoot(); document.body.classList.remove('cx-tab'); return; } }
   document.body.classList.add('cx-tab');
   cxStore();
   cxFetchRemoteFeed();
@@ -8775,7 +8853,8 @@ function renderStudio(){
   renderStudio._view = cxView; renderStudio._tab = activeTab;
   el.innerHTML = '<div class="cx">' +
     '<h1 class="cx-sr">Conținut</h1>' +
-    '<nav class="cx-nav" aria-label="Secțiunile de conținut">' + nav.filter(n => !n[3]).map(n =>
+    (prOn() ? '<div class="pz" style="margin:0 0 10px; max-width:none;"><button type="button" class="pz-b" data-pr="sapt">Înapoi la săptămână</button></div>' : '') +
+    '<nav class="cx-nav" aria-label="Secțiunile de conținut"'+(prOn() ? ' hidden style="display:none"' : '')+'>' + nav.filter(n => !n[3]).map(n =>
       '<button type="button" data-action="cx-view" data-view="'+n[0]+'" class="'+(cxView === n[0] ? 'on' : '')+'"'+(cxView === n[0] ? ' aria-current="page"' : '')+'>'+n[1]+(n[2] ? '<span class="badge">'+n[2]+'</span>' : '')+'</button>').join('') +
       cxNavMoreBtn(nav) +
     '</nav>' + body + '</div>';
@@ -12011,6 +12090,11 @@ function cxFisaFromPost(p, realCues){
     fisa.clipuri = b.clips.map((c, i) => ({ i: i, nume: c.name || '', ref: c.ref || '', fisier: c.file || '', de_la: cxR1m(rg[i].from), pana_la: cxR1m(rg[i].to) }));
     fisa.texte = b.texts.filter(x => String(x.t || '').trim()).map(x => ({ t: x.t, de_la: cxR1m(x.from), pana_la: cxR1m(x.to), pozitie: POS[x.pos] || 'sus', stil: ST[x.st] || 'alb' }));
     if (fisa.texte[0]) fisa.coperta = { text: fisa.texte[0].t, secunda: Math.min(0.5, fisa.texte[0].pana_la) };
+    if (p.pf && prCadre(p).length === fisa.clipuri.length) {   // v91: fiecare cadru își ține durata din fișă, textul stă mic, sus, în zona sigură
+      let t0 = 0; prCadre(p).forEach((c, i) => { const s = Number(c.sec) || 4; fisa.clipuri[i].de_la = t0; fisa.clipuri[i].pana_la = t0 + s; fisa.clipuri[i].unghi = c.un; t0 += s; }); fisa.durata = t0; fisa.doar_video = true;
+      fisa.nota = 'Doar cadre video reale, fără poze. Text mic, sus, în zona sigură; jos și în dreapta rămâne liber.';
+      if (p.fisa.coperta) fisa.coperta = { text: p.fisa.coperta.text, cadru: p.fisa.coperta.cadru, secunda: 0.5 };
+    }
   } else if (f === 'voiceover' && p.vo) {
     const cues = realCues || cxEstimatedCues(p), n = cues.length;
     fisa.durata = n ? cxR1m(cues[n - 1].to + 0.4) : 0;
@@ -12066,7 +12150,7 @@ function cxPubFromPost(p){
 const CX_STIL = {
   nume: 'Hook, păstrare, răsplată (după Alex Hormozi), pe vocea lui Adrian',
   reguli: [
-    'HOOK (prima secundă, primul slide, primul text pe ecran): spui cui îi vorbești prin situația lui (bărbat 30+, birou, ture, copii) și promiți un rezultat concret, cu o cifră sau un termen, sau contrazici o credință pe care o are. Maximum 8 cuvinte.',
+    'HOOK (prima secundă, primul slide, primul text pe ecran): spui cui îi vorbești prin situația lui (bărbat 30+, birou, program încărcat, copii) și promiți un rezultat concret, cu o cifră sau un termen, sau contrazici o credință pe care o are. Maximum 8 cuvinte.',
     'PĂSTRARE: fiecare frază sau slide deschide următorul (un „dar”, o cifră neexplicată, pasul următor). Liste numerotate și pași, nu paragrafe. Zero introduceri, zero „în postarea de azi”.',
     'RĂSPLATĂ: livrezi exact ce ai promis în hook, complet, ca omul să poată aplica azi fără să-ți scrie. Pasul de făcut e unul singur și foarte concret.',
     'DAI TOT GRATIS, VINZI IMPLEMENTAREA: nu păstrezi „secretul” pentru client. CTA-ul oferă ajutor la aplicare (ghidul din ManyChat sau Audit Rapid), nu informația lipsă.',
@@ -12697,7 +12781,7 @@ function cxUpBlockHtml(p, job){
 function cxB64OfFile(file){
   return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(new Error('Nu am putut citi clipul.')); fr.readAsDataURL(file); });
 }
-function cxUpRe(){ cxRenderRoot(); cxSafe(() => cxMotorRerender(), null); }
+function cxUpRe(){ cxSafe(() => { if (prSheet) prRoot(); }, 0); cxRenderRoot(); cxSafe(() => cxMotorRerender(), null); }
 async function cxUpFiles(postId, files){
   const p = cxPost(postId); if (!p || !files || !files.length) return;
   if (!cxMotorReady()) { toast('Leagă întâi motorul pe acest dispozitiv: Claude → Motor.', 'error'); return; }
@@ -13382,7 +13466,7 @@ function cxSyncApply(remote, sha){
 function cxSyncSummary(d){
   d = d || {};
   const ideas = Object.values((d.content && d.content.ideas) || {}).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
-  return { leads: Array.isArray(d.leads) ? d.leads.length : 0, posts: (d.calendar && Array.isArray(d.calendar.posts)) ? d.calendar.posts.length : 0, ideas: ideas, testim: Array.isArray(d.testimonials) ? d.testimonials.length : 0 };
+  return { leads: Array.isArray(d.leads) ? d.leads.length : 0, posts: ((d.calendar && Array.isArray(d.calendar.posts)) ? d.calendar.posts.length : 0) + ((((d.calendar || {}).studio || {}).prod || {}).banca || []).length, ideas: ideas, testim: Array.isArray(d.testimonials) ? d.testimonials.length : 0 };
 }
 function cxSyncRerender(){
   try {
@@ -15074,7 +15158,7 @@ function cxNext0(p){
 /* starea mare (Idee, Clipuri, Editat, Postat) urmează singură pașii făcuți: doar înainte și o singură dată per prag,
    ca să rămână cum ai pus-o dacă o dai tu înapoi */
 function cxAutoStatus(p){
-  if (!p || cxSi(p) >= 3) return false;
+  if (!p || p.pf || cxSi(p) >= 3) return false;
   const f = cxFmt(p), si = cxSi(p);
   let target = si, key = '';
   if (f === 'broll' && si < 1) {
@@ -15577,6 +15661,7 @@ function cxDashPostRow(p){
 }
 /* câți pași te așteaptă azi (fără restanțele vechi, ca numărul să nu sperie) */
 function cxPasiCount(){
+  if (prMode() !== 'vechi') return 0;   // v91: fără cifre roșii în meniu
   try {
     const rows = cxPasiList(), ids = new Set(rows.map(x => x.p.id));
     const other = cxMotor().jobs.filter(j => (j.stare === 'de-aprobat' || (j.stare === 'eroare' && !cxJobSuperseded(j))) && !(j.postId && ids.has(j.postId))).length;
@@ -16957,6 +17042,7 @@ function cxNotifStep(x){
   return { id: p.id, t: cxClip(cxTitle(p), 60), p: n.label, m: cxStepMin(p, n) || 0, f: cxFmt(p), tarziu: !!x.late };
 }
 function cxNotifState(){
+  if (prMode() === 'nou') return prNotif();
   const t = todayISO(), zile = {};
   const pasi = cxPasiList().filter(x => x.n.tone !== 'wait');
   const laClaude = cxPasiList().filter(x => x.n.tone === 'wait').length;
@@ -16994,7 +17080,7 @@ function cxAziState(){
   const st = cxNotifState(), zile = {};
   Object.keys(st.zile).forEach(d => { const z = st.zile[d]; zile[d] = { n: z.postari, ok: z.postate, pasi: z.pasi.slice(0, 8).map(x => ({ t: x.t, p: x.p, f: x.f || '', m: x.m || 0, late: !!x.tarziu })) }; });
   // v82: pasul următor din ritmul săptămânii și cele 4 etape, pentru widget
-  const n = cxSafe(cxRitmNext, null), S = cxSafe(cxRitmStages, null);
+  const nou = prMode() === 'nou', n = nou ? cxSafe(() => { const x = prPasiPub()[0]; return x && { t: x.t, s: x.s, st: 'prod', m: x.m }; }, null) : cxSafe(cxRitmNext, null), S = nou ? null : cxSafe(cxRitmStages, null);
   const et = S ? ['plan', 'claude', 'prod', 'post'].map(k => ({ k: k, d: S[k].done, n: S[k].total, ok: !!(S[k].ok && S[k].total) })) : [];
   return { v: 1, serie: st.serie, facutAzi: !!st.facutAzi, laClaude: st.laClaude, pas: n ? { t: n.t, s: String(n.s || '').slice(0, 140), st: n.st, m: n.m || 0 } : null, etape: et, zile: zile };
 }
@@ -17412,7 +17498,7 @@ function cxLossCardHtml(it, cur){
 }
 function cxLossCheck(host){
   { const o = host.querySelector('.cx-dash-loss'); if (o) o.remove(); }
-  const cur = { posts: (state.calendar.posts || []).length, leads: (state.leads || []).length };
+  const cur = { posts: (state.calendar.posts || []).length + (prPeek().banca || []).length, leads: (state.leads || []).length };
   const ign = cxStore().lossOk || '', show = h => { if (!h || h.id === ign || host.querySelector('.cx-dash-loss')) return; host.insertAdjacentHTML('afterbegin', cxLossCardHtml(h, cur)); };
   const pick = list => (list || []).filter(x => x && x.sum && x.zi >= isoAddDays(todayISO(), -7) && (x.sum.posts >= cur.posts * 1.5 + 5 || x.sum.leads >= cur.leads * 1.5 + 5)).sort((a, b) => (a.at < b.at ? 1 : -1))[0] || null;
   if (Date.now() - cxLossAt < 60000) { show(cxLossHit && pick([cxLossHit])); return; }
@@ -18353,7 +18439,7 @@ const CX_TIPS = {
   'open-lead-menu': 'Restul acțiunilor pentru lead: onboarding, outreach, plăți, fișa clientului, taguri, duplică, arhivează, șterge.',
   'cl-edit-toggle': 'Arată sau ascunde creioanele, coșurile și câmpurile de adăugat sarcini.',
   'res-edit-toggle': 'Arată sau ascunde editarea șabloanelor și a categoriilor.',
-  'ap-call': 'Cronometrul apelului: devine galben la 35 de minute și roșu la 45.',
+  'ap-call': 'Cronometrul apelului: devine galben la 22 de minute și roșu la 30.',
   'ap-leads-csv': 'Descarcă toți leadurii într-un fișier pe care îl deschizi în Excel sau Google Sheets.',
   'ap-leads-import': 'Adaugi leaduri dintr-un fișier CSV (Excel, Google Sheets). Cei care există deja se sar.',
   'ap-clients-quiet': 'Deschide CRM-ul cu clienții tăi, ca să le scrii (check-in).',
@@ -19627,13 +19713,13 @@ function appToastFn(msg, btns, ms){
   root.appendChild(el);
   setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, ms || 20000);
 }
-/* Sales Call Desk: cronometrul apelului (Audit Rapid durează 30–45 de minute) */
+/* Sales Call Desk: cronometrul apelului (Audit Rapid durează 30 de minute, pe Google Meet) */
 let appCall = null;            // { t0: ms } cât merge cronometrul
 function appCallFmt(ms){ const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function appCallHtml(){
   if (!appCall) return '<button type="button" data-action="ap-call" class="btn btn-sm">'+icon('clock','icon-sm')+'Pornește cronometrul</button>';
   const m = (Date.now() - appCall.t0) / 60000;
-  return '<span class="ap-call'+(m >= 45 ? ' late' : m >= 35 ? ' near' : '')+'" aria-live="off"><span id="ap-call-t">'+appCallFmt(Date.now() - appCall.t0)+'</span><span class="text-xs mute3">'+(m >= 45 ? 'trecut de 45 min' : m >= 35 ? 'spre final: propune oferta' : 'din 30–45 min')+'</span></span><button type="button" data-action="ap-call" class="btn btn-sm">Oprește</button>';
+  return '<span class="ap-call'+(m >= 30 ? ' late' : m >= 22 ? ' near' : '')+'" aria-live="off"><span id="ap-call-t">'+appCallFmt(Date.now() - appCall.t0)+'</span><span class="text-xs mute3">'+(m >= 30 ? 'trecut de 30 min' : m >= 22 ? 'spre final: propune oferta' : 'din 30 min')+'</span></span><button type="button" data-action="ap-call" class="btn btn-sm">Oprește</button>';
 }
 function appCallDecor(){
   const c = document.getElementById('content'); if (!c) return;
@@ -20061,7 +20147,7 @@ function appGcalLink(l){
 }
 function appGcalUrl(l){
   const d = l.followup.replace(/-/g, ''), e = isoAddDays(l.followup, 1).replace(/-/g, '');
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Audit Rapid · ' + l.name) + '&dates=' + d + '/' + e + '&details=' + encodeURIComponent('Zoom, 30–45 de minute.' + (l.mainObjection ? ' Obiecția din fișă: ' + l.mainObjection + '.' : ''));
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Audit Rapid · ' + l.name) + '&dates=' + d + '/' + e + '&details=' + encodeURIComponent('Google Meet, 30 de minute.' + (l.mainObjection ? ' Obiecția din fișă: ' + l.mainObjection + '.' : ''));
 }
 /* v48 — închiderea din Sales Call Desk: valoarea pachetului pe loc, apoi plățile */
 let appQdClosing = false;
@@ -20601,8 +20687,8 @@ const FL_SEED = [
     steps: ['Deschidere scurtă și naturală, apoi ceri voie să pui câteva întrebări.', 'Calificare: ce vrea să schimbe și de ce acum.', 'Ce a încercat până acum și de ce nu a mers.', 'Ce îl costă dacă nu face nimic în următoarele luni.', 'O dovadă mică, apoi propui Auditul Rapid.', 'Vârsta, greutatea și înălțimea le ceri doar după ce ziua și ora apelului sunt stabilite.'],
     done: 'Omul are apel programat sau un follow-up în CRM.',
     tips: ['Dacă e nevoie de mai multă încredere: un mesaj vocal.', 'Nu sări direct la apel: întâi afli dacă se potrivește.', 'Fraze scurte, câte una pe mesaj. Fiecare întrebare se termină cu semnul întrebării.'] },
-  { id: 'audit', name: 'Audit Rapid', who: 'Adrian', goal: 'Apel de 30–45 de minute pe Zoom, după metoda CLOSER, care se termină cu o decizie.', counter: 'calls', link: 'quickdesk',
-    tools: ['Zoom', 'Copilot Audit Rapid', 'Prezentarea din Canva', 'Scripturile de apel', 'Stripe'],
+  { id: 'audit', name: 'Audit Rapid', who: 'Adrian', goal: 'Apel de 30 de minute pe Google Meet, după metoda CLOSER, care se termină cu o decizie.', counter: 'calls', link: 'quickdesk',
+    tools: ['Google Meet', 'Copilot Audit Rapid', 'Prezentarea din Canva', 'Scripturile de apel', 'Stripe'],
     steps: ['Cu o oră înainte, citește fișa omului din CRM.', 'Deschide Copilotul și scriptul potrivit: slăbit sau masă musculară.', 'Ține apelul după CLOSER, cu prezentarea din Canva.', 'La final: o decizie clară. Dacă spune da, plata prin Stripe.', 'Notează în CRM rezultatul și obiecția principală.'],
     done: 'Apelul are un rezultat în CRM: client, follow-up sau nu se potrivește.',
     tips: ['Dacă omul are o problemă medicală: îi spui să vorbească întâi cu medicul.'] },
@@ -20795,6 +20881,971 @@ function flClick(action, el, e){
       switchTab(tab); return;
     }
   }
+}
+
+/* =========================================================
+   PRODUCȚIE · date de pornire (v91)
+   Doar conținut public: exerciții, antrenamente, liste cu cifre, subiecte de vorbit.
+   Rețetele și programul zilelor NU stau în cod: vin din datele tale sincronizate.
+========================================================= */
+const PR_PF = {
+  antrenament: { l: 'Antrenament acasă', s: 'Antrenament', c: '#F4B740', fmt: 'broll' },
+  reteta:      { l: 'Rețetă',            s: 'Rețetă',      c: '#4CC38A', fmt: 'broll' },
+  lista:       { l: 'Listă cu cifre',    s: 'Listă',       c: '#7FB2D9', fmt: 'broll' },
+  vorbit:      { l: 'Vorbit scurt',      s: 'Vorbit',      c: '#A78BFA', fmt: 'talkinghead' },
+  carusel:     { l: 'Carusel',           s: 'Carusel',     c: '#E8E1D3', fmt: 'carusel' },
+};
+const PR_ORD = ['antrenament', 'reteta', 'lista', 'vorbit', 'carusel'];
+const PR_TPL = ['antrenament', 'lista', 'reteta', 'antrenament'];
+const PR_ST = [
+  { k: 'film',   l: 'De filmat' },
+  { k: 'montaj', l: 'De montat' },
+  { k: 'aprob',  l: 'De aprobat' },
+  { k: 'prog',   l: 'Programat 18:17' },
+  { k: 'postat', l: 'Postat' },
+  { k: 'story',  l: 'Story făcut' },
+  { k: 'mc',     l: 'ManyChat legat' },
+];
+const PR_ZI = {
+  job:      { l: 'Job',      max: 30, t: 'Cel mult 30 de minute' },
+  liber:    { l: 'Liber',    max: 90, t: 'O sesiune de producție, cel mult 90 de minute' },
+  valet:    { l: 'Valet',    max: 15, t: 'Cel mult 15 minute' },
+  concediu: { l: 'Concediu', max: 60, t: 'O filmare pe zi, cel mult 60 de minute' },
+};
+const PR_MOTIVE = ['poze statice', 'prea plin', 'text prea mare', 'slab', 'nu sunt mesele mele', 'prea mult vorbit'];
+
+/* figurile: articulațiile în două poziții (h cap, s umăr, p șold, k genunchi, f picior, e cot, m mână) pe o scenă de 120×100 */
+const PR_STA = { h: [60, 18], s: [60, 30], p: [60, 55], k: [60, 73], f: [60, 91], e: [60, 43], m: [61, 56] };
+const PR_EX = {
+  genuflexiuni: { c: 'Călcâiele rămân jos', n: 'Genuflexiuni cu ganterele la umeri', s: 'Genuflexiuni', ech: 'gantere', un: 'din lateral', d: 'Cobori până coapsele ajung aproape paralele cu podeaua. Călcâiele rămân jos.', db: 1,
+    a: { ...PR_STA, e: [68, 41], m: [67, 29] }, b: { h: [66, 38], s: [62, 49], p: [45, 70], k: [70, 70], f: [60, 91], e: [71, 59], m: [70, 47] } },
+  goblet: { c: 'Gantera lipită de piept', n: 'Genuflexiuni cu o ganteră la piept', s: 'Genuflexiuni, o ganteră', ech: 'o ganteră', un: 'din lateral', d: 'Ții gantera lipită de piept cu ambele mâini. Cobori lent, urci tare.', db: 1,
+    a: { ...PR_STA, e: [66, 45], m: [70, 36] }, b: { h: [66, 38], s: [62, 49], p: [45, 70], k: [70, 70], f: [60, 91], e: [69, 62], m: [73, 53] } },
+  aer: { c: 'Cobori lent, urci tare', n: 'Genuflexiuni fără greutăți', s: 'Genuflexiuni', ech: 'nimic', un: 'din lateral', d: 'Brațele în față pentru echilibru. Cobori lent, urci tare.',
+    a: { ...PR_STA }, b: { h: [66, 38], s: [62, 49], p: [45, 70], k: [70, 70], f: [60, 91], e: [77, 51], m: [91, 50] } },
+  indreptari: { c: 'Șoldul merge în spate', n: 'Îndreptări românești cu gantere', s: 'Îndreptări', ech: 'gantere', un: 'din lateral', d: 'Împingi șoldul în spate, spatele drept, ganterele coboară lipite de picioare.', db: 1,
+    a: { ...PR_STA, m: [64, 57] }, b: { h: [86, 45], s: [75, 50], p: [46, 55], k: [56, 73], f: [58, 91], e: [72, 62], m: [67, 74] } },
+  ramat: { c: 'Coatele trag spre șold', n: 'Ramat aplecat cu gantere', s: 'Ramat aplecat', ech: 'gantere', un: 'din lateral', d: 'Trunchiul aplecat și nemișcat. Tragi coatele spre șold.', db: 1,
+    a: { h: [84, 41], s: [73, 46], p: [46, 56], k: [56, 74], f: [55, 91], e: [73, 59], m: [73, 72] }, b: { h: [84, 41], s: [73, 46], p: [46, 56], k: [56, 74], f: [55, 91], e: [56, 45], m: [62, 58] } },
+  presa: { c: 'Abdomenul strâns', n: 'Împins deasupra capului cu gantere', s: 'Împins deasupra capului', ech: 'gantere', un: 'din față-lateral', d: 'Abdomenul strâns. Împingi până se întind brațele, cobori la nivelul umerilor.', db: 1,
+    a: { ...PR_STA, h: [58, 22], s: [58, 34], p: [58, 57], e: [68, 45], m: [68, 32] }, b: { ...PR_STA, h: [58, 22], s: [58, 34], p: [58, 57], e: [67, 20], m: [66, 6] } },
+  podea: { c: 'Coatele ating ușor podeaua', n: 'Împins de la podea cu gantere', s: 'Împins de la podea', ech: 'gantere', un: 'din lateral, telefonul jos', d: 'Întins pe spate. Coatele ating ușor podeaua, apoi împingi sus.', db: 1,
+    a: { h: [16, 82], s: [27, 87], p: [54, 88], k: [72, 68], f: [80, 91], e: [39, 88], m: [37, 73] }, b: { h: [16, 82], s: [27, 87], p: [54, 88], k: [72, 68], f: [80, 91], e: [29, 72], m: [29, 57] } },
+  curl: { c: 'Fără elan', n: 'Flexii pentru brațe cu gantere', s: 'Flexii pentru brațe', ech: 'gantere', un: 'din lateral', d: 'Coatele stau lângă corp. Urci fără elan, cobori lent.', db: 1,
+    a: { ...PR_STA, m: [62, 57] }, b: { ...PR_STA, e: [61, 44], m: [72, 34] } },
+  flotari: { c: 'Mai ușor: pe genunchi', n: 'Flotări', s: 'Flotări', ech: 'nimic', un: 'din lateral, telefonul jos', d: 'Corpul drept ca o scândură. Mai ușor: cu genunchii pe podea.',
+    a: { h: [94, 50], s: [83, 57], p: [55, 68], k: [35, 78], f: [14, 89], e: [84, 73], m: [84, 91] }, b: { h: [95, 74], s: [84, 79], p: [54, 81], k: [34, 85], f: [14, 89], e: [70, 72], m: [82, 91] } },
+  fandari: { c: 'Pas mare în spate', n: 'Fandări înapoi', s: 'Fandări înapoi', ech: 'nimic', un: 'din lateral', d: 'Faci un pas mare în spate și cobori drept. Schimbi piciorul la fiecare repetare.',
+    a: { ...PR_STA, k2: [60, 73], f2: [60, 91] }, b: { h: [60, 33], s: [60, 45], p: [60, 68], k: [78, 70], f: [78, 91], k2: [52, 87], f2: [34, 89], e: [60, 58], m: [61, 70] } },
+  plansa: { c: 'Respiri normal', n: 'Planșă pe antebrațe', s: 'Planșă', ech: 'nimic', un: 'din lateral, telefonul jos', d: 'Fesierii și abdomenul strânse. Respiri normal, nu lași șoldul să cadă.', hold: 1,
+    a: { h: [94, 63], s: [82, 69], p: [54, 72], k: [34, 80], f: [14, 89], e: [83, 90], m: [97, 90] }, b: { h: [94, 62], s: [82, 68], p: [54, 71], k: [34, 79], f: [14, 89], e: [83, 90], m: [97, 90] } },
+  pod: { c: 'O secundă sus', n: 'Podul pentru fesieri', s: 'Pod pentru fesieri', ech: 'nimic', un: 'din lateral, telefonul jos', d: 'Împingi din călcâie și ții o secundă sus.',
+    a: { h: [16, 83], s: [27, 88], p: [54, 88], k: [73, 68], f: [78, 91], e: [38, 90], m: [50, 91] }, b: { h: [16, 83], s: [27, 88], p: [53, 70], k: [74, 66], f: [78, 91], e: [38, 90], m: [50, 91] } },
+  alpinist: { c: 'Șoldul nu se ridică', n: 'Alpinistul', s: 'Alpinistul', ech: 'nimic', un: 'din lateral, telefonul jos', d: 'Mâinile sub umeri. Aduci genunchii pe rând la piept, fără să ridici șoldul.',
+    a: { h: [94, 50], s: [83, 57], p: [55, 66], k: [35, 77], f: [14, 89], k2: [70, 76], f2: [52, 84], e: [84, 73], m: [84, 91] }, b: { h: [94, 50], s: [83, 57], p: [55, 66], k: [70, 76], f: [52, 84], k2: [35, 77], f2: [14, 89], e: [84, 73], m: [84, 91] } },
+  coarda: { c: 'Din încheieturi, nu din umeri', n: 'Sărituri cu coarda', s: 'Coardă', ech: 'coardă', un: 'din față, tot corpul în cadru', d: 'Sărituri mici, pe vârfuri. Învârți din încheieturi, nu din umeri.', rope: 1,
+    a: { ...PR_STA, e: [66, 45], m: [74, 54] }, b: { h: [60, 11], s: [60, 23], p: [60, 48], k: [62, 65], f: [57, 82], e: [66, 38], m: [74, 47] } },
+};
+/* lucru și pauză în secunde; minutele se calculează: exerciții × (lucru + pauză) × runde */
+const PR_ANT = [
+  { id: 'a9', n: 'Tot corpul acasă, 6 mișcări cu gantere', ex: ['genuflexiuni', 'podea', 'ramat', 'indreptari', 'presa', 'curl'], w: 40, r: 20, x: 3, ech: '2 gantere', kw: 'GHID', h: ['Full body acasă, doar cu gantere: 6 mișcări', '18 minute, 2 gantere, tot corpul', 'Nu mai ajungi la sală? 6 mișcări și ai terminat.'], cap: 'Pentru zilele în care nu mai ajungi la sală.' },
+  { id: 'a11', n: 'Sărit coarda acasă, format scurt', ex: ['coarda'], w: 30, r: 30, x: 10, ech: 'coardă', kw: 'CARDIO', h: ['Sari coarda acasă: scurt, simplu, eficient', '10 minute cu coarda: 30 s sari, 30 s pauză', 'O coardă și 10 minute. Atât îți trebuie.'], cap: 'Nu ai ritm încă? Sari fără coardă primele runde, apoi o iei în mână.',
+    plus: { ce: 'Doar picioarele: sari pe vârfuri, la câțiva centimetri de podea.', un: 'telefonul jos, aproape de picioare', sec: 4, ech: 'coardă', txt: 'Sărituri mici, pe vârfuri' } },
+  { id: 'a10', n: 'Partea superioară și abdomen, 20 de minute', ex: ['podea', 'ramat', 'presa', 'plansa', 'alpinist'], w: 40, r: 20, x: 4, ech: '2 gantere', kw: 'PROTOCOL', h: ['Partea superioară + abdomen, acasă, în 20 de minute', '20 de minute, 2 gantere, fără bancă', 'Piept, spate, umeri și abdomen: 5 mișcări'], cap: 'Fără bancă și fără aparate. Doar două gantere și loc cât un covor.' },
+  { id: 'a1', n: 'Tot corpul cu 2 gantere', ex: ['genuflexiuni', 'presa', 'ramat', 'indreptari'], w: 40, r: 20, x: 4, ech: '2 gantere', kw: 'PROTOCOL' },
+  { id: 'a2', n: 'Acasă, fără nimic', ex: ['aer', 'flotari', 'fandari', 'plansa'], w: 40, r: 20, x: 3, ech: 'greutatea corpului', kw: 'GHID' },
+  { id: 'a3', n: 'Coardă și gantere', ex: ['coarda', 'goblet', 'ramat', 'flotari'], w: 40, r: 20, x: 4, ech: 'coardă și 2 gantere', kw: 'CARDIO' },
+  { id: 'a4', n: 'Picioare cu o singură ganteră', ex: ['goblet', 'indreptari', 'fandari', 'pod'], w: 45, r: 15, x: 4, ech: 'o ganteră sau două', kw: 'PROTOCOL' },
+  { id: 'a5', n: 'Partea de sus cu 2 gantere', ex: ['podea', 'ramat', 'presa', 'curl'], w: 40, r: 20, x: 4, ech: '2 gantere', kw: 'PROTOCOL' },
+  { id: 'a6', h: ['Sari coarda acasă: 10 minute, scurt și simplu', '30 s coardă, 30 s pauză, 30 s planșă. 10 minute.', 'O coardă și 10 minute. Atât îți trebuie.'], n: 'Coardă și planșă', ex: ['coarda', 'plansa'], w: 30, r: 30, x: 5, ech: 'coardă', kw: 'CARDIO' },
+  { id: 'a7', n: 'Abdomen fără abdomene clasice', ex: ['plansa', 'alpinist', 'pod', 'flotari'], w: 30, r: 30, x: 3, ech: 'greutatea corpului', kw: 'MITURI' },
+  { id: 'a8', n: '5 exerciții, 3 runde', ex: ['goblet', 'flotari', 'indreptari', 'ramat', 'alpinist'], w: 40, r: 20, x: 3, ech: '2 gantere', kw: 'PROTOCOL' },
+];
+const PR_LISTE = [
+  { id: 'l1', n: 'Lista de cumpărături pentru 150 g de proteină pe zi', h: ['150 g de proteină pe zi. Lista de cumpărături.', 'Cu 5 alimente ajungi la 150 g de proteină.', 'Atât cumperi pentru 150 g de proteină pe zi.'],
+    r: ['3 ouă + 150 g iaurt grecesc ≈ 33 g', '200 g piept de pui ≈ 45 g', '200 g brânză de vaci ≈ 32 g', '1 conservă de ton ≈ 25 g', 'Pâine, lapte, fasole ≈ 15 g'], fin: 'Salveaz-o pentru magazin', kw: 'GHID', ech: 'sacoșa de la magazin', clip: 'Scoți din sacoșă pe blat, pe rând: ouă, iaurt, pui, brânză de vaci, ton', tag: 'mâncare',
+    q: 'Câtă proteină mănânci pe zi?', a: 'Sub 100 g', b: 'Peste 100 g' },
+  { id: 'l2', n: '5 mese cu cam 40 g de proteină, gata în 10 minute', h: ['5 mese × 40 g de proteină. 10 minute fiecare.', '40 g de proteină în 10 minute. 5 variante.', 'N-ai timp de gătit? 5 mese cu 40 g de proteină.'],
+    r: ['Omletă 4 ouă + 100 g brânză de vaci ≈ 40 g', '250 g brânză de vaci + fructe ≈ 40 g', '400 g skyr + ovăz ≈ 45 g', 'Lipie, 1 ton, 2 ouă fierte ≈ 40 g', '150 g pui gătit + orez ≈ 45 g'], fin: 'Salvează-le', kw: 'PROTOCOL', ech: 'bol sau tigaie', un: 'din mână, de aproape', clip: 'Amesteci în bol sau întorci omleta în tigaie, de aproape', tag: 'bucătărie',
+    q: 'Care intră prima în meniu?', a: 'Omleta', b: 'Lipia cu ton' },
+  { id: 'l3', n: 'Cum arată 500 de calorii', h: ['Cum arată 500 de calorii', '500 de calorii: 100 g de chipsuri sau 1,5 kg de căpșuni.', 'Aceleași 500 de calorii. Doar unele te satură.'],
+    r: ['100 g chipsuri ≈ 530 kcal', '100 g ciocolată cu lapte ≈ 535 kcal', '2 halbe și jumătate de bere ≈ 500 kcal', '300 g piept de pui gătit ≈ 495 kcal', '1,5 kg căpșuni ≈ 480 kcal'], fin: 'Pe care ai alege-o?', kw: 'CALCULATOR', ech: 'bol, farfurie, chipsuri, pui', clip: 'Torni chipsuri în bol, apoi pui lângă ele o farfurie cu pui', tag: 'mâncare',
+    q: 'Ce te satură mai mult?', a: 'Chipsurile', b: 'Puiul' },
+  { id: 'l4', n: 'Cât iei ca să ai 30 g de proteină', h: ['30 g de proteină arată așa', '5 feluri de a lua 30 g de proteină', '30 g de proteină fără prafuri. 5 variante.'],
+    r: ['5 ouă', '200 g brânză de vaci', '130 g piept de pui crud', '120 g linte uscată', '1 conservă mare de ton'], fin: 'Salveaz-o', kw: 'GHID', ech: 'cele 5 alimente', clip: 'Pui pe blat, pe rând, ouă, brânză de vaci, pui, linte, ton', tag: 'mâncare',
+    q: 'Ce alegi pentru 30 g?', a: 'Ouă', b: 'Pui' },
+  { id: 'l5', n: 'Meniul de 140 g de proteină în 4 mese', h: ['140 g de proteină în 4 mese', '4 mese. 140 g de proteină. Atât.', 'Nu mânca toată proteina seara. Împarte-o în 4.'],
+    r: ['Dimineața: 3 ouă + iaurt grecesc ≈ 33 g', 'Prânz: 150 g piept de pui ≈ 35 g', 'Gustare: 200 g brânză de vaci ≈ 32 g', 'Cina: ton + 2 felii de pâine ≈ 31 g', 'Restul: lapte, fasole, pâine'], fin: 'Salvează meniul', kw: 'PROTOCOL', ech: '4 caserole', clip: 'Pui mâncarea în caserole, una lângă alta', tag: 'bucătărie',
+    q: 'Câte mese mănânci pe zi?', a: '2–3', b: '4 sau mai multe' },
+];
+const PR_VORBIT = [
+  { id: 'v1', n: 'O oră de sală e 4% din zi', l: ['O oră de sală înseamnă 4% din ziua ta.', 'Dacă n-o ai, fă 20 de minute acasă: trei exerciții, trei serii.'], big: ['1 oră = 4% din zi', '20 de minute: 3 exerciții × 3 serii'], kw: 'PROTOCOL', q: 'Azi ai 20 de minute?', a: 'Da', b: 'Mâine' },
+  { id: 'v2', n: 'Un kilogram peste noapte nu e grăsime', l: ['Ai un kilogram în plus față de ieri? Nu e grăsime.', 'Un kilogram de grăsime înseamnă cam 7.700 de calorii în plus. Peste noapte crește apa.'], big: ['+1 kg peste noapte?', '1 kg grăsime ≈ 7.700 kcal'], kw: 'MITURI', q: 'Te cântărești zilnic?', a: 'Da', b: 'Rar' },
+  { id: 'v3', n: 'O singură schimbare, 7 zile', l: ['Nu schimba 5 lucruri luni. Schimbă unul, 7 zile.', 'De exemplu: proteină la fiecare masă. Restul rămâne la fel.'], big: ['1 schimbare. 7 zile.', 'Proteină la fiecare masă'], kw: 'GHID', q: 'Cu ce începi?', a: 'Mâncare', b: 'Mișcare' },
+];
+
+/* =========================================================
+   PRODUCȚIE · v91, etapa 1
+   Azi (un singur pas), săptămâna de 4 postări, fișa de filmare, „Începe filmarea”.
+   Tot ce e nou stă în calendar.studio.prod și în câmpuri noi pe postări (pf, fisa, st, film),
+   deci se sincronizează ca restul. Nimic vechi nu se șterge: postările nepostate trec în prod.banca.
+========================================================= */
+let prSheet = null;        // { t: 'fisa'|'zi'|'mutare'|'respinge'|'posteaza'|'banca'|'migrare'|'schimba'|'unelte', ... }
+let prFilm = null;         // { id, i }
+let prWk = 0, prTab = 'sapt', prLater = false, prZone = true, prEdit = null;
+function prP(){
+  const s = cxStore();
+  if (!s.prod || typeof s.prod !== 'object') s.prod = { v: 1 };
+  const P = s.prod;
+  if (!P.zile || typeof P.zile !== 'object') P.zile = {};
+  if (!Array.isArray(P.banca)) P.banca = [];
+  if (!Array.isArray(P.retete)) P.retete = [];
+  if (!Array.isArray(P.resp)) P.resp = [];
+  if (!P.sapt || typeof P.sapt !== 'object') P.sapt = {};
+  if (!P.mc || typeof P.mc !== 'object') P.mc = {};
+  if (!P.stil || typeof P.stil !== 'object') P.stil = {};
+  return P;
+}
+function prPeek(){ const s = state.calendar && state.calendar.studio; return (s && s.prod) || {}; }
+function prPosts(){ return (state.calendar.posts || []); }
+function prVechi(){ return prPosts().filter(p => p && !p.pf && cxSi(p) < 3); }
+/* clasic doar în paginile de test vechi; altfel: sistemul nou, sau oferta de trecere dacă există postări vechi */
+function prMode(){
+  if (typeof window !== 'undefined' && (window.__cxClassic || window.__prVechi)) return 'vechi';
+  if (prPeek().on) return 'nou';
+  if (prVechi().length) return prLater ? 'vechi' : 'oferta';
+  return 'nou';
+}
+function prOn(){ return prMode() === 'nou'; }
+function prSave(){ cxSave(false); cxSafe(() => cxNotifSoon(4000), 0); }
+function prDo(fn){ pushUndo(); fn(); prSave(); prDraw(); }
+function prDraw(){ render(); prRoot(); }
+function prLeg(){ return cxSafe(() => cxSyncOn(), false); }
+/* o copie nelegată nu are voie să creeze carduri */
+function prPoate(){ if (prLeg()) return true; prSheet = { t: 'neconectat' }; prRoot(); return false; }
+
+/* ---------- zilele ---------- */
+function prZi(iso){
+  const z = prPeek().zile && prPeek().zile[iso];
+  const tip = z && PR_ZI[z.tip] ? z.tip : cxSafe(() => cxIsBusy(iso), false) ? 'job' : 'liber';
+  return { tip: tip, sala: !!(z && z.sala), max: z && z.sala && tip === 'liber' ? 60 : PR_ZI[tip].max };
+}
+function prZiSet(iso, f){ const P = prP(); P.zile[iso] = Object.assign({}, P.zile[iso] || {}, f); const lim = isoAddDays(todayISO(), -60); Object.keys(P.zile).forEach(k => { if (k < lim) delete P.zile[k]; }); }
+function prPotFilma(tip){ return tip === 'liber' || tip === 'concediu'; }
+function prFilmMax(iso){ return prZi(iso).tip === 'concediu' ? 1 : 2; }   // în concediu: o singură filmare pe zi
+function prMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function prZiScurt(iso){ const t = todayISO(); if (iso === t) return 'azi'; if (iso === isoAddDays(t, 1)) return 'mâine'; const n = cxDaysBetween(t, iso); return (n > 0 && n < 7 ? cxDayName(iso).toLowerCase() : cxDateShort(iso)); }
+function prCand(iso){ const n = cxDaysBetween(todayISO(), iso); return n > 1 && n < 7 ? prZiScurt(iso) : prPe(iso); }
+function prPe(iso){ const z = prZiScurt(iso); return z === 'azi' || z === 'mâine' ? z : 'pe ' + z; }
+
+/* ---------- starea unei postări ---------- */
+function prReel(p){ return !!p && p.pf !== 'carusel'; }
+function prCadre(p){ return p && p.fisa && Array.isArray(p.fisa.cadre) ? p.fisa.cadre : []; }
+/* Reel-ul e filmat doar dacă toate cadrele cerute sunt video; o poză nu trece niciodată */
+/* video montat de Claude din clipuri reale: contează doar dacă cererea nu s-a oprit pentru cadre lipsă */
+function prMontat(p){ return (cxMotor().jobs || []).some(j => j && j.postId === p.id && j.stare !== 'eroare' && j.stare !== 'anulat' && j.rez && (j.rez.preview_url || j.rez.video_final)); }
+function prVideoOk(p){
+  if (!prReel(p)) return true;
+  if (prMontat(p)) return true;
+  const L = prCadre(p); if (!L.length) return false;
+  if (L.some(c => c.fac === 'poza')) return false;
+  const v = L.filter(c => c.fac === 'video').length;
+  return v >= Math.min(L.length, Math.max(1, Math.ceil(L.length * 0.6))) && L.every(c => c.fac);
+}
+function prStIdx(p){
+  const leg = cxSi(p);
+  let i = PR_ST.findIndex(x => x.k === (p && p.st)); if (i < 0) i = [0, 1, 2, 4][leg];
+  if (leg === 3 && i < 4) i = 4;
+  if (leg < 3 && i > 3) i = 3;
+  if (leg === 2 && i < 2) i = 2;
+  if (leg < 3 && i > 0 && p.pf && !prVideoOk(p)) i = 0;
+  if (i === 0 && p.pf && prReel(p) && prCadre(p).length && prVideoOk(p)) i = prMontat(p) ? 2 : 1;   // toate cadrele bifate: urmează montajul, chiar dacă ai închis aplicația
+  return i;
+}
+function prSt(p){ return PR_ST[prStIdx(p)]; }
+function prStL(p){ const s = prSt(p); return s.k === 'film' && p.pf === 'carusel' ? 'De făcut slide-urile' : s.k === 'prog' && p.pub && p.pub.time ? 'Programat ' + p.pub.time : s.l; }
+function prSetSt(p, k){
+  const i = PR_ST.findIndex(x => x.k === k); if (!p || i < 0) return false;
+  if (i >= 1 && i <= 4 && !prVideoOk(p)) { toast(prCadre(p).some(c => c.fac === 'poza') ? 'Un cadru e poză. Reel-ul are nevoie doar de cadre video.' : 'Mai sunt cadre de filmat. Reel-ul are nevoie de cadre video reale.', 'error'); return false; }
+  if (i >= 3 && prLipsa(p)) { toast('Mai lipsește un răspuns de la tine în fișă.', 'error'); return false; }
+  p.st = k;
+  const leg = ['idee', 'filmat', 'editat', 'editat', 'postat', 'postat', 'postat'][i];
+  if (leg === 'postat' && p.status !== 'postat') { const was = p.st; setPostStatus(p.id, 'postat'); p.st = was; p.postatLa = p.postatLa || new Date().toISOString(); }
+  else if (leg !== 'postat') p.status = leg;
+  return true;
+}
+/* ce mai lipsește de la tine: un singur răspuns o dată */
+function prTexte(p){ const F = p.fisa || {}; return [['hook', p.hook], ['caption', p.caption], ['cta', p.cta]].concat(prCadre(p).map((c, i) => ['cadre.' + i + '.txt', c.txt])).concat((F.rand || []).map((r, i) => ['rand.' + i, r])); }
+function prLipsa(p){ for (const [, t] of prTexte(p)) { const m = /\[ADRIAN:?\s*([^\]]*)\]/i.exec(String(t || '')); if (m) return m[1].trim() || 'detaliul tău'; } return ''; }
+function prLipsaPune(p, val){
+  const are = t => /\[ADRIAN/i.test(t);
+  const fix = t => { t = String(t == null ? '' : t); if (!are(t)) return t; if (val) return t.replace(/\[ADRIAN:?\s*[^\]]*\]/ig, val);
+    return t.split('\n').map(r => are(r) ? r.split(/(?<=[.!?])\s+/).filter(x => !are(x) && x.trim() !== '.').join(' ') : r).filter((r, i, L) => r.trim() || (i && L[i - 1].trim())).join('\n').trim(); };
+  ['hook', 'caption', 'cta', 'idea'].forEach(k => { if (p[k]) p[k] = fix(p[k]); });
+  prCadre(p).forEach(c => { c.txt = fix(c.txt); c.ce = fix(c.ce); });
+  if (p.fisa && p.fisa.rand) p.fisa.rand = p.fisa.rand.map(fix).filter(Boolean);
+  prLegacy(p);
+}
+
+/* ---------- cuvinte-cheie ---------- */
+function prKwDa(k){ return cxSafe(() => cxKwStore()[k], '') || CX_KW_DEFAULTS[k] || 'materialul'; }
+function prCta(k){ return 'Comentează ' + k + ' și îți trimit ' + String(prKwDa(k)).replace(/\.$/, '') + '.'; }
+function prMinT(n){ return cxDe(n, 'minut', 'minute'); }
+const PR_KW_ALT = { antrenament: ['PROTOCOL', 'GHID', 'MITURI', 'CARDIO'], reteta: ['GHID', 'CALCULATOR', 'PROTOCOL', 'MITURI'], lista: ['CALCULATOR', 'GHID', 'PROTOCOL', 'MITURI'], vorbit: ['MITURI', 'PROTOCOL', 'GHID', 'CALCULATOR'] };
+function prKwLiber(vrea, days, pf){
+  const luate = new Set(prPosts().filter(p => p.pf && days.indexOf(p.date) >= 0).map(p => p.fisa && p.fisa.kw).filter(Boolean));
+  if (!luate.has(vrea)) return vrea;
+  return (PR_KW_ALT[pf] || CX_KEYWORDS).find(k => !luate.has(k)) || vrea;
+}
+/* cuvântul e legat acum de altă postare? (planul gratuit: o singură postare pe flux) */
+function prMcOcupat(p){ const k = p.fisa && p.fisa.kw, m = k && prPeek().mc && prPeek().mc[k]; if (!m || m.post === p.id) return ''; const q = cxPost(m.post); return q ? cxTitle(q) : m.t || 'altă postare'; }
+
+/* ---------- fișele, din șabloane ---------- */
+function prMinAnt(a){ return Math.round(a.ex.length * (a.w + a.r) * a.x / 60); }
+function prCad(ce, un, sch, sec, ech, txt, extra){ return Object.assign({ id: uid(), ce: ce, un: un, sch: sch, sec: sec, ech: ech, txt: txt, fac: '' }, extra || {}); }
+function prModel(pf, src){
+  const T = { antrenament: ['Home'], reteta: ['Rețete'], lista: ['Info', 'Tips', 'Comparativ', 'Cumpărături'], vorbit: ['T.Head'] }[pf] || [];
+  const L = (state.links || []).filter(l => l && /^https?:/.test(l.url || '') && (l.tags || []).some(t => T.indexOf(t) >= 0));
+  if (!L.length) return null;
+  let n = 0; String(src || '').split('').forEach(c => { n = (n * 31 + c.charCodeAt(0)) % 9973; });
+  const l = L[n % L.length]; return { url: l.url, embed: l.embedUrl || '' };
+}
+function prFisaAnt(a, kw){
+  const m = prMinAnt(a), g = a.ex.length === 1 ? a.x + ' runde' : a.ex.length + ' exerciții';
+  const hooks = a.h || [prMinT(m) + ' acasă. ' + g + '. ' + a.x + ' runde.', 'Zi plină? ' + prMinT(m) + ', ' + (/gant/.test(a.ech) ? a.ech : a.ech === 'coardă' ? 'o coardă' : 'zero echipament') + '.', g + ' de făcut acasă în ' + prMinT(m) + '.'];
+  const c = [prCad((/gant/.test(a.ech) ? 'Intri în cadru și iei ganterele de jos.' : /coard/.test(a.ech) ? 'Intri în cadru și desfaci coarda.' : 'Intri în cadru și faci prima repetare.') + ' Telefonul stă pe un scaun, la 2–3 metri.', 'din față, tot corpul în cadru', 'fata', 3, a.ech, '{hook}', { rol: 'hook' })];
+  a.ex.forEach((k, i) => { const e = PR_EX[k]; c.push(prCad(e.d, e.un, 'lateral', 5, e.ech, (a.ex.length > 1 ? (i + 1) + '. ' : '') + e.s + ' · ' + a.w + ' s\n' + e.c, { ex: k, nume: e.n, reps: e.hold ? 'ții poziția, filmezi 5 s' : e.rope ? 'filmezi 5 s' : 'faci 3 repetări întregi' })); });
+  if (a.plus) c.push(prCad(a.plus.ce, a.plus.un, 'lateral', a.plus.sec, a.plus.ech, a.plus.txt));
+  c.push(prCad('Lași jos ce ai în mână și te uiți în cameră.', 'din față, de la brâu în sus', 'fata', 3, 'nimic', a.w + ' s lucru · ' + a.r + ' s pauză · ' + a.x + ' runde\nComentează ' + kw, { rol: 'final' }));
+  return { titlu: a.n, hooks: hooks, cadre: c, kw: kw, coperta: { cadru: 1, text: m + ' min · ' + g },
+    rand: a.ex.map(k => PR_EX[k].s).concat([a.w + ' s lucru, ' + a.r + ' s pauză, ' + a.x + ' runde']),
+    cap: [ '{hook}\n\n' + (a.cap ? a.cap + '\n\n' : '') + a.ex.map((k, i) => (a.ex.length > 1 ? (i + 1) + '. ' : '') + PR_EX[k].n + '. ' + PR_EX[k].c + '.').join('\n') + '\n\n' + cxDe(a.w, 'secundă', 'secunde') + ' lucrezi, ' + cxDe(a.r, 'secundă', 'secunde') + ' pauză. ' + a.x + ' runde, ' + prMinT(m) + ' în total.\nAi nevoie de: ' + a.ech + '.' + (/gant/.test(a.ech) ? ' Alege greutatea la care ultimele repetări sunt grele, dar corecte.' : '') + '\n\nSalvează-l pentru o zi plină.\n{cta}',
+      '{hook}\n\nCum îl faci:\n' + a.ex.map(k => '• ' + PR_EX[k].n).join('\n') + '\n\nLucrezi ' + a.w + ' s, te oprești ' + a.r + ' s, repeți ' + a.x + ' runde. Dacă e prea greu, faci doar 2 runde.\n\n{cta}' ],
+    tags: ['#antrenamentacasa', /coard/.test(a.ech) ? '#coarda' : /gant/.test(a.ech) ? '#gantere' : '#faraechipament', '#slabire', '#fitnessromania', '#ivanadrianfit'],
+    story: { txt: prMinT(m) + ', acasă. E tot în Reel.', q: 'Ai ' + prMinT(m) + ' azi?', a: 'Da, îl fac', b: 'Îl salvez' }, pin: 'Tu ce exercițiu ai schimba?' };
+}
+function prPropoz(t){ return String(t || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean); }
+/* din textul rețetei: unde se gătește, cât, ce ai în mână; nimic adăugat */
+function prUnde(t){ t = String(t || '').toLowerCase(); const L = [[/grătar/, 'grătar'], [/cuptor/, 'cuptor'], [/tigaie/, 'tigaie'], [/blender|mixează/, 'blender'], [/oală|fierbe|fiert/, 'oală'], [/microunde/, 'cuptor cu microunde'], [/waf/, 'aparat de vafe'], [/bol|amestecă/, 'bol'], [/lipi/, 'farfurie']].filter(x => x[0].test(t)).map(x => x[1]); return L.slice(0, 2); }
+function prPas1(s){
+  const T = prPropoz(s), cuMin = T.find(x => /\d+\s*(?:[-–]\s*\d+\s*)?(?:de\s+)?min/i.test(x)), u = cuMin ? prUnde(cuMin).filter(x => x !== 'bol' && x !== 'farfurie' && x !== 'blender') : [];
+  if (u.length) { const m = /(\d+(?:\s*[-–]\s*\d+)?)\s*(?:de\s+)?min/i.exec(cuMin)[1].replace(/\s*[-–]\s*/, '–'), n = Number(m.split('–').pop()); const l = u.join(' sau '); return l.charAt(0).toUpperCase() + l.slice(1) + ', ' + m + (n >= 20 ? ' de minute' : n === 1 ? ' minut' : ' minute'); }
+  const cur = y => { y = String(y || '').replace(/[.;]$/, '').replace(/\s*\([^)]*\)/g, '').replace(/^Într-(un|o) [^,]+, /, ''); y = y.split(/, (?=[a-zăâîșț])| până | timp de | folosind | înainte |, apoi | la foc | pentru /)[0].trim(); return y.charAt(0).toUpperCase() + y.slice(1); };
+  const x = T.map(cur).find(y => y.split(/\s+/).length >= 3 && !/^(Consumă|Ia de pe|Scurge|Preîncălze)/.test(y)) || cur(T[0]);
+  return x.length <= 48 ? x : cxClip(x, 46).replace(/…$/, '').replace(/(\s+(și|cu|la|de|într-o?|în|pe|un|o|din|cele|cele două|peste))+$/, '');
+}
+function prScurtIng(x){ return String(x).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(g|ml|kg)\b/g, '$1 $2').trim(); }
+function prNumeIng(x){ return prScurtIng(x).replace(/^[\d.,/½¼]+\s*(g|ml|kg|linguriț[eă]|lingur[iă]|feli[ie]|felii|bucăți|căn[iă]|praf)?\s*(de\s+)?/i, '').replace(/\s+(proaspăt[ăe]?|proaspete|natural|integral[ăe]?|curățat[ăe]?|întreagă).*$/i, '').toLowerCase(); }
+function prFisaRet(r, kw){
+  const min = (r.t1 || 0) + (r.t2 || 0), nm = r.n, ing = r.ing || [];
+  const hooks = [r.p + ' g de proteină în ' + prMinT(min), r.kcal + ' kcal și ' + r.p + ' g de proteină. ' + prMinT(min) + '.', 'Zi plină? Mănânci bine în ' + prMinT(min) + '.'];
+  const S = prPropoz(r.prep), jum = Math.max(1, Math.ceil(S.length / 2)), s1 = S.slice(0, jum).join(' '), s2 = S.slice(jum).join(' ') || 'Amesteci tot și aranjezi în farfurie.';
+  const ec = ing.map(prScurtIng), lung = ec.length > 6, nume = ing.map(prNumeIng).filter(Boolean), toate = nume.length > 1 ? nume.slice(0, -1).join(', ') + ' și ' + nume[nume.length - 1] : nume[0] || 'ingredientele';
+  return { titlu: nm, hooks: hooks, kw: kw, coperta: { cadru: 1, text: r.p + ' g proteină · ' + min + ' min' },
+    cadre: [ prCad(nm + ', gata în farfurie. O întorci încet spre cameră.', 'de sus, foarte aproape', 'sus', 3, 'farfuria finală', '{hook}\n' + nm, { rol: 'hook' }),
+      prCad('Pui pe blat, pe rând: ' + toate + '.', 'de sus', 'sus', 5, 'ingredientele cântărite', (lung ? ec.slice(0, 6) : ec).join('\n'), { rol: 'ing' }),
+      prCad(cxClip(s1, 220), 'din mână, de aproape, doar mâinile', 'mana', 5, prUnde(s1)[0] || 'tocător', '1. ' + prPas1(s1)),
+      prCad(cxClip(s2, 220), 'din mână, de aproape', 'mana', 5, prUnde(s2).join(' sau ') || 'farfurie', '2. ' + prPas1(s2)),
+      prCad('Pui totul în farfurie, așa cum mănânci tu de fapt.', 'de sus', 'sus', 4, 'farfuria ta', r.kcal + ' kcal · ' + r.p + ' g proteină'),
+      prCad('Iei prima gură. Atât.', 'din față, telefonul pe masă', 'fata', 3, 'furculița', 'Salvează rețeta\nComentează ' + kw, { rol: 'final' }) ],
+    rand: ing.concat([r.kcal + ' kcal · ' + r.p + ' g proteină · ' + (r.c || 0) + ' g carbohidrați · ' + (r.g || 0) + ' g grăsimi']),
+    cap: ['{hook}\n\n' + nm + '\n\n' + ing.map(x => '• ' + String(x).replace(/(\d)(g|ml|kg)\b/g, '$1 $2')).join('\n') + '\n\n' + cxClip(r.prep, 700).replace(/(\d)-(\d)/g, '$1–$2') + '\n\n' + r.kcal + ' kcal, ' + r.p + ' g de proteină, ' + (r.c || 0) + ' g carbohidrați, ' + (r.g || 0) + ' g grăsimi.\n\nSalvează rețeta.\n{cta}',
+      nm + ': ' + r.kcal + ' kcal și ' + r.p + ' g de proteină, în ' + prMinT(min) + '.\n\nCe pui:\n' + ing.map(x => '• ' + x).join('\n') + '\n\n{cta}'],
+    tags: ['#retetesanatoase', '#proteina', '#slabire', '#retetefit', '#ivanadrianfit'],
+    story: { txt: r.kcal + ' kcal și ' + r.p + ' g de proteină, în ' + prMinT(min) + '.', q: 'Ai mânca așa ceva?', a: 'Da', b: 'Aș schimba ceva' }, pin: 'Tu cu ce ai mânca-o? Scrie aici garnitura ta.' };
+}
+function prFisaLista(l, kw){
+  return { titlu: l.n, hooks: l.h.slice(), kw: kw, coperta: { cadru: 1, text: cxClip(l.h[0], 48) }, tag: l.tag,
+    cadre: [ prCad(l.clip + '. Merge și un clip video de-al tău, dacă nu l-ai folosit de curând.', l.un || 'de sus, telefonul nemișcat', 'sus', 10, l.ech, '{hook}\n' + l.r.join('\n') + '\nComentează ' + kw, { rol: 'hook', lista: 1 }) ],
+    rand: l.r.slice(), cap: ['{hook}\n\n' + l.r.map(x => '• ' + x).join('\n') + '\n\nValorile sunt aproximative.\n' + l.fin + '.\n{cta}', l.n + ':\n\n' + l.r.map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nValorile sunt aproximative.\n{cta}'].map(t => t.replace('?.', '?')),
+    tags: ['#proteina', '#slabire', '#calorii', '#nutritie', '#ivanadrianfit'], story: { txt: 'Lista întreagă e în Reel.', q: l.q, a: l.a, b: l.b }, pin: 'Scrie aici ce mai adaugi tu pe listă.' };
+}
+function prFisaVorbit(v, kw){
+  const f = v.l.concat([prCta(kw)]);
+  return { titlu: v.n, hooks: [v.l[0], v.big[0], v.n + '.'], kw: kw, coperta: { cadru: 1, text: v.big[0] }, fraze: f,
+    cadre: [ prCad('Spui cele 3 fraze, pe rând. O filmare imperfectă e suficientă.', 'din față, telefonul la nivelul ochilor', 'fata', 30, 'nimic', v.big.concat(['Comentează ' + kw]).join('\n'), { rol: 'hook', tele: 1 }) ],
+    rand: v.big.slice(), cap: ['{hook}\n\n' + v.l.slice(1).join('\n') + '\n\n{cta}', v.l.join(' ') + '\n\n{cta}'], tags: ['#slabire', '#fitnessromania', '#antrenorpersonal', '#ivanadrianfit'],
+    story: { txt: v.big[0], q: v.q, a: v.a, b: v.b }, pin: '' };
+}
+function prSurse(pf){
+  if (pf === 'antrenament') return PR_ANT.map(x => ({ id: x.id, n: x.n, s: prMinAnt(x) + ' min · ' + x.ech, kw: x.kw, x: x, tip: /coard/.test(x.ech) ? 'coarda' : /gant/.test(x.ech) ? 'gantere' : 'corp' }));
+  if (pf === 'reteta') return (prPeek().retete || []).filter(x => !x.incomplet).map(x => ({ id: 'r:' + x.id, n: x.n, s: x.kcal + ' kcal · ' + x.p + ' g proteină · ' + ((x.t1 || 0) + (x.t2 || 0)) + ' min', kw: 'GHID', x: x, bun: x.p >= 20 && (x.t1 || 0) + (x.t2 || 0) <= 20 && (x.ing || []).length <= 6 }));
+  if (pf === 'lista') return PR_LISTE.map(x => ({ id: x.id, n: x.n, s: x.r.length + ' rânduri cu cifre', kw: x.kw, x: x }));
+  if (pf === 'vorbit') return PR_VORBIT.map(x => ({ id: x.id, n: x.n, s: '3 fraze', kw: x.kw, x: x }));
+  return [];
+}
+function prSursa(pf, id){ return prSurse(pf).find(s => s.id === id) || null; }
+/* subiectul următor: nerespins, nefolosit de curând; dacă s-au terminat, cel folosit demult */
+function prAlege(pf, evita){
+  const P = prPeek(), resp = new Set((P.resp || []).map(r => r.src).filter(Boolean)), ult = {};
+  prPosts().concat((P.banca || []).map(b => b.post)).forEach(p => { if (p && p.src && (!ult[p.src] || p.date > ult[p.src])) ult[p.src] = p.date || ''; });
+  let L = prSurse(pf).filter(s => !resp.has(s.id) && !(evita && evita.src && evita.src.has(s.id)));
+  if (pf === 'reteta' && L.some(s => s.bun)) L = L.filter(s => s.bun);
+  if (evita && evita.tip && L.some(s => !evita.tip.has(s.tip))) L = L.filter(s => !evita.tip.has(s.tip));
+  L = L.map((s, i) => ({ s: s, i: i, u: ult[s.id] || '' })).sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.i - b.i));
+  if (pf === 'reteta' && L.length > 1) { const z = L.filter(x => x.u === L[0].u); return z[(cxDaysBetween('2026-01-05', cxWeekStart(0)) / 7 | 0) * 7 % z.length].s; }
+  return L.length ? L[0].s : null;
+}
+function prFisa(pf, s, kw){ const f = { antrenament: prFisaAnt, reteta: prFisaRet, lista: prFisaLista, vorbit: prFisaVorbit }[pf]; const F = f(s.x, kw); F.hi = 0; F.ci = 0; F.model = prModel(pf, s.id); F.v = 1; return F; }
+function prUmple(t, p){ return String(t || '').replace('{hook}', p.hook || '').replace('{cta}', p.cta || ''); }
+/* textele finale și câmpurile vechi (ca montajul, căutarea și rapoartele să meargă mai departe) */
+function prScrie(p){
+  const F = p.fisa; if (!F) return p;
+  if (F.hooks && F.hooks.length) p.hook = F.hooks[F.hi || 0] || F.hooks[0];
+  p.cta = prCta(F.kw); p.idea = F.titlu || p.idea;
+  if (F.cap && F.cap.length && !F.capMan) p.caption = prUmple(F.cap[(F.ci || 0) % F.cap.length], p);
+  if (F.tags) p.hashtags = F.tags.slice(0, 5).join(' ');
+  prLegacy(p); return p;
+}
+function prLegacy(p){
+  const F = p.fisa; if (!F) return;
+  p.format = PR_PF[p.pf] ? PR_PF[p.pf].fmt : p.format;
+  if (p.format === 'broll') {
+    let t = 0; const cl = [], tx = [];
+    prCadre(p).forEach(c => { cl.push({ name: cxClip((c.nume ? c.nume + '. ' : '') + c.ce, 120) }); const s = Number(c.sec) || 4; const x = prUmple(c.txt, p); if (x.trim()) tx.push({ t: x, from: t, to: t + s, pos: 'top', st: 'w' }); t += s; });
+    p.broll = Object.assign({}, p.broll || {}, { dur: Math.min(60, t), clips: cl, texts: tx, checks: (p.broll && p.broll.checks) || {} });
+  } else if (p.format === 'talkinghead') p.body = (F.fraze || []).slice(1, -1).join('\n') || p.body || '';
+}
+function prNou(pf, s, iso, kw){
+  const p = { id: uid(), date: iso, pillar: 'tehnic', stage: 'TOFU', status: 'idee', st: 'film', pf: pf, src: s.id, format: PR_PF[pf].fmt, idea: s.n, creat: new Date().toISOString() };
+  p.fisa = prFisa(pf, s, kw); prScrie(p); cxPubOf(p).time = '18:17'; return p;
+}
+
+/* ---------- săptămâna: 4 postări, puse după zilele tale ---------- */
+function prZilePlan(off){ const t = todayISO(); return cxWeekDays(off).filter(d => d >= t); }
+function prZileFilm(pana){ const t = todayISO(), out = []; for (let d = t; d <= pana; d = isoAddDays(d, 1)) if (prPotFilma(prZi(d).tip) && !(d === t && prMin() > 19 * 60)) out.push(d); return out; }
+/* sesiunea de filmare: cea mai apropiată zi liberă de dinaintea postării, cel mult 2 pe zi */
+function prSesiune(post, inc, max){
+  const L = prZileFilm(post).filter(d => (inc[d] || 0) < Math.min(max || 2, prFilmMax(d)) && (d < post || prMin() < 14 * 60 || d !== todayISO()));
+  if (!L.length) return null;
+  const c = d => cxDaysBetween(d, post) + (d === post ? 1.5 : 0) + (prZi(d).sala ? 0.6 : 0) + (inc[d] || 0) * 0.4;
+  return L.sort((a, b) => c(a) - c(b))[0];
+}
+function prCombo(a, k){ if (!k) return [[]]; const o = []; a.forEach((x, i) => prCombo(a.slice(i + 1), k - 1).forEach(r => o.push([x].concat(r)))); return o; }
+function prInc(fara){ const o = {}; prPosts().forEach(p => { if (p !== fara && p.pf && p.film && prStIdx(p) === 0 && p.date >= todayISO()) o[p.film] = (o[p.film] || 0) + 1; }); return o; }
+/* programul tău pentru o săptămână anume (din datele private): se pune exact așa, fără completări */
+function prProgram(off){ const L = ((prPeek().program || {})[cxWeekDays(off)[0]]); return Array.isArray(L) && L.length ? L : null; }
+function prPropune(off){
+  { const L = prProgram(off); if (L) { const R = L.filter(x => x.date >= todayISO() && !prPosts().some(p => p.fisa && (p.id === x.id || p.date === x.date))); return { zile: R.map(x => x.date), film: R.map(x => x.film), pf: R.map(x => x.pf), prog: R, lipsa: 0 }; } }
+  const all = cxWeekDays(off), are = prPosts().filter(p => all.indexOf(p.date) >= 0 && (p.pf || cxSi(p) >= 3));
+  const nev = PR_TPL.slice(); are.forEach(p => { const i = nev.lastIndexOf(p.pf || prPfDin(p)); if (i >= 0) nev.splice(i, 1); });
+  const zile = prZilePlan(off).filter(d => !are.some(p => p.date === d) && !(d === todayISO() && (prMin() > 11 * 60 || !prPotFilma(prZi(d).tip))));
+  const viit = are.filter(p => p.date >= todayISO() && ['carusel', 'vorbit'].indexOf(p.pf) < 0).length;
+  let k = Math.min(nev.length, zile.length, Math.max(0, Math.ceil((zile.length + viit) * 4 / 7) - viit));
+  const ocup = are.map(p => p.date);
+  for (; k > 0; k--) {
+    let best = null;
+    prCombo(zile, k).forEach(c => {
+      const inc = prInc(), film = []; let cost = 0;
+      for (const d of c) { const f = prSesiune(d, inc, 2); if (!f) return; inc[f] = (inc[f] || 0) + 1; film.push(f); cost += (f === d ? 1.2 : 0) + cxDaysBetween(f, d) * 0.15; }
+      const L = c.concat(ocup).sort(); for (let i = 1; i < L.length; i++) { const g = cxDaysBetween(L[i - 1], L[i]); cost += g === 1 ? 2 : g === 2 ? 0 : (g - 2) * 0.4; }
+      if (!best || cost < best.cost) best = { cost: cost, c: c, film: film };
+    });
+    if (best) return { zile: best.c, film: best.film, pf: nev.slice(0, k), lipsa: nev.length - k };
+  }
+  return { zile: [], film: [], pf: [], lipsa: nev.length };
+}
+function prGen(off){
+  if (!prPoate()) return 0;
+  const R = prPropune(off), all = cxWeekDays(off);
+  if (!R.zile.length) { toast(R.lipsa ? 'Mai mult nu încape realist în săptămâna aleasă. Planifică săptămâna viitoare.' : 'Săptămâna are deja cele 4 postări.', R.lipsa ? 'error' : undefined); return 0; }
+  pushUndo();
+  const evita = { src: new Set(), tip: new Set() }, noi = [], fara = [];
+  prPosts().forEach(p => { if (all.indexOf(p.date) >= 0 && p.src) { evita.src.add(p.src); const s = prSursa(p.pf, p.src); if (s && s.tip) evita.tip.add(s.tip); } });
+  if (R.prog) R.prog.forEach(x => {
+    const P = prP(), s = prSursa(x.pf, x.src) || prAlege(x.pf, evita), b = P.banca.find(z => z.id === x.id); if (!s) { fara.push(x.pf); return; }
+    const p = prNou(x.pf, s, x.date, x.kw || s.kw); if (x.hook) { const F = p.fisa; F.hooks = [x.hook].concat(F.hooks.filter(h => h !== x.hook)).slice(0, 3); F.hi = 0; prScrie(p); }
+    p.film = x.film && x.film >= todayISO() ? x.film : x.date;
+    // cardul tău din bancă devine cardul din plan: același id, iar originalul rămâne pentru anulare
+    if (b && !cxPost(b.id)) { p.id = b.id; if (b.motiv === 'migrare') { const o = JSON.parse(JSON.stringify(b.post)); delete o.pf; P.orig = Object.assign({}, P.orig || {}, { [b.id]: o }); } P.banca = P.banca.filter(z => z.id !== b.id); }
+    evita.src.add(s.id); state.calendar.posts.push(p); noi.push(p);
+  });
+  else R.zile.forEach((iso, i) => {
+    const pf = R.pf[i], s = prAlege(pf, evita); if (!s) { fara.push(pf); return; }
+    evita.src.add(s.id); if (s.tip) evita.tip.add(s.tip);
+    const p = prNou(pf, s, iso, prKwLiber(s.kw, all, pf)); p.film = R.film[i];
+    state.calendar.posts.push(p); noi.push(p);
+  });
+  prP().on = true; prP().sapt[all[0]] = Object.assign({}, prP().sapt[all[0]] || {}, { gen: new Date().toISOString() });
+  prSave(); prDraw();
+  const f = fara.indexOf('reteta') >= 0 ? ' Lipsesc rețetele tale: apasă pe „Adaugă o rețetă”.' : '';
+  toast((noi.length === 1 ? 'O postare e' : noi.length + ' postări sunt') + ' în plan, cu fișele gata.' + (R.lipsa && !f ? ' Atât încape până duminică.' : '') + f);
+  return noi.length;
+}
+function prAre(off, pf){ const all = cxWeekDays(off); return prPosts().filter(p => all.indexOf(p.date) >= 0 && (p.pf || prPfDin(p)) === pf).length; }
+/* o postare în plus (vorbit) sau una adusă din bancă: prima zi bună din săptămâna aleasă */
+function prLocLiber(p, de, pana, inc){
+  inc = inc || prInc(p);
+  for (let d = de; d <= pana; d = isoAddDays(d, 1)) {
+    if (prPosts().some(q => q !== p && q.date === d && (q.pf || cxSi(q) >= 3))) continue;
+    if (d === todayISO() && prMin() > (p && prStIdx(p) > 0 ? 17 : 11) * 60) continue;
+    if (p && prStIdx(p) > 0) return { d: d, f: p.film || '' };
+    if (p && p.pf === 'carusel') return { d: d, f: '' };
+    const f = prSesiune(d, inc, 2); if (f) return { d: d, f: f };
+  }
+  return null;
+}
+function prAdaugaVorbit(off){
+  if (!prPoate()) return;
+  if (prAre(off, 'vorbit')) { toast('Ai deja un vorbit în săptămâna aleasă.'); return; }
+  const L = cxWeekDays(off), s = prAlege('vorbit'), z = prLocLiber(null, L[0] < todayISO() ? todayISO() : L[0], L[6]);
+  if (!s || !z) { toast('Nu mai e loc bun în săptămâna aleasă. O lași pentru cea viitoare.', 'error'); return; }
+  prDo(() => { const p = prNou('vorbit', s, z.d, prKwLiber(s.kw, L, 'vorbit')); p.film = z.f; state.calendar.posts.push(p); const w = prP().sapt[L[0]] = Object.assign({}, prP().sapt[L[0]] || {}); delete w.faraVorbit; });
+  toast('Vorbitul e pus ' + prCand(z.d) + '. 3 fraze, atât.');
+}
+
+/* ---------- banca și mutarea: nicio restanță stivuită ---------- */
+function prLaBanca(p, motiv, din){
+  const P = prP();
+  if (!P.banca.some(b => b.id === p.id)) P.banca.unshift({ id: p.id, at: new Date().toISOString(), din: din || p.date, motiv: motiv || '', post: JSON.parse(JSON.stringify(p)) });
+  state.calendar.posts = prPosts().filter(q => q.id !== p.id);
+}
+function prDinBanca(id){
+  if (!prPoate()) return;
+  const b = prP().banca.find(x => x.id === id); if (!b) return;
+  if (cxPost(id)) { prDo(() => { prP().banca = prP().banca.filter(x => x.id !== id); }); return; }
+  const p = JSON.parse(JSON.stringify(b.post)); if (!p.pf) p.pf = prPfDin(p);
+  if (b.motiv === 'migrare') { const o = JSON.parse(JSON.stringify(b.post)); delete o.pf; const P0 = prP(); P0.orig = Object.assign({}, P0.orig || {}, { [b.id]: o }); }
+  if (p.pf === 'carusel') { const off = Math.floor(cxDaysBetween(cxWeekStart(0), todayISO()) / 7); if (prAre(off, 'carusel') >= 2 && prAre(off + 1, 'carusel') >= 2) { toast('Ai deja 2 carusele pe săptămână. Acesta mai așteaptă.', 'error'); return; } }
+  if (!p.fisa) prFisaVeche(p);
+  { const d = p.src && prPosts().find(q => q.src === p.src && q.date >= todayISO() && prStIdx(q) < 4); if (d) { toast('Subiectul e deja în plan, ' + prCand(d.date) + '.', 'error'); return; } }
+  delete p.mutat;
+  let z = null;
+  for (let o = 0; o < 4 && !z; o++) { const L = cxWeekDays(o); if (p.pf === 'carusel' && prAre(o, 'carusel') >= 2 || p.pf === 'vorbit' && prAre(o, 'vorbit') >= 1 || ['carusel', 'vorbit'].indexOf(p.pf) < 0 && PR_TPL.length <= prAre(o, 'antrenament') + prAre(o, 'reteta') + prAre(o, 'lista')) continue; z = prLocLiber(p, L[0] < todayISO() ? todayISO() : L[0], L[6]); }
+  if (!z) { toast('Nu găsesc o zi bună în următoarele 4 săptămâni.', 'error'); return; }
+  prDo(() => { p.date = z.d; p.film = z.f; state.calendar.posts.push(p); prP().banca = prP().banca.filter(x => x.id !== id); prP().on = true; });
+  prSheet = { t: 'fisa', id: p.id }; prRoot(); toast('E în plan ' + prCand(z.d) + '.');
+}
+function prMutaUnde(p){ const z = prLocLiber(p, isoAddDays(todayISO(), 1), isoAddDays(todayISO(), 10)); return z; }
+function prMuta(p){ const z = prMutaUnde(p); if (!z) { prDo(() => prLaBanca(p, 'n-a încăput')); toast('N-am găsit o zi bună. E în bancă.'); return; } prDo(() => { const q = cxPost(p.id); q.date = z.d; q.film = z.f; q.mutat = (q.mutat || 0) + 1; }); toast('Mutată ' + prPe(z.d) + '.'); }
+/* ziua în care chiar se poate filma: cea aleasă, dacă n-a trecut, altfel următoarea zi liberă până la postare */
+function prFilmZi(p){
+  const t = todayISO(); if (p.film && p.film >= t && prPotFilma(prZi(p.film).tip) && p.film <= p.date) return p.film;
+  const L = prZileFilm(p.date).filter(d => d < p.date || prMin() < 14 * 60 || d !== t), inc = prInc(p);
+  return L.find(d => (inc[d] || 0) < prFilmMax(d)) || L[0] || null;
+}
+/* postările rămase în urmă: una singură pe ecran; după 3 zile (sau a doua oară) trec singure în bancă */
+function prRamase(){ const t = todayISO(); return prPosts().filter(p => p.pf && p.date < t && prStIdx(p) < 4).sort((a, b) => (a.date < b.date ? 1 : -1)); }
+function prCuratenie(){
+  if (!prPeek().on || !prLeg()) return 0;
+  const t = todayISO(), L = prRamase().filter(p => cxDaysBetween(p.date, t) >= 3 || p.mutat && cxDaysBetween(p.date, t) >= 2);
+  // ce mai vine din aplicația veche (alt dispozitiv, planuri vechi): publicatele primesc formatul, restul așteaptă în bancă
+  const V = prPosts().filter(p => !p.pf); let n = L.length;
+  V.forEach(p => { p.pf = prPfDin(p); if (cxSi(p) < 3) { prLaBanca(p, 'din aplicația veche'); } n++; });
+  L.forEach(p => prLaBanca(p, 'nu s-a făcut'));
+  if (n) prSave();
+  return n;
+}
+
+/* ---------- pașii de azi ---------- */
+function prFilmMin(p){ const n = prCadre(p).filter(c => !c.fac).length; return p.pf === 'vorbit' ? 10 : p.pf === 'carusel' ? 10 : Math.max(4, 4 + n * 2); }
+function prFilmT(p){ const L = prCadre(p), n = L.filter(c => !c.fac).length; if (p.pf === 'vorbit') return 'Filmează cele 3 fraze'; if (n === 1) return L.length === 1 ? 'Filmează cadrul video' : 'Filmează ultimul cadru'; return n < L.length ? 'Filmează încă ' + n + ' cadre' : 'Filmează cele ' + n + ' cadre'; }
+function prJobMontaj(p){ const j = cxSafe(() => cxJobForPost(p.id, 'montaj'), null); return j && ['trimis', 'in-lucru', 'programat'].indexOf(j.stare) >= 0 && !j.local ? j : null; }
+function prPasPost(p, azi){
+  const t = todayISO(), z = prZi(t), k = prSt(p).k, T = p.idea || cxTitle(p), o = (kk, tt, m, x) => Object.assign({ k: kk, id: p.id, t: tt, s: T, m: m }, x || {});
+  if (k !== 'postat' && k !== 'story' && k !== 'mc' && prLipsa(p) && p.date <= isoAddDays(t, 1)) return o('intreb', 'Răspunde la o întrebare', 1);
+  if (k === 'film') {
+    if (p.pf === 'carusel') return azi ? o('car', 'Termină caruselul', 10) : null;
+    const f = prFilmZi(p), m = prFilmMin(p), scurt = z.tip === 'job' && azi && m <= 10 && prMin() < 17 * 60;
+    if (f === t || scurt) return o('film', prFilmT(p), m);
+    if (azi || !f) return o('muta', 'Mut-o sau pune-o în bancă', 1);
+    return null;
+  }
+  if (k === 'montaj') return prJobMontaj(p) ? null : p.date <= isoAddDays(t, 2) ? o('montaj', 'Montează clipurile', 15) : null;
+  if (k === 'aprob') return p.date <= isoAddDays(t, 2) ? o('aprob', p.pf === 'carusel' ? 'Aprobă caruselul' : 'Aprobă montajul', 3) : null;
+  if (k === 'prog') return azi ? o('post', 'Postează la ' + ((p.pub && p.pub.time) || '18:17'), 5) : null;
+  const vech = cxDaysBetween(p.date, t);
+  if (k === 'postat' && vech <= 1 && !(p.fisa && p.fisa.faraStory)) return o('story', 'Pune story-ul', 3);
+  if ((k === 'story' || k === 'postat') && vech <= 4 && p.fisa && p.fisa.kw) return o('mc', 'Mută ' + p.fisa.kw + ' în ManyChat', 2);
+  return null;
+}
+function prPasi(){
+  const t = todayISO(), z = prZi(t), P = prPosts().filter(p => p.pf);
+  const azi = P.filter(p => p.date === t), ieri = P.filter(p => p.date < t && prStIdx(p) >= 4 && cxDaysBetween(p.date, t) <= 4).sort((a, b) => (a.date < b.date ? 1 : -1)), vine = P.filter(p => p.date > t).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const must = [], opt = [];
+  const ram = prRamase()[0]; if (ram) must.push({ k: 'muta', id: ram.id, t: 'Mut-o sau pune-o în bancă', s: ram.idea, m: 1 });
+  azi.forEach(p => { const s = prPasPost(p, true); if (s) must.push(s); });
+  ieri.forEach(p => { const s = prPasPost(p, false); if (s) must.push(s); });
+  const plan = !prZilePlan(0).some(d => P.some(p => p.date === d && p.pf !== 'carusel' && p.pf !== 'vorbit')) && prPropune(0).zile.length ? 0 : (cxDow(t) >= 5 && !cxWeekDays(1).some(d => P.some(p => p.date === d && p.pf !== 'carusel' && p.pf !== 'vorbit')) ? 1 : -1);
+  if (plan >= 0) (plan ? opt : must).push({ k: 'plan', off: plan, t: plan ? 'Pregătește săptămâna viitoare' : 'Pregătește săptămâna', s: '4 postări, cu fișele de filmare gata', m: 2 });
+  vine.forEach(p => { const s = prPasPost(p, false); if (s) opt.push(s); });
+  // întâi ce ține de azi, apoi pregătirea; dar o filmare nu așteaptă după ora de postare
+  const ord = { plan: 0, muta: 1, intreb: 2, aprob: 3, montaj: 4, film: 5, car: 5, story: 6, post: 7, mc: 8 };
+  const inainte = prMin() < 17 * 60 + 30; if (!inainte) ord.post = 0.5;
+  // follow-up: persoanele cu termen azi intră în același buget
+  const fu = cxSafe(computeUrgentLeads, []) || []; if (fu.length) must.push({ k: 'fu', t: fu.length === 1 ? 'Scrie-i lui ' + String(fu[0].name || '').split(' ')[0] : 'Scrie-le celor ' + fu.length, s: 'follow-up cu termen azi', m: Math.min(9, fu.length * 3) });
+  ord.fu = 7.5;
+  const out = []; let tot = 0;
+  let film = 0; must.concat(opt).forEach(x => { if (x.k === 'film' && z.tip === 'concediu' && film++) return; if (tot + x.m <= z.max || !out.length && x.m <= z.max) { out.push(x); tot += x.m; } });
+  out.sort((a, b) => ord[a.k] - ord[b.k]);
+  return { L: out, tot: tot, zi: z };
+}
+function prPasNext(){ return prPasi().L[0] || null; }
+
+/* ---------- migrarea ---------- */
+function prPfDin(p){
+  const f = p && p.format; if (f === 'carusel') return 'carusel'; if (f === 'talkinghead' && (p.hook || p.body)) return 'vorbit';
+  const t0 = [p.idea, p.hook].join(' ').toLowerCase(), t = t0 + ' ' + String(p.caption || '').toLowerCase();
+  if (f === 'demonstratie' && /oglind/.test(t0)) return 'vorbit';
+  if (/antrenament|full body|coard|ganter/.test(t0)) return 'antrenament';
+  if (/rețet|gătesc|cina mea|tavă|desert|omlet|caserol/.test(t)) return 'reteta';
+  if (/ganter|coard|genuflex|flotăr|antrenament acasă/.test(t)) return 'antrenament';
+  return 'lista';
+}
+/* postarea veche primește fișă din ce are deja scris; semnele [ADRIAN: …] devin o întrebare */
+/* un card gol (doar titlu și hook, cum sunt cele scrise pentru concediu) primește șablonul potrivit, cu hook-ul lui */
+function prPotrivit(p){
+  const T = [p.idea, p.hook].join(' ').toLowerCase();
+  if ((p.broll && p.broll.clips || []).some(c => String(c.name || '').trim()) || String(p.body || '').trim() || p.sourceLinkUrl || (p.vo && p.vo.lines || []).some(l => String(l.t || '').trim() && l.t !== p.hook)) return null;
+  if (p.pf === 'antrenament') return prSursa('antrenament', /coard/.test(T) ? 'a6' : /superioar/.test(T) ? 'a10' : /gant/.test(T) ? 'a9' : 'a2');
+  if (p.pf === 'reteta') return prAlege('reteta');
+  if (p.pf === 'vorbit') return prAlege('vorbit');
+  return null;
+}
+function prFisaVeche(p){
+  { const s = prPotrivit(p); if (s) {
+      const kw = CX_KEYWORDS.find(k => new RegExp('\\b' + k + '\\b').test([p.caption, p.cta, p.notaClaude].join(' '))) || s.kw, F = prFisa(p.pf, s, kw), hk = String(p.hook || '').trim();
+      p.src = s.id; if (hk && p.pf === 'antrenament' && F.hooks.indexOf(hk) < 0 && !/oglind/i.test(hk)) F.hooks = [hk].concat(F.hooks).slice(0, 3); else if (F.hooks.indexOf(hk) > 0) F.hi = F.hooks.indexOf(hk);
+      p.fisa = F; p.st = 'film'; prScrie(p); return p; } }
+  const cl = (p.broll && p.broll.clips || []).map(c => c.name).filter(Boolean), tx = (p.broll && p.broll.texts || []).map(x => x.t).filter(Boolean), vo = (p.vo && p.vo.lines || []).map(x => x.t).filter(Boolean);
+  const js = cxSafe(() => cxMotor().jobs.filter(j => j.postId === p.id && cxJobShoot(j)).map(cxJobShotList).pop(), null) || []; if (js.length && p.format !== 'talkinghead') cl.splice(0, cl.length, ...js.map(x => cxClip(String(x).replace(/^\s*\d+\)\s*/, ''), 160)));
+  const kw = CX_KEYWORDS.find(k => new RegExp('\\b' + k + '\\b').test([p.caption, p.cta].join(' '))) || 'GHID';
+  const hk = p.hook || tx[0] || vo[0] || cxClip(p.idea, 70);
+  const F = { v: 1, veche: 1, titlu: cxTitle(p).replace(/\s*\[ADRIAN[^\]]*\]\.?/g, ''), hooks: [hk].concat((p.hookVariants || (p.hooks && p.hooks.list) || []).filter(x => x && x !== hk)).slice(0, 3), hi: 0, ci: 0, kw: kw, capMan: 1, model: p.sourceLinkUrl ? { url: p.sourceLinkUrl, embed: '' } : p.ref && p.ref.link ? { url: p.ref.link, embed: '' } : prModel(p.pf, p.id), tags: (cxTagsAll(p.hashtags || p.caption) || []).slice(0, 5), rand: tx.length ? tx : vo.slice(0, 4), coperta: { cadru: 1, text: cxClip(hk, 48) }, story: { txt: cxClip(hk, 60), q: 'Ți se întâmplă și ție?', a: 'Da', b: 'Nu' }, pin: '' };
+  if (p.pf === 'vorbit') { F.fraze = [hk].concat(prPropoz(p.body).slice(0, 1), [prCta(kw)]); F.cadre = [prCad('Spui cele ' + F.fraze.length + ' fraze, pe rând. O filmare imperfectă e suficientă.', 'din față, telefonul la nivelul ochilor', 'fata', 30, 'nimic', cxClip(hk, 60) + '\nComentează ' + kw, { rol: 'hook', tele: 1 })]; }
+  else if (p.pf === 'carusel') F.cadre = [];
+  else F.cadre = (cl.length ? cl : ['Un cadru video real, potrivit cu textul']).map((c, i) => prCad(c, 'din mână sau de pe suport', 'mana', 5, 'ce ai la îndemână', i ? tx[i] || '' : '{hook}', i ? {} : { rol: 'hook' }));
+  p.fisa = F; p.cta = prCta(kw);
+  const rand = String(p.caption || '').split('\n').filter(r => !/^\s*(#\S+\s*)+$/.test(r) && !/(scrie(-mi)?|comentează)\s+[„"]?[A-ZĂÂÎȘȚ]{4,}/i.test(r) && !/în (privat|dm|bio)/i.test(r)).join('\n').trim();
+  p.caption = (rand || hk) + '\n\n' + p.cta;
+  if (F.tags.length) p.hashtags = F.tags.join(' ');
+  if (p.st === undefined) p.st = ['film', 'montaj', 'aprob', 'postat'][cxSi(p)];
+  // video-ul montat de Claude rămâne valabil; altfel cadrele se bifează la filmare
+  prLegacy(p); return p;
+}
+async function prMigreaza(){
+  if (!prPoate() || prMigreaza.b) return; prMigreaza.b = true; prSheet = { t: 'migrare', lucru: 1 }; prRoot();
+  try {
+    await cxSyncRun(false);                               // întâi datele noi de pe celelalte dispozitive
+    // copie înghețată: numerele „înainte” și refacerea pleacă de aici, nu din datele vii
+    const pay = JSON.parse(JSON.stringify(cxSyncPayload())), nIn = prNumere(pay.data), a = await cxSnap('înainte de sistemul nou'); let cop = '';
+    try { cop = await cxSyncCopy(pay, 'înainte de trecerea la sistemul nou (v91)'); } catch(e) {}
+    if (!a && !cop) throw new Error('Backup-ul n-a mers, așa că n-am schimbat nimic. Verifică internetul și mai încearcă.');
+    const nou = prVechi().slice(); pushUndo();
+    const inapoi = { ordine: prPosts().map(p => p.id), pub: prPosts().filter(p => !p.pf && cxSi(p) >= 3).map(p => p.id), flow: prMeet(true) };
+    prPosts().forEach(p => { if (!p.pf && cxSi(p) >= 3) p.pf = prPfDin(p); });
+    nou.forEach(p => { p.pf = prPfDin(p); prLaBanca(p, 'migrare'); });
+    // cuvintele legate acum: ultima postare publicată care cere cuvântul
+    const mc = prP().mc; prPosts().filter(p => cxSi(p) >= 3).sort((x, y) => (x.date < y.date ? -1 : 1)).forEach(p => { const k = cxSafe(() => cxKwOf(p), ''); if (k) mc[k] = { post: p.id, t: cxClip(cxTitle(p), 60), at: p.date, presupus: 1 }; });
+    Object.assign(prP(), { on: true, migAt: new Date().toISOString(), migN: nou.length, inapoi: inapoi, inainte: nIn, backup: cop || 'pe dispozitiv' });
+    // plasa de siguranță: dacă scade ceva ce trebuia să rămână, trecerea se anulează singură
+    { const a = nIn, b = prNumere(), jos = ['materiale', 'conturi', 'linkuri', 'publicate'].filter(k => b[k] < a[k]); if (jos.length || b.nepostate + b.banca !== a.nepostate + a.banca) { const repo = cxRepoNow(); applyImportedData(Object.assign({}, pay, { exportedAt: new Date().toISOString() })); cxRepoKeep(repo); lastLocalChangeAt = Date.now(); throw new Error('Numerele nu se potriveau, așa că am anulat trecerea. Datele sunt cum erau.'); } }
+    prSave(); await prAduRetete(); prSheet = { t: 'migrat', n: nou.length, cop: cop }; prDraw();
+  } catch(e) { prSheet = null; prDraw(); prRoot(); toast(String((e && e.message) || e), 'error'); } finally { prMigreaza.b = false; }
+}
+/* numărătoarea arătată înainte și după: aceeași funcție pentru ambele */
+function prNumere(d){
+  d = d || buildExportPayload().data; const P = (d.calendar && d.calendar.posts) || [], pr = ((d.calendar || {}).studio || {}).prod || {};
+  return { materiale: (d.links || []).length, conturi: (d.trackedAccounts || []).length, linkuri: (d.savedLinks || []).length, publicate: P.filter(p => p.status === 'postat').length, nepostate: P.filter(p => p.status !== 'postat').length, banca: (pr.banca || []).length };
+}
+/* Auditul Rapid: 30 de minute pe Google Meet, și în textele salvate la „Fluxul afacerii” */
+function prMeet(cuCopie){
+  const F = state.resources && state.resources.flow; if (!F || !Array.isArray(F.steps)) return null;
+  const vechi = JSON.stringify(F), nou = vechi.replace(/30[–-]45 de minute pe Zoom/g, '30 de minute pe Google Meet').replace(/\bZoom\b(?! lent)/g, 'Google Meet').replace(/30[–-]45 de minute/g, '30 de minute');
+  if (nou === vechi) return null; state.resources.flow = JSON.parse(nou); saveKey('resources', state.resources); return cuCopie ? { vechi: vechi, nou: nou } : true;
+}
+/* anularea completă: calendarul revine exact cum era, în aceeași ordine; cardurile făcute în sistemul nou și nepostate rămân în bancă */
+function prMigInapoi(){
+  pushUndo();
+  const P = prP(), J = P.inapoi || {};
+  prPosts().filter(p => p.fisa && !P.banca.some(b => b.id === p.id && b.motiv === 'migrare') && prStIdx(p) < 4).forEach(p => { if (!(J.ordine || []).includes(p.id)) prLaBanca(p, 'din sistemul nou'); });
+  P.banca.filter(b => b.motiv === 'migrare' || (J.ordine || []).includes(b.id)).forEach(b => { if (!cxPost(b.id)) { const q = JSON.parse(JSON.stringify((P.orig || {})[b.id] || b.post)); delete q.pf; state.calendar.posts.push(q); } });
+  Object.keys(P.orig || {}).forEach(id => { const p = cxPost(id); if (p && cxSi(p) < 3) { state.calendar.posts = prPosts().map(q => q.id === id ? JSON.parse(JSON.stringify(P.orig[id])) : q); } });
+  P.banca = P.banca.filter(b => b.motiv !== 'migrare' && !(J.ordine || []).includes(b.id));
+  prPosts().forEach(p => { if ((J.pub || []).includes(p.id) || !p.fisa) delete p.pf; });
+  const poz = id => { const i = (J.ordine || []).indexOf(id); return i < 0 ? 1e6 : i; };
+  state.calendar.posts = prPosts().map((p, i) => ({ p: p, i: i })).sort((a, b) => poz(a.p.id) - poz(b.p.id) || a.i - b.i).map(x => x.p);
+  if (J.flow && state.resources && JSON.stringify(state.resources.flow) === J.flow.nou) { state.resources.flow = JSON.parse(J.flow.vechi); saveKey('resources', state.resources); }
+  Object.keys(P.mc).forEach(k => { if (P.mc[k].presupus) delete P.mc[k]; });
+  ['on', 'migAt', 'migN', 'inapoi', 'inainte', 'backup', 'orig'].forEach(k => { delete P[k]; });
+  prSave(); prSheet = null; prLater = true; prDraw(); toast('Trecerea e anulată. Calendarul e exact cum era.');
+}
+/* restaurarea dintr-un fișier de backup: întâi o copie a ce e acum, apoi datele din fișier, care pleacă și pe celelalte dispozitive */
+async function prRestaureaza(file){
+  let d = null; try { d = tryParseImportJson(await file.text()); } catch(e) {}
+  const x = d && d.data ? d.data : null;
+  if (!x || !x.calendar || !Array.isArray(x.calendar.posts)) { toast('Fișierul nu e un backup OS Antrenor. N-am schimbat nimic.', 'error'); return false; }
+  const n = prNumere(x), z = String(d.exportedAt || '').slice(0, 10);
+  if (!confirm('Restaurezi backupul din ' + (z ? cxDateShort(z) : 'fișier') + '? Are ' + (n.publicate + n.nepostate + n.banca) + ' postări, ' + n.materiale + ' materiale și ' + n.conturi + ' conturi. Ce e acum se salvează întâi ca o copie.')) return false;
+  if (!await cxSnap('înainte de restaurarea unui backup')) { toast('N-am putut salva copia de acum, așa că n-am schimbat nimic.', 'error'); return false; }
+  const repo = cxRepoNow(), ok = applyImportedData(Object.assign({}, d, { exportedAt: new Date().toISOString() }));
+  if (!ok) { toast('Backupul nu are forma așteptată.', 'error'); return false; }
+  cxRepoKeep(repo); lastLocalChangeAt = Date.now(); prSheet = null; prLater = false; prDraw(); if (cxSyncOn()) cxSyncSchedule();
+  toast('Backupul e restaurat.'); return true;
+}
+
+/* ---------- respingerea cu motiv ---------- */
+function prRespinge(p, motiv){
+  const P = prP(), scrie = () => P.resp.unshift({ id: uid(), motiv: motiv, pf: p.pf, src: ['slab', 'nu sunt mesele mele', 'poze statice', 'prea mult vorbit'].indexOf(motiv) >= 0 ? p.src || '' : '', t: p.idea, at: todayISO() });
+  pushUndo(); scrie(); if (P.resp.length > 200) P.resp.length = 200;
+  if (motiv === 'text prea mare') { P.stil.txt = Math.max(-2, (P.stil.txt || 0) - 1); prSave(); prSheet = { t: 'fisa', id: p.id }; prDraw(); toast('Textul e mai mic de acum, la toate fișele.'); return; }
+  if (motiv === 'prea plin') { P.stil.rand = Math.max(3, (P.stil.rand || 6) - 1); prSave(); prSheet = { t: 'fisa', id: p.id }; prDraw(); toast('Pe ecran apar cel mult ' + P.stil.rand + ' rânduri. Restul rămâne în descriere.'); return; }
+  if (motiv === 'poze statice' && prStIdx(p) > 0) { prCadre(p).forEach(c => { c.fac = ''; }); p.st = 'film'; p.status = 'idee'; const j = prFilmZi(p); if (j) p.film = j; prSave(); prSheet = { t: 'fisa', id: p.id }; prDraw(); toast('Postarea e din nou „De filmat”. Pozele nu trec.'); return; }
+  const zi = p.date, film = p.film, pf = p.pf; prLaBanca(p, motiv);
+  if (pf === 'vorbit' && motiv === 'prea mult vorbit') { const w = cxWeekStart(0); P.sapt[w] = Object.assign({}, P.sapt[w] || {}, { faraVorbit: 1 }); prSave(); prSheet = null; prDraw(); toast('Fără vorbit săptămâna aceasta. E în bancă.'); return; }
+  const all = cxWeekDays(Math.floor(cxDaysBetween(cxWeekStart(0), zi) / 7)), s = pf !== 'carusel' && zi >= todayISO() ? prAlege(pf, { src: new Set(prPosts().map(q => q.src).filter(Boolean)) }) : null;
+  if (s) { const q = prNou(pf, s, zi, prKwLiber(s.kw, all, pf)); q.film = film; state.calendar.posts.push(q); prSheet = { t: 'fisa', id: q.id }; } else prSheet = null;
+  prSave(); prDraw(); toast(s ? 'Am pus altceva în loc. Cea respinsă nu mai revine.' : 'E în bancă, cu motivul. Nu mai revine singură.');
+}
+
+/* ---------- notificările și widget-ul ---------- */
+/* fișierul widget-ului e public: doar pașii de conținut, fără tipul zilei și fără nume de oameni */
+function prPasiPub(){ return prPasi().L.filter(x => x.k !== 'fu'); }
+function prNotif(){
+  const t = todayISO(), zile = {}, F = p => PR_PF[p.pf] ? PR_PF[p.pf].fmt : 'broll', s = cxSerieInfo();
+  const P = prPosts().filter(p => p.pf), una = x => ({ id: x.id || x.k, t: cxClip(x.s || x.t, 60), p: x.t, m: x.m, f: x.id && cxPost(x.id) ? F(cxPost(x.id)) : '', tarziu: false });
+  zile[t] = { pasi: prPasiPub().map(una), postari: P.filter(p => p.date === t).length, postate: P.filter(p => p.date === t && prStIdx(p) >= 4).length };
+  for (let i = 1; i <= 6; i++) {
+    const d = isoAddDays(t, i), L = [];
+    P.forEach(p => { if (p.pf !== 'carusel' && prStIdx(p) === 0 && p.date >= d && prFilmZi(p) === d) L.push(una({ id: p.id, k: 'film', t: prFilmT(p), s: p.idea, m: prFilmMin(p) })); });
+    P.filter(p => p.date === d && prStIdx(p) < 4).forEach(p => L.push(una({ id: p.id, k: 'post', t: 'Postează la ' + ((p.pub && p.pub.time) || '18:17'), s: p.idea, m: 5 })));
+    zile[d] = { pasi: L, postari: P.filter(p => p.date === d).length, postate: 0 };
+  }
+  return { v: 1, fus: 'Europe/Bucharest', azi: t, intrat: cxNotifLocal().intrat || t, serie: s.n, facutAzi: s.azi, zileFacute: Object.keys(cxSerie().zile).sort().slice(-40), laClaude: P.filter(p => prJobMontaj(p)).length, zile: zile };
+}
+
+/* rețetele tale stau doar în repo-ul privat (date/retete.json), nu în codul public: se aduc o singură dată */
+async function prAduRetete(){
+  if (prAduRetete.b || !prPeek().on || !prLeg() || prPeek().reteteV) return 0;
+  prAduRetete.b = true;
+  try {
+    const d = JSON.parse(await cxGhRaw('date/retete.json')), L = (d && Array.isArray(d.retete) ? d.retete : []).filter(r => r && r.id && r.n && Array.isArray(r.ing) && (r.incomplet || r.kcal > 0 && r.p >= 0));
+    if (!L.length) return 0;
+    const P = prP(), am = new Set(P.retete.map(r => r.id)); L.forEach(r => { if (!am.has(r.id)) P.retete.push(r); });
+    Object.keys(d.zile || {}).forEach(k => { if (/^\d{4}-\d\d-\d\d$/.test(k) && PR_ZI[d.zile[k]] && !P.zile[k]) P.zile[k] = { tip: d.zile[k] }; });   // ce ai ales tu cu mâna rămâne
+    if (d.program && typeof d.program === 'object') P.program = Object.assign({}, d.program, P.program || {});
+    P.reteteV = d.v || 1; prSave(); prDraw(); return L.length;
+  } catch(e) { return 0; } finally { prAduRetete.b = false; }
+}
+
+/* =========================================================
+   PRODUCȚIE · ecranele (v91)
+========================================================= */
+const prT = p => cxE(p.idea || cxTitle(p));
+function prBtn(a, t, cls, x){ return '<button type="button" class="pz-b '+(cls || '')+'" data-pr="'+a+'"'+(x || '')+'>'+t+'</button>'; }
+function prD(o){ return Object.keys(o).map(k => ' data-'+k+'="'+cxA(String(o[k]))+'"').join(''); }
+function prTag(p){ const f = PR_PF[p.pf] || PR_PF.lista; return '<span class="pz-tag" style="--c:'+f.c+'">'+cxE(f.s)+'</span>'; }
+
+/* ---------- desenele ---------- */
+function prFig(k){
+  const E = PR_EX[k]; if (!E) return '';
+  const mic = cxSafe(() => cxReduceMotion(), false), A = E.a, B = E.b;
+  const pl = (ks, cls) => { const g = P => ks.map(q => (P[q] || A[q] || [0, 0]).join(',')).join(' '); return '<polyline class="'+(cls || '')+'" points="'+g(A)+'">'+(mic ? '' : '<animate attributeName="points" dur="'+(E.rope ? 0.7 : E.hold ? 3 : 2.4)+'s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.45;.55;1" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1" values="'+[A, B, B, A].map(g).join(';')+'"/>')+'</polyline>'; };
+  const an = (at, i, q, d) => mic ? '' : '<animate attributeName="'+at+'" dur="'+(E.rope ? 0.7 : E.hold ? 3 : 2.4)+'s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.45;.55;1" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1" values="'+[A, B, B, A].map(P => (P[q] || A[q])[i] + (d || 0)).join(';')+'"/>';
+  let h = '<svg class="pz-fig" viewBox="0 0 120 100" role="img" aria-label="'+cxA(E.n)+'"><line class="sol" x1="4" x2="116" y1="95" y2="95"/>';
+  if (E.rope) h += '<ellipse class="rope" cx="62" cy="52" rx="24" ry="46"/>';
+  if (A.k2) h += pl(['p', 'k2', 'f2'], 'sp');
+  h += pl(['s', 'p', 'k', 'f']) + pl(['s', 'e', 'm'], 'br') + '<circle class="cap" cx="'+A.h[0]+'" cy="'+A.h[1]+'" r="7">'+an('cx', 0, 'h')+an('cy', 1, 'h')+'</circle>';
+  if (E.db) h += '<rect class="db" width="16" height="7" rx="2.5" x="'+(A.m[0] - 8)+'" y="'+(A.m[1] - 3.5)+'">'+an('x', 0, 'm', -8)+an('y', 1, 'm', -3.5)+'</rect>';
+  return h + '</svg>';
+}
+function prSch(k){
+  const tel = (x, y, r) => '<g transform="translate('+x+' '+y+') rotate('+r+')"><rect class="tel" x="-6" y="-11" width="12" height="22" rx="2.5"/></g>';
+  const om = x => '<circle class="cap" cx="'+x+'" cy="24" r="7"/><polyline points="'+x+',34 '+x+',60 '+(x - 7)+',90"/><polyline points="'+x+',60 '+(x + 7)+',90"/><polyline class="br" points="'+(x - 12)+',54 '+x+',38 '+(x + 12)+',54"/>';
+  const d = { fata: om(88) + tel(18, 44, 0) + '<path class="raza" d="M28 40 L74 14 M28 48 L74 90"/><path class="sol" d="M18 56V95"/>',
+    lateral: om(88) + tel(18, 62, 0) + '<path class="raza" d="M28 58 L74 14 M28 66 L74 92"/><path class="sol" d="M18 74V95"/>',
+    sus: '<ellipse class="farf" cx="60" cy="82" rx="34" ry="8"/><ellipse class="mancare" cx="60" cy="80" rx="18" ry="4.5"/>' + tel(60, 18, 90) + '<path class="raza" d="M52 26 L30 74 M68 26 L90 74"/>',
+    mana: '<path class="farf" d="M56 70h48l-6 20H62z"/><ellipse class="mancare" cx="80" cy="70" rx="24" ry="5"/>' + tel(26, 34, -35) + '<path class="raza" d="M35 32 L78 60 M32 44 L62 72"/>' }[k] || '';
+  return '<svg class="pz-fig" viewBox="0 0 120 100" role="img" aria-label="Unde stă telefonul"><line class="sol" x1="4" x2="116" y1="95" y2="95"/>' + d + '</svg>';
+}
+/* cadrul exact 9:16. Textul mic, sus, în zona sigură; jos și în dreapta nu se pune nimic */
+function prRanduri(p, c){
+  const S = prPeek().stil || {}; let L = prUmple(c && c.txt, p).split('\n').filter(x => x.trim());
+  const max = S.rand || 7; if (c && c.lista && L.length > max + 1) { const cta = L[L.length - 1], n = L.length - 1 - max; L = L.slice(0, max).concat(['+ încă ' + n + ' în descriere', cta]); } else if (L.length > max + 1) L = L.slice(0, max);
+  return L;
+}
+function prPrev(p, i, o){
+  o = o || {}; const c = prCadre(p)[i || 0], S = prPeek().stil || {}, L = o.story ? [] : prRanduri(p, c), hook = c && c.rol === 'hook';
+  const sc = 1 + 0.12 * (S.txt || 0);
+  const st = p.fisa && p.fisa.story;
+  return '<div class="pz-pv'+(o.mare ? ' mare' : '')+(o.story ? ' story' : '')+'" style="--k:'+sc.toFixed(2)+'" aria-label="Previzualizare 9:16">' +
+    (o.story ? '<div class="pz-pv-t"><p class="r h">'+cxE(st ? st.txt : '')+'</p></div><div class="pz-pv-reel"><span>'+cxE(cxClip(p.hook || p.idea, 60))+'</span></div><div class="pz-pv-poll"><span>'+cxE(st ? st.q : '')+'</span><i>'+cxE(st ? st.a : '')+'</i><i>'+cxE(st ? st.b : '')+'</i></div>'
+      : '<div class="pz-pv-f">'+(c && c.ex ? prFig(c.ex) : prSch(c ? c.sch : 'fata'))+'</div><div class="pz-pv-t">'+L.map((t, k) => '<p class="r'+(hook && !k ? ' h' : '')+(/^Comentează /.test(t) ? ' cta' : '')+'">'+cxE(t)+'</p>').join('')+'</div>') +
+    (prZone && !o.farazone ? '<div class="pz-z z1"></div><div class="pz-z z2"></div>'+(o.story ? '' : '<div class="pz-z z3"></div>') : '') + '</div>';
+}
+
+/* ---------- sincronizarea, pe scurt ---------- */
+function prSyncHtml(){
+  if (!prLeg()) return '<button type="button" class="pz-sync bad" data-pr="leaga">Neconectat, nu lucra aici</button>';
+  const m = cxSyncMeta();
+  if (m.conflict) return '<button type="button" class="pz-sync warn" data-pr="sync">Alege ce date păstrezi</button>';
+  if (m.err) return '<button type="button" class="pz-sync warn" data-pr="sync">Fără legătură acum. Încearcă din nou</button>';
+  return '<button type="button" class="pz-sync'+(cxSyncDirty() ? ' lucru' : ' ok')+'" data-pr="sync">'+(cxSyncDirty() ? 'Se sincronizează' : 'Sincronizat')+'</button>';
+}
+let prSyncT = 0;
+function prSyncTick(){ const e = document.querySelector('.pr .pz-sync'); if (e) { const h = prSyncHtml(); if (e.outerHTML !== h) e.outerHTML = h; } }
+
+/* ---------- AZI ---------- */
+function prZiBtns(iso){
+  const z = prZi(iso);
+  return '<div class="pz-zi" role="group" aria-label="Tipul zilei">' + Object.keys(PR_ZI).map(k => prBtn('zitip', PR_ZI[k].l, (z.tip === k ? 'on' : ''), prD({ z: iso, v: k })+' aria-pressed="'+(z.tip === k)+'"')).join('') + '</div>';
+}
+function prAzi(){
+  const el = document.getElementById('content'); if (!el) return;
+  document.body.classList.remove('cx-tab'); document.body.classList.add('pz-on');
+  prZiNoua();
+  const t = todayISO(), R = prPasi(), z = R.zi, n = R.L[0], P = prPosts().filter(p => p.pf);
+  const pz = P.filter(p => p.date === t)[0], vin = P.filter(p => p.date > t && prStIdx(p) < 4).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  let h = '<div class="pz"><div class="pz-top"><h1>'+cxE(cxDateLong(t))+'</h1>'+prSyncHtml()+'</div>' + prZiBtns(t) +
+    '<p class="pz-bug">'+cxE(z.sala && z.tip === 'liber' ? 'Mergi și la sală: cel mult 60 de minute' : PR_ZI[z.tip].t)+(z.tip === 'liber' ? ' <button type="button" class="pz-lk" data-pr="sala"'+prD({ z: t })+'>'+(z.sala ? 'Azi fără sală' : 'Azi am și sală')+'</button>' : '')+'</p>';
+  if (!prLeg()) { el.innerHTML = h + '<button type="button" class="pz-big" data-pr="leaga"><span class="k">Neconectat, nu lucra aici</span><span class="t">Leagă dispozitivul</span><span class="s">Ce faci pe o copie nelegată nu ajunge la celelalte dispozitive.</span></button></div>'; cxSafe(() => cxLossCheck(el.querySelector('.pz')), 0); return; }
+  if (n) h += '<button type="button" class="pz-big" data-pr="pas"'+prD({ k: n.k, id: n.id || '', off: n.off || 0 })+'><span class="k">Acum · '+n.m+' min</span><span class="t">'+cxE(n.t)+'</span><span class="s">'+cxE(n.s || '')+'</span></button>';
+  else h += '<div class="pz-big gata"><span class="k">Gata pe azi</span><span class="t">'+(pz && prStIdx(pz) >= 4 ? 'Ai postat. E destul.' : 'Nimic de făcut acum.')+'</span><span class="s">'+(vin ? 'Urmează ' + cxE(prCand(vin.date)) + ': ' + prT(vin) : 'Săptămâna e liberă.')+'</span></div>';
+  if (R.L.length > 1) h += '<div class="pz-apoi"><h2>Apoi, azi</h2>' + R.L.slice(1, 5).map(x => '<button type="button" class="pz-row" data-pr="pas"'+prD({ k: x.k, id: x.id || '', off: x.off || 0 })+'><span class="g"><b>'+cxE(x.t)+'</b><small>'+cxE(x.s || '')+'</small></span><span class="m">'+x.m+' min</span></button>').join('') + '</div>';
+  h += '<div class="pz-carduri">';
+  if (pz) h += '<button type="button" class="pz-row pz-card" data-pr="fisa"'+prD({ id: pz.id })+'><span class="g"><small>Postarea zilei</small><b>'+prT(pz)+'</b>'+prPuncte(pz)+'</span></button>';
+  else h += '<div class="pz-row pz-card"><span class="g"><small>Postarea zilei</small><b>Azi nu postezi</b>'+(vin ? '<small>Următoarea: '+cxE(prCand(vin.date))+', '+prT(vin)+'</small>' : '')+'</span></div>';
+  const st = pz && pz.fisa && pz.fisa.story;
+  h += st ? '<button type="button" class="pz-row pz-card" data-pr="story"'+prD({ id: pz.id })+'><span class="g"><small>Story-ul zilei</small><b>'+cxE(st.q)+'</b><small>'+cxE(st.a)+' / '+cxE(st.b)+' · '+(st.pus ? 'pus' : st.ok ? 'aprobat' : 'de aprobat')+'</small></span></button>'
+    : '<div class="pz-row pz-card"><span class="g"><small>Story-ul zilei</small><b>'+(pz ? 'Fără story la postarea de azi' : 'Fără story azi')+'</b></span></div>';
+  const fu = cxSafe(computeUrgentLeads, []) || [];
+  h += fu.length ? '<button type="button" class="pz-row pz-card" data-pr="pas"'+prD({ k: 'fu', id: '' })+'><span class="g"><small>Mesaje</small><b>'+fu.slice(0, 3).map(l => cxE(l.name)).join(', ')+(fu.length > 3 ? ' și încă ' + (fu.length - 3) : '')+'</b><small>follow-up cu termen azi</small></span></button>'
+    : '<div class="pz-row pz-card"><span class="g"><small>Mesaje</small><b>Niciun follow-up azi</b></span></div>';
+  el.innerHTML = h + '</div></div>';
+  cxSafe(() => cxLossCheck(el.querySelector('.pz')), 0);
+  if (!prSyncT) prSyncT = setInterval(prSyncTick, 3000);
+}
+let prZiua = '';
+function prZiNoua(){ if (prZiua === todayISO()) return; prZiua = todayISO(); setTimeout(() => { const n = cxSafe(prCuratenie, 0); if (n) prDraw(); prAduRetete(); }, prZiNoua.o ? 0 : 6000); prZiNoua.o = 1; }
+function prPuncte(p){
+  const i = prStIdx(p); return '<span class="pz-pct" aria-label="'+cxA(prStL(p))+'"><span class="d">'+PR_ST.map((s, k) => '<i class="'+(k < i || i === PR_ST.length - 1 ? 'f' : k === i ? 'a' : '')+'"></i>').join('')+'</span><em>'+cxE(prStL(p))+'</em></span>';
+}
+
+/* ---------- oferta de trecere ---------- */
+function prOferta(){
+  const el = document.getElementById('content'); if (!el) return;
+  document.body.classList.remove('cx-tab'); document.body.classList.add('pz-on');
+  const V = prVechi(), pub = prPosts().length - V.length, leg = prLeg();
+  el.innerHTML = '<div class="pz"><div class="pz-top"><h1>Treci la sistemul nou</h1>'+prSyncHtml()+'</div>' +
+    '<p class="pz-p">4 postări pe săptămână, un singur pas pe ecran, fișe de filmare. Întâi se face o copie a tuturor datelor.</p>' +
+    prNumPrev() + '<div class="pz-lista"><h2>Rămân unde sunt</h2><p>'+cxDe(pub, 'postare publicată', 'postări publicate')+', '+cxDe((state.links || []).length, 'material de inspirație', 'materiale de inspirație')+', '+cxDe((state.trackedAccounts || []).length, 'cont urmărit', 'conturi urmărite')+', cuvintele ManyChat, istoricul.</p>' +
+    '<h2>Merg în bancă, întregi: '+V.length+'</h2><ul>'+V.map(p => '<li>'+prTag({ pf: prPfDin(p) })+'<span>'+cxE(cxClip(cxTitle(p).replace(/\s*\[ADRIAN[^\]]*\]\.?/g, ''), 70))+'</span></li>').join('')+'</ul><p>Pe oricare o pui înapoi dintr-o apăsare. Nu se șterge nimic.</p></div>' +
+    prBtn('descarca', '1. Descarcă backupul', 'lat') + (leg ? prBtn('migreaza', '2. Fă copia și treci', 'pri lat') : '<p class="pz-p warn">Dispozitivul nu e conectat. Leagă-l întâi, ca să nu lucrezi într-o copie separată.</p>'+prBtn('leaga', 'Leagă dispozitivul', 'pri lat')) + prBtn('maitarziu', 'Mai târziu', 'lat') + '</div>';
+}
+
+/* ---------- SĂPTĂMÂNA ---------- */
+function prSapt(){
+  const el = document.getElementById('content'); if (!el) return;
+  document.body.classList.remove('cx-tab'); document.body.classList.add('pz-on');
+  const y = window.scrollY, D = cxWeekDays(prWk), t = todayISO();
+  let h = '<div class="pz"><div class="pz-top"><h1>'+(prTab === 'banca' ? 'Bancă' : 'Săptămâna')+'</h1>'+prSyncHtml()+'</div><div class="pz-seg" role="group" aria-label="Ce vezi">'+prBtn('tab', 'Săptămâna', prTab === 'sapt' ? 'on' : '', prD({ v: 'sapt' }))+prBtn('tab', 'Bancă', prTab === 'banca' ? 'on' : '', prD({ v: 'banca' }))+prBtn('unelte', 'Altele', '')+'</div>';
+  if (prTab === 'banca') h += prBancaHtml(); else {
+    h += '<div class="pz-wk">'+prBtn('wk', '‹', 'ic', prD({ v: -1 })+' aria-label="Săptămâna dinainte"')+'<b>'+cxE(cxDateShort(D[0]))+' – '+cxE(cxDateShort(D[6]))+'</b>'+prBtn('wk', '›', 'ic', prD({ v: 1 })+' aria-label="Săptămâna următoare"')+'</div>';
+    const P = prPosts().filter(p => D.indexOf(p.date) >= 0 && (p.pf || cxSi(p) >= 3)), R = D[6] >= t ? prPropune(prWk) : { zile: [], lipsa: 0 }, nVor = P.filter(p => (p.pf || prPfDin(p)) === 'vorbit').length, nCar = P.filter(p => (p.pf || prPfDin(p)) === 'carusel').length;
+    if (R.zile.length) h += '<div class="pz-gen">'+prBtn('gen', R.prog ? 'Pune săptămâna mea în plan' : P.length ? 'Completează săptămâna' : 'Fă săptămâna', 'pri lat', prD({ v: prWk }))+'<p>'+cxE(cxDe(R.zile.length, 'postare', 'postări')+': '+R.pf.map(f => PR_PF[f].s.toLowerCase()).join(', '))+'. Zilele și filmările se așază după programul tău.</p></div>';
+    h += '<div class="pz-zile">'+D.map(d => {
+      const z = prZi(d), ps = P.filter(p => p.date === d), fs = prPosts().filter(p => p.pf && p.pf !== 'carusel' && prStIdx(p) === 0 && p.date >= t && prFilmZi(p) === d), tr = d < t;
+      return '<div class="pz-ziua'+(d === t ? ' azi' : '')+(tr ? ' tr' : '')+'"><button type="button" class="pz-zcap" data-pr="ziua"'+prD({ z: d })+(tr ? ' disabled' : '')+'><b>'+cxE(cxDayName(d).slice(0, 3))+'</b><span>'+Number(d.slice(8))+'</span><em class="'+z.tip+'">'+cxE(PR_ZI[z.tip].l)+(z.sala ? ' + sală' : '')+'</em></button><div class="g">' +
+        fs.map(p => '<button type="button" class="pz-fl" data-pr="fisa"'+prD({ id: p.id })+'>Filmezi: '+prT(p)+(p.date !== d ? '' : ' (aceeași zi)')+'</button>').join('') +
+        ps.map(p => '<button type="button" class="pz-row" data-pr="'+(p.pf && p.fisa ? 'fisa' : 'veche')+'"'+prD({ id: p.id })+'><span class="g">'+prTag(p.pf ? p : { pf: prPfDin(p) })+'<b>'+prT(p)+'</b>'+prPuncte(p)+'</span></button>').join('') +
+        (!fs.length && !ps.length ? '<span class="pz-gol">'+(tr ? '' : prPotFilma(z.tip) ? 'Poți filma' : 'Fără conținut')+'</span>' : '')+'</div></div>'; }).join('')+'</div>';
+    const fv = (prPeek().sapt || {})[D[0]]; 
+    if (D[6] >= t) h += '<div class="pz-opt"><h2>Opțional</h2>' +
+      (nVor ? '' : fv && fv.faraVorbit ? '<p>Vorbitul: sărit săptămâna aceasta.</p>' : '<div class="pz-row pz-card"><span class="g"><b>Un vorbit scurt</b><small>3 fraze, cam 35 de secunde</small></span>'+prBtn('vorbit', 'Adaugă', 'mic')+prBtn('faravorbit', 'Sar săptămâna', 'mic', prD({ z: D[0] }))+'</div>') +
+      (nCar >= 2 ? '<p>Ai 2 carusele, maximul pe săptămână.</p>' : '<div class="pz-row pz-card"><span class="g"><b>Un carusel din bancă</b><small>'+nCar+' din cel mult 2</small></span>'+prBtn('tab', 'Alege', 'mic', prD({ v: 'banca', f: 'carusel' }))+'</div>') + '</div>';
+  }
+  el.innerHTML = h + '</div>'; if (prSapt.y) { window.scrollTo(0, y); } prSapt.y = 1;
+}
+let prBf = 'toate';
+function prBancaHtml(){
+  const B = (prPeek().banca || []), F = ['toate'].concat(PR_ORD.filter(k => B.some(b => (b.post.pf || prPfDin(b.post)) === k)));
+  if (F.indexOf(prBf) < 0) prBf = 'toate';
+  const L = B.filter(b => prBf === 'toate' || (b.post.pf || prPfDin(b.post)) === prBf);
+  const RT = prPeek().retete || [];
+  return '<p class="pz-p">Nimic de aici nu e restanță. Pui în săptămână doar ce vrei.</p>' + (F.length > 2 ? '<div class="pz-chips">'+F.map(k => prBtn('bf', k === 'toate' ? 'Toate' : PR_PF[k].s, k === prBf ? 'on' : '', prD({ v: k }))).join('')+'</div>' : '') +
+    (L.length ? L.map(b => '<div class="pz-row pz-card"><span class="g">'+prTag({ pf: b.post.pf || prPfDin(b.post) })+'<b>'+cxE(cxClip(cxTitle(b.post).replace(/\s*\[ADRIAN[^\]]*\]\.?/g, ''), 64))+'</b><small>'+cxE(b.motiv === 'migrare' ? 'din planul vechi, ' + cxDateShort(b.din) : b.motiv || 'pusă de tine')+'</small></span>'+prBtn('dinbanca', 'Pune în plan', 'mic', prD({ id: b.id }))+'</div>').join('') : '<p class="pz-gol">Banca e goală.</p>') +
+    '<div class="pz-opt"><h2>Rețetele tale</h2><p>'+(RT.length ? cxDe(RT.filter(r => !r.incomplet).length, 'rețetă', 'rețete')+' din lista ta, cu ingrediente, kcal și proteină.' : 'Încă nu e nicio rețetă. Adaug-o pe prima.')+'</p>'+RT.filter(r => r.incomplet).map(r => '<div class="pz-q"><small>Rețetă incompletă, nu intră în plan</small><b>'+cxE(r.n)+': câte grame de grăsimi are?</b><div class="pz-in"><input id="pr-r-g" type="number" inputmode="decimal" min="0" aria-label="Grăsimi, grame">'+prBtn('incomplet', 'Pune', 'pri', prD({ id: r.id }))+'</div></div>').join('')+prBtn('reteta', 'Adaugă o rețetă', '')+'</div>';
+}
+
+/* ---------- FIȘA ---------- */
+function prFisaHtml(S){
+  const p = cxPost(S.id); if (!p) return '';
+  const F = p.fisa || {}, C = prCadre(p), k = prSt(p).k, L = prLipsa(p), c0 = S.c || 0, oc = prMcOcupat(p), ap = !!F.ok || prStIdx(p) > 0;
+  let h = '<div class="pz-fh">'+prTag(p)+'<span class="g">'+cxE(p.date >= todayISO() ? 'Postezi ' + prCand(p.date) + ', ' + ((p.pub && p.pub.time) || '18:17') : cxDateShort(p.date))+'</span>'+prBtn('inchide', '×', 'ic', ' aria-label="Închide"')+'</div>' +
+    '<h1 class="pz-hook">'+cxE(p.hook || p.idea)+'</h1>' + prPuncte(p);
+  if (L) h += prIntrebHtml(p, L);
+  // un singur buton mare, după stare
+  let a = '';
+  if (k === 'film' && p.pf === 'carusel') a = prBtn('carusel', 'Deschide caruselul', 'pri lat', prD({ id: p.id })) + prBtn('st', 'Slide-urile sunt gata', 'lat', prD({ id: p.id, v: 'aprob' }));
+  else if (k === 'film' && !ap) a = '<div class="pz-3">'+prBtn('aproba', 'Aprob', 'pri', prD({ id: p.id }))+prBtn('hook', 'Schimbă hook-ul', '', prD({ id: p.id }))+prBtn('text', 'Refă textul', '', prD({ id: p.id }))+'</div>';
+  else if (k === 'film') a = prBtn('filmeaza', C.some(c => c.fac) ? 'Continuă filmarea' : 'Începe filmarea', 'pri lat', prD({ id: p.id }));
+  else if (k === 'montaj') a = prMontajHtml(p);
+  else if (k === 'aprob') a = (prMontat(p) ? '<div class="cx pz-up">' + (cxSafe(() => cxPostVideoHtml(p), '') || '') + '</div>' : '') + '<div class="pz-3">'+prBtn('st', p.pf === 'carusel' ? 'Aprob caruselul' : 'Aprob montajul', 'pri', prD({ id: p.id, v: 'prog' }))+(p.pf === 'carusel' ? prBtn('carusel', 'Vezi slide-urile', '', prD({ id: p.id })) : prBtn('st', 'De refăcut', '', prD({ id: p.id, v: 'montaj' })))+'</div>';
+  else if (k === 'prog') a = prBtn('pas', 'Postează', 'pri lat', prD({ k: 'post', id: p.id }));
+  else if (k === 'postat') a = prBtn('story', 'Pune story-ul', 'pri lat', prD({ id: p.id }));
+  else if (k === 'story' && F.kw) a = prBtn('pas', 'Mută ' + F.kw + ' în ManyChat', 'pri lat', prD({ k: 'mc', id: p.id }));
+  h += '<div class="pz-act">'+a+'</div>';
+  if (oc && prStIdx(p) < 6) h += '<p class="pz-av">'+cxE(F.kw)+' e legat acum de „'+cxE(cxClip(oc, 48))+'”. După postare îl muți pe cea nouă.</p>';
+  if (C.length) {
+    h += '<div class="pz-2"><div>'+prPrev(p, Math.min(c0, C.length - 1))+'<button type="button" class="pz-lk" data-pr="zone">'+(prZone ? 'Fără zone' : 'Cu zone sigure')+'</button></div><div class="pz-cadre">' +
+      C.map((c, i) => '<button type="button" class="pz-c'+(i === c0 ? ' on' : '')+'" data-pr="cadru"'+prD({ i: i })+'><span class="n'+(c.fac === 'video' ? ' f' : c.fac === 'poza' ? ' x' : '')+'">'+(c.fac === 'video' ? '✓' : i + 1)+'</span><span class="g"><b>'+cxE(c.ex ? PR_EX[c.ex].s : cxClip(c.ce, 46))+'</b><small>'+cxE([c.sec + ' s', c.un, c.ech !== 'nimic' ? c.ech : ''].filter(Boolean).join(' · '))+'</small></span></button>').join('') + '</div></div>';
+    const c = C[Math.min(c0, C.length - 1)];
+    h += '<div class="pz-det"><b>Cadrul '+(Math.min(c0, C.length - 1) + 1)+'.</b> '+cxE(c.ce)+(c.reps ? ' <span>'+cxE(c.reps.charAt(0).toUpperCase() + c.reps.slice(1))+'.</span>' : '')+'</div>';
+  }
+  if (F.rand && F.rand.length && p.pf === 'reteta' && !F.veche) h += '<details class="pz-d"><summary>Ingrediente și valori</summary><ul>'+F.rand.map(r => '<li>'+cxE(r)+'</li>').join('')+'</ul></details>';
+  if (F.fraze) h += '<div class="pz-fraze">'+F.fraze.map((f, i) => '<p><i>'+(i + 1)+'</i>'+cxE(f)+'</p>').join('')+'</div>';
+  h += '<div class="pz-mini"><p><span>CTA</span>Comentează '+cxE(F.kw || '')+'</p>'+(F.coperta && C.length ? '<p><span>Coperta</span>Cadrul '+F.coperta.cadru+', „'+cxE(F.coperta.text)+'”</p>' : '')+(p.hashtags ? '<p><span>Hashtag-uri</span>'+cxE(p.hashtags)+'</p>' : '')+
+    (F.story ? '<p><span>Story</span>'+cxE(F.story.q)+' '+cxE(F.story.a)+' / '+cxE(F.story.b)+'</p>' : '')+(F.pin ? '<p><span>De fixat</span>'+cxE(F.pin)+'</p>' : '')+
+    (F.model && cxSafeUrl(F.model.url) ? '<p><span>Video-model</span><a class="pz-lk" href="'+cxA(cxSafeUrl(F.model.url))+'" target="_blank" rel="noopener">Vezi exemplul din inspirația ta</a></p>' : '')+'</div>';
+  h += '<div class="pz-cap"><h2>Descrierea</h2>' + (prEdit === p.id ? '<textarea id="pr-cap" rows="9">'+cxE(p.caption || '')+'</textarea><div class="pz-3">'+prBtn('capok', 'Salvează', 'pri', prD({ id: p.id }))+prBtn('capno', 'Renunț', '')+'</div>'
+    : '<p class="'+(S.tot ? '' : 'scurt')+'">'+cxE(p.caption || '').replace(/\n+/g, S.tot ? m => m.replace(/\n/g, '<br>') : '<br>')+'</p><div class="pz-3">'+prBtn('captot', S.tot ? 'Strânge' : 'Vezi toată', '')+prBtn('copie', 'Copiază', '', prD({ id: p.id }))+prBtn('capedit', 'Modifică', '', prD({ id: p.id }))+'</div>') + '</div>';
+  if (prStIdx(p) < 4) h += '<div class="pz-jos">'+(ap && p.pf !== 'carusel' ? prBtn('hook', 'Schimbă hook-ul', '', prD({ id: p.id }))+prBtn('text', 'Refă textul', '', prD({ id: p.id })) : '')+(p.pf !== 'carusel' && prStIdx(p) === 0 ? prBtn('altul', 'Alt subiect', '', prD({ id: p.id })) : '')+prBtn('respinge', 'Nu-mi place', '', prD({ id: p.id }))+prBtn('mutadinfisa', 'Mută ziua', '', prD({ id: p.id }))+prBtn('labanca', 'În bancă', '', prD({ id: p.id }))+'</div>';
+  return h;
+}
+function prIntrebHtml(p, L){
+  const RT = (prPeek().retete || []).filter(r => !r.incomplet), des = /desert/i.test(cxTitle(p)), nr = r => r.mea ? 0 : Number(String(r.id).replace(/\D/g, ''));
+  const ret = /rețet/i.test(L) ? RT.filter(r => des ? /cană|spumă|budincă|clătite|frigănele/i.test(r.n) && !/semințe/i.test(r.n) : !nr(r) || nr(r) >= 26 && nr(r) <= 75 && r.p >= 25 && (r.t1 || 0) + (r.t2 || 0) <= 25) : [];
+  const op = ret.length ? [ret[0], ret[2 % ret.length], ret[4 % ret.length]].filter((x, i, a) => x && a.indexOf(x) === i) : [];
+  return '<div class="pz-q"><small>O singură întrebare</small><b>'+cxE(L.charAt(0).toUpperCase() + L.slice(1))+'?</b><div class="pz-chips">'+op.map(r => prBtn('raspuns', cxE(r.n), '', prD({ id: p.id, v: r.n }))).join('')+prBtn('raspuns', 'Scoate partea', '', prD({ id: p.id, v: '' }))+'</div><div class="pz-in"><input id="pr-rasp" type="text" placeholder="Sau scrie tu, pe scurt" aria-label="Răspunsul tău">'+prBtn('raspunsin', 'Pune', 'pri', prD({ id: p.id }))+'</div></div>';
+}
+function prMontajHtml(p){
+  const j = prJobMontaj(p);
+  if (j) return '<p class="pz-av ok">Claude montează. Te anunț aici când e gata de aprobat.</p>'+(cxMotorDirect() ? '' : '<a class="pz-b lat" href="'+cxA(cxMotorTaskUrl())+'" target="_blank" rel="noopener">Pornește montajul pe laptop</a>')+prBtn('st', 'L-am montat eu', 'lat', prD({ id: p.id, v: 'aprob' }));
+  const n = cxUpClips(p).length;
+  return prBtn('st', 'L-am montat eu', 'pri lat', prD({ id: p.id, v: 'aprob' })) + '<div class="cx pz-up">'+cxSafe(() => cxUpBlockHtml(p, null), '')+'</div>' + (n ? prBtn('montclaude', 'Trimite clipurile la Claude', 'lat', prD({ id: p.id })) : '');
+}
+
+/* ---------- celelalte foi ---------- */
+function prCap(t, s){ return '<div class="pz-fh"><h1 class="g">'+t+'</h1>'+prBtn('inchide', '×', 'ic', ' aria-label="Închide"')+'</div>'+(s ? '<p class="pz-p">'+s+'</p>' : ''); }
+/* numărătoarea înainte / după, chiar în aplicație */
+function prNumTab(a, b, h){ return '<table class="pz-num"><tr><th></th><th>Înainte</th><th>'+h+'</th></tr>' + [['Materiale de inspirație', 'materiale'], ['Conturi urmărite', 'conturi'], ['Linkuri salvate', 'linkuri'], ['Postări publicate', 'publicate'], ['Nepostate în calendar', 'nepostate'], ['În bancă', 'banca']].map(x => '<tr'+(['nepostate', 'banca'].indexOf(x[1]) < 0 && b[x[1]] < a[x[1]] ? ' class="rau"' : '')+'><td>'+x[0]+'</td><td>'+a[x[1]]+'</td><td>'+b[x[1]]+'</td></tr>').join('') + '</table>'; }
+/* înainte să apeși: numerele de acum și cele de după trecere */
+function prNumPrev(){ const a = prNumere(), n = prVechi().length; return prNumTab(a, Object.assign({}, a, { nepostate: a.nepostate - n, banca: a.banca + n }), 'După') + '<p class="pz-p">Dacă scade ceva din primele 4 rânduri, trecerea se anulează singură.</p>'; }
+function prNumHtml(){
+  const a = prPeek().inainte, b = prNumere(); if (!a) return '';
+  return prNumTab(a, b, 'Acum');
+}
+function prSheetHtml(){
+  const S = prSheet; if (!S) return ''; const p = S.id ? cxPost(S.id) : null;
+  if (S.id && !p) { prSheet = null; return ''; }
+  if (S.t === 'fisa') return prFisaHtml(S);
+  if (S.t === 'neconectat') return prCap('Neconectat, nu lucra aici', 'Pe acest dispozitiv, datele nu sunt legate de celelalte. Un card făcut aici s-ar pierde.') + prBtn('leaga', 'Leagă dispozitivul', 'pri lat');
+  if (S.t === 'migrare') return prCap('Fac copia de siguranță', 'Durează câteva secunde. Nu închide aplicația.');
+  if (S.t === 'migrat') return prCap('Gata, ai trecut', 'Copia e făcută'+(S.cop ? ' pe acest dispozitiv și în GitHub' : ' pe acest dispozitiv')+'. În bancă sunt '+cxDe(S.n, 'postare veche', 'postări vechi')+', întregi.') + prNumHtml() + prBtn('gen0', prProgram(0) ? 'Pune săptămâna mea în plan' : 'Fă săptămâna', 'pri lat') + prBtn('inchide', 'Mai târziu', 'lat');
+  if (S.t === 'ziua') { const z = prZi(S.z), pf = prPosts().filter(q => q.pf && q.film === S.z && prStIdx(q) === 0); return prCap(cxE(cxDateLong(S.z)), 'Filmările se pun doar în zile libere și în concediu.') + prZiBtns(S.z) + (z.tip === 'liber' ? prBtn('sala', z.sala ? 'Fără sală în ziua aceea' : 'Am și sală', 'lat', prD({ z: S.z })) : '') + prBtn('ziasapt', 'La fel toată săptămâna', 'lat', prD({ z: S.z, v: z.tip })) + (!prPotFilma(z.tip) && pf.length ? '<p class="pz-av">'+cxDe(pf.length, 'filmare se mută', 'filmări se mută')+(pf.length === 1 ? ' singură' : ' singure')+' în următoarea zi liberă.</p>' : '') + prBtn('inchide', 'Gata', 'pri lat'); }
+  if (S.t === 'muta') { const z = prMutaUnde(p), d2 = (p.mutat || 0) >= 1; return prCap('„'+prT(p)+'”', p.date < todayISO() ? 'N-a ieșit '+prZiTrec(p.date)+'. Nu e nicio problemă.' : 'Nu mai e o zi liberă de filmat până atunci.') + (z ? prBtn('mutaok', 'Mută '+cxE(prPe(z.d))+(z.f && prStIdx(p) === 0 ? ', filmezi '+cxE(prCand(z.f)) : ''), d2 ? 'lat' : 'pri lat', prD({ id: p.id })) : '') + prBtn('labanca', 'Pune-o în bancă', d2 || !z ? 'pri lat' : 'lat', prD({ id: p.id })) + (d2 ? '<p class="pz-p">Ai mai mutat-o o dată. Mai bine o lași în bancă.</p>' : ''); }
+  if (S.t === 'respinge') return prCap('Ce nu merge?', 'Țin minte motivul și nu repet greșeala.') + '<div class="pz-chips mari">'+PR_MOTIVE.filter(m => m !== 'nu sunt mesele mele' || p.pf === 'reteta' || p.pf === 'lista').map(m => prBtn('motiv', cxE(m.charAt(0).toUpperCase() + m.slice(1)), '', prD({ id: p.id, v: m }))).join('')+'</div>' + prBtn('fisa', 'Înapoi la fișă', 'lat', prD({ id: p.id }));
+  if (S.t === 'hook') { const F = p.fisa; return prCap('Alege hook-ul') + F.hooks.map((x, i) => '<button type="button" class="pz-row pz-card'+(i === (F.hi || 0) ? ' on' : '')+'" data-pr="hookok"'+prD({ id: p.id, i: i })+'><span class="g"><b>'+cxE(x)+'</b></span></button>').join('') + '<div class="pz-in"><input id="pr-hook" type="text" maxlength="90" placeholder="Sau scrie-l tu" aria-label="Hook scris de tine">'+prBtn('hookin', 'Pune', 'pri', prD({ id: p.id }))+'</div>' + prBtn('fisa', 'Înapoi la fișă', 'lat', prD({ id: p.id })); }
+  if (S.t === 'altul') return prCap('Alt subiect', 'Aceeași zi, același format.') + prSurse(p.pf).filter(s => s.id !== p.src && !(prPeek().resp || []).some(r => r.src === s.id) && (p.pf !== 'reteta' || s.bun)).slice(0, 24).map(s => '<button type="button" class="pz-row pz-card" data-pr="altulok"'+prD({ id: p.id, v: s.id })+'><span class="g"><b>'+cxE(s.n)+'</b><small>'+cxE(s.s)+'</small></span></button>').join('') + prBtn('fisa', 'Înapoi la fișă', 'lat', prD({ id: p.id }));
+  if (S.t === 'post') { const v = cxSafe(() => cxPostVideo(p), null), oc = prMcOcupat(p); return prCap('Postează la '+cxE((p.pub && p.pub.time) || '18:17'), 'Același material pe Instagram, Facebook și TikTok.') + (oc ? '<p class="pz-av">Cuvântul '+cxE(p.fisa.kw)+' e legat acum de „'+cxE(cxClip(oc, 48))+'”. După postare îl muți.</p>' : '') + (v && cxSafeUrl(v.video_final) ? '<a class="pz-b lat" href="'+cxA(cxSafeUrl(v.video_final))+'" target="_blank" rel="noopener">1. Descarcă video-ul</a>' : '') + prBtn('copie', 'Copiază descrierea', 'lat', prD({ id: p.id })) + (p.fisa.coperta ? '<p class="pz-p">Coperta: cadrul '+p.fisa.coperta.cadru+', cu textul „'+cxE(p.fisa.coperta.text)+'”.</p>' : '') + prBtn('postat', 'Am postat pe toate trei', 'pri lat', prD({ id: p.id })) + prBtn('fisa', 'Vezi fișa', 'lat', prD({ id: p.id })); }
+  if (S.t === 'story') { const s = p.fisa.story, post = prStIdx(p) >= 4; return prCap('Story-ul', 'Doar Instagram și Facebook. Distribui Reel-ul, scrii textul sus și pui sondajul jos.') + '<div class="pz-2 st"><div>'+prPrev(p, 0, { story: 1 })+'</div><div><p class="pz-lab">Textul de sus</p><p>'+cxE(s.txt)+'</p><p class="pz-lab">Sondajul</p><p>'+cxE(s.q)+'<br>'+cxE(s.a)+' / '+cxE(s.b)+'</p>'+prBtn('copiest', 'Copiază textul', '', prD({ id: p.id }))+'</div></div>' + (!s.ok ? prBtn('stok', 'Aprob story-ul', 'pri lat', prD({ id: p.id })) : post ? prBtn('stpus', 'Am pus story-ul', 'pri lat', prD({ id: p.id })) : '<p class="pz-av ok">Aprobat. Îl pui după ce postezi Reel-ul.</p>') + (post ? prBtn('stfara', 'Fără story de data aceasta', 'lat', prD({ id: p.id })) : ''); }
+  if (S.t === 'mc') { const k = p.fisa.kw; return prCap('Mută '+cxE(k)+' în ManyChat', 'Pe planul gratuit, un cuvânt răspunde la o singură postare.') + '<ol class="pz-ol"><li>Deschide fluxul '+cxE(k)+' și apasă pe declanșatorul de comentarii.</li><li>La postare, alege „'+prT(p)+'”.</li><li>Verifică: apare miniatura postării noi și cuvântul '+cxE(k)+'.</li></ol><a class="pz-b lat" href="https://app.manychat.com/" target="_blank" rel="noopener">Deschide ManyChat</a>' + prBtn('mcok', 'L-am mutat și am verificat', 'pri lat', prD({ id: p.id })); }
+  if (S.t === 'reteta') return prCap('O rețetă a ta', 'Doar cantități reale. Cifrele apar pe ecran.') + ['n|Numele|Omletă cu brânză de vaci', 'ing|Ingredientele, câte unul pe rând|3 ouă\n100 g brânză de vaci', 'prep|Cum o faci, pe scurt|Bați ouăle, pui brânza, 5 minute în tigaie.'].map(x => { const [k, l, h] = x.split('|'); return '<label class="pz-f"><span>'+l+'</span>'+(k === 'n' ? '<input id="pr-r-n" type="text" placeholder="'+cxA(h)+'">' : '<textarea id="pr-r-'+k+'" rows="'+(k === 'ing' ? 5 : 3)+'" placeholder="'+cxA(h)+'"></textarea>')+'</label>'; }).join('') + '<div class="pz-f3">'+[['min', 'Minute'], ['kcal', 'kcal'], ['p', 'Proteină, g']].map(x => '<label class="pz-f"><span>'+x[1]+'</span><input id="pr-r-'+x[0]+'" type="number" inputmode="numeric" min="0"></label>').join('')+'</div>' + prBtn('retetaok', 'Salvează rețeta', 'pri lat');
+  if (S.t === 'unelte') return prCap('Altele', 'Uneltele de dinainte, neschimbate.') + [['idei', 'Banca de idei'], ['rezultate', 'Rezultatele postărilor'], ['competitori', 'Competitori'], ['automat', 'Cererile către Claude și conectarea']].map(x => '<button type="button" class="pz-row pz-card" data-pr="vechi"'+prD({ v: x[0] })+'><span class="g"><b>'+x[1]+'</b></span></button>').join('') + prBtn('descarca', 'Descarcă backup', 'lat') + prBtn('restaureaza', 'Restaurează dintr-un backup', 'lat') + (prPeek().migAt ? prBtn('miginapoi', 'Anulează trecerea la sistemul nou', 'lat') : '');
+  return '';
+}
+function prZiTrec(iso){ return iso === isoAddDays(todayISO(), -1) ? 'ieri' : 'pe ' + cxDateShort(iso); }
+
+/* ---------- ÎNCEPE FILMAREA ---------- */
+function prFilmHtml(){
+  const p = cxPost(prFilm.id), C = p ? prCadre(p) : []; if (!p || !C.length) { prFilm = null; return ''; }
+  if (prFilm.gata) return '<div class="pz-fm"><div class="pz-fm-c"><h1>Toate cadrele sunt filmate</h1><p class="pz-p">'+(prVideoOk(p) ? 'Urmează montajul. Poate fi și mâine.' : 'Un cadru e doar poză, iar Reel-ul are nevoie de video.')+'</p></div><div class="pz-fm-j">'+(prVideoOk(p) ? prBtn('filmgata', 'Gata', 'pri lat') : prBtn('filmpoza', 'Filmează cadrul acela', 'pri lat'))+'</div></div>';
+  const i = Math.min(prFilm.i, C.length - 1), c = C[i], F = p.fisa, tele = c.tele && F.fraze;
+  const tx = prRanduri(p, c);
+  return '<div class="pz-fm" role="dialog" aria-label="Filmare"><div class="pz-fm-s"><span>'+(tele ? 'Teleprompter' : 'Cadrul '+(i + 1)+' din '+C.length)+'</span><span class="pz-fm-p">'+C.map((x, n) => '<i class="'+(x.fac === 'video' ? 'f' : n === i ? 'a' : '')+'"></i>').join('')+'</span>'+prBtn('filmx', '×', 'ic', ' aria-label="Oprește filmarea"')+'</div><div class="pz-fm-c">' +
+    (tele ? '<div class="pz-tele">'+F.fraze.map((f, n) => '<p class="'+(n === (prFilm.f || 0) ? 'on' : '')+'" data-pr="fraza"'+prD({ i: n })+'>'+cxE(f)+'</p>').join('')+'</div>'
+      : '<div class="pz-fm-v">'+(c.ex ? prFig(c.ex) : prSch(c.sch))+'</div><h1>'+cxE(c.nume || cxClip(c.ce, 220))+'</h1>'+(c.nume ? '<p class="ce">'+cxE(c.ce)+'</p>' : '') +
+        '<div class="pz-fm-i"><span><small>Durata</small>'+c.sec+' s</span><span><small>Unghiul</small>'+cxE(c.un)+'</span><span><small>Ai nevoie de</small>'+cxE(c.ech)+'</span></div>'+(c.reps ? '<p class="ce">'+cxE(c.reps.charAt(0).toUpperCase() + c.reps.slice(1))+'.</p>' : '') +
+        (tx.length ? '<div class="pz-fm-t"><small>Textul de pe ecran, se pune la montaj</small>'+tx.map(t => '<p>'+cxE(t)+'</p>').join('')+'</div>' : '')) +
+    (F.model && F.model.url ? '<a class="pz-lk" href="'+cxA(cxSafeUrl(F.model.url))+'" target="_blank" rel="noopener">Vezi video-modelul</a>' : '') + '</div><div class="pz-fm-j">' +
+    prBtn('cfac', c.fac === 'video' ? 'Filmat. Mai departe' : 'Am filmat', 'pri lat', prD({ i: i, v: 'video' })) + '<div class="pz-3">'+(i ? prBtn('cinapoi', 'Înapoi', '') : '')+(C.length > 2 && c.rol !== 'hook' ? prBtn('cfac', 'Sar cadrul', '', prD({ i: i, v: 'sarit' })) : '')+prBtn('cfac', 'Am doar o poză', '', prD({ i: i, v: 'poza' }))+'</div></div></div>';
+}
+
+/* ---------- rădăcina foilor ---------- */
+function prRoot(){
+  let r = document.getElementById('pr-root');
+  if (!r) { r = document.createElement('div'); r.id = 'pr-root'; document.body.appendChild(r); }
+  const old = r.querySelector('.pz-sh-in'), y = old ? old.scrollTop : 0, key = prSheet ? prSheet.t + (prSheet.id || '') : '', same = prRoot.k === key; prRoot.k = key;
+  const a = document.activeElement; if (same && a && r.contains(a) && /INPUT|TEXTAREA/.test(a.tagName) && a.value && !prRoot.forta) return;
+  let h = ''; const s = prSheet ? prSheetHtml() : ''; if (s) h = '<div class="pz pz-sh" role="dialog" aria-modal="true"><div class="pz-sh-in">'+s+'</div></div>';
+  if (prFilm) { const f = prFilmHtml(); if (f) h = '<div class="pz">'+f+'</div>'; }
+  r.innerHTML = h; document.body.classList.toggle('pz-lock', !!h);
+  const n = r.querySelector('.pz-sh-in'); if (n && same) n.scrollTop = y;
+}
+function prInchide(){ if (prFilm) { prFilm = null; cxWake(false); } else prSheet = null; prEdit = null; prDraw(); }
+function prEscape(){ if (!prSheet && !prFilm) return false; prInchide(); return true; }
+
+/* ---------- butoanele ---------- */
+function prPasGo(k, id, off){
+  if (k === 'plan') { prWk = Number(off) || 0; prGen(prWk); return; }
+  if (k === 'fu') { if (typeof appFuStart === 'function') appFuStart(); else switchTab('crm'); return; }
+  const p = cxPost(id); if (!p) return;
+  if (k === 'film') { const F = p.fisa; if (F && !F.ok) { F.ok = 1; prSave(); } prFilmStart(p); return; }
+  if (k === 'car') { prSheet = { t: 'fisa', id: id }; prRoot(); return; }
+  prSheet = { t: { intreb: 'fisa', montaj: 'fisa', aprob: 'fisa', muta: 'muta', post: 'post', story: 'story', mc: 'mc' }[k] || 'fisa', id: id }; prRoot();
+}
+function prFilmStart(p){ if (!prPoate()) return; const C = prCadre(p), i = C.findIndex(c => c.fac !== 'video' && c.fac !== 'sarit'); prSheet = null; prFilm = { id: p.id, i: i < 0 ? 0 : i, f: 0 }; cxWake(true); prRoot(); }
+const PR_ACT = {
+  pas: d => prPasGo(d.k, d.id, d.off), inchide: () => prInchide(), fisa: d => { prSheet = { t: 'fisa', id: d.id }; prEdit = null; prRoot(); },
+  leaga: () => { prSheet = null; prRoot(); switchTab('calendar'); cxView = 'automat'; cxSheet = { type: 'sync-join', code: '' }; renderStudio(); cxRenderRoot(); },
+  sync: () => { if (cxSyncMeta().conflict) { cxView = 'automat'; switchTab('calendar'); return; } toast('Verific…'); cxSyncRun(true).then(prSyncTick); },
+  zitip: d => { if (!prPoate()) return; prDo(() => prZiSet(d.z, { tip: d.v })); }, sala: d => { if (!prPoate()) return; prDo(() => prZiSet(d.z, { sala: !prZi(d.z).sala })); },
+  ziasapt: d => { if (!prPoate()) return; prDo(() => cxWeekDays(Math.floor(cxDaysBetween(cxWeekStart(0), d.z) / 7)).filter(x => x >= todayISO()).forEach(x => prZiSet(x, { tip: d.v }))); toast('Toată săptămâna: ' + PR_ZI[d.v].l.toLowerCase() + '.'); },
+  descarca: () => exportData(), restaureaza: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.txt,application/json,text/plain'; i.id = 'pr-fis'; i.style.display = 'none'; i.onchange = () => { if (i.files[0]) prRestaureaza(i.files[0]); i.remove(); }; document.body.appendChild(i); i.click(); },
+  incomplet: d => { const r = prP().retete.find(x => x.id === d.id), v = Number((document.getElementById('pr-r-g') || {}).value); if (!r || !(v >= 0) || String((document.getElementById('pr-r-g') || {}).value).trim() === '') { toast('Scrie grăsimile, în grame.', 'error'); return; } prRoot.forta = 1; prDo(() => { r.g = v; delete r.incomplet; }); prRoot.forta = 0; toast('Rețeta e completă.'); },
+  ziua: d => { prSheet = { t: 'ziua', z: d.z }; prRoot(); }, maitarziu: () => { prLater = true; prDraw(); }, migreaza: () => prMigreaza(),
+  miginapoi: () => { if (confirm('Calendarul revine exact cum era înainte de trecere. Cardurile noi nepostate rămân în bancă. Continui?')) prMigInapoi(); },
+  gen: d => prGen(Number(d.v)), gen0: () => { prSheet = null; prWk = 0; const n = prGen(0); prRoot(); if (n) { prTab = 'sapt'; switchTab('calendar'); } },
+  tab: d => { prTab = d.v; if (d.f) prBf = d.f; prSapt.y = 0; prDraw(); window.scrollTo(0, 0); }, wk: d => { prWk = Math.max(-8, Math.min(6, prWk + Number(d.v))); prDraw(); }, bf: d => { prBf = d.v; prDraw(); },
+  unelte: () => { prSheet = { t: 'unelte' }; prRoot(); }, vechi: d => { prSheet = null; prRoot(); cxView = d.v; if (activeTab !== 'calendar') switchTab('calendar'); else renderStudio(); }, sapt: () => { cxView = 'azi'; prDraw(); },
+  veche: d => { cxView = 'rezultate'; renderStudio(); cxOpen(d.id); }, carusel: d => { prSheet = null; prRoot(); if (activeTab !== 'calendar') switchTab('calendar'); cxOpen(d.id); },
+  vorbit: () => prAdaugaVorbit(prWk), faravorbit: d => prDo(() => { prP().sapt[d.z] = Object.assign({}, prP().sapt[d.z] || {}, { faraVorbit: 1 }); }),
+  dinbanca: d => prDinBanca(d.id), reteta: () => { if (!prPoate()) return; prSheet = { t: 'reteta' }; prRoot(); }, retetaok: () => prRetetaPune(),
+  labanca: d => { const p = cxPost(d.id); prSheet = null; prDo(() => prLaBanca(p, '')); toast('E în bancă. Nu devine restanță.'); },
+  mutadinfisa: d => { const p = cxPost(d.id), z = prMutaUnde(p); if (!z) { toast('Nu e altă zi bună în următoarele 10 zile.', 'error'); return; } prMuta(p); prRoot(); }, mutaok: d => { prSheet = null; prMuta(cxPost(d.id)); prRoot(); },
+  aproba: d => { prDo(() => { cxPost(d.id).fisa.ok = 1; }); toast('Fișa e aprobată.'); }, zone: () => { prZone = !prZone; prRoot(); }, cadru: d => { prSheet.c = Number(d.i); prRoot(); },
+  hook: d => { prSheet = { t: 'hook', id: d.id }; prRoot(); }, hookok: d => prHook(d.id, Number(d.i)), hookin: d => { const v = (document.getElementById('pr-hook') || {}).value || ''; if (!v.trim()) { toast('Scrie hook-ul întâi.', 'error'); return; } const F = cxPost(d.id).fisa; F.hooks.push(v.trim()); prHook(d.id, F.hooks.length - 1); },
+  text: d => { const p = cxPost(d.id), F = p.fisa; if (!F.cap || F.cap.length < 2) { toast('La o postare veche modifici descrierea direct.'); prEdit = p.id; prRoot(); return; } prDo(() => { F.capMan = 0; F.ci = ((F.ci || 0) + 1) % F.cap.length; prScrie(p); }); toast('Am rescris descrierea.'); },
+  altul: d => { prSheet = { t: 'altul', id: d.id }; prRoot(); }, altulok: d => { const p = cxPost(d.id), s = prSursa(p.pf, d.v); if (!s) return; prDo(() => { const q = prNou(p.pf, s, p.date, p.fisa.kw); ['src', 'fisa', 'idea', 'hook', 'cta', 'caption', 'hashtags', 'broll', 'body'].forEach(k => { p[k] = q[k]; }); p.st = 'film'; }); prSheet = { t: 'fisa', id: p.id }; prRoot(); },
+  respinge: d => { prSheet = { t: 'respinge', id: d.id }; prRoot(); }, motiv: d => prRespinge(cxPost(d.id), d.v),
+  raspuns: d => { const p = cxPost(d.id); prDo(() => prLipsaPune(p, d.v)); toast(d.v ? 'Pus în fișă.' : 'Am scos partea fără răspuns.'); }, raspunsin: d => { const v = ((document.getElementById('pr-rasp') || {}).value || '').trim(); if (!v) { toast('Scrie răspunsul întâi.', 'error'); return; } prRoot.forta = 1; PR_ACT.raspuns({ id: d.id, v: v }); prRoot.forta = 0; },
+  copie: d => { copyToClipboard(cxCaptionText(cxPost(d.id))); }, copiest: d => { const s = cxPost(d.id).fisa.story; copyToClipboard(s.txt); },
+  captot: () => { prSheet.tot = !prSheet.tot; prRoot(); }, capedit: d => { prEdit = d.id; prRoot(); }, capno: () => { prEdit = null; prRoot.forta = 1; prRoot(); prRoot.forta = 0; }, capok: d => { const v = (document.getElementById('pr-cap') || {}).value || ''; prEdit = null; prRoot.forta = 1; prDo(() => { const p = cxPost(d.id); p.caption = v.trim(); p.fisa.capMan = 1; }); prRoot.forta = 0; toast('Descrierea e salvată.'); },
+  filmeaza: d => prFilmStart(cxPost(d.id)), filmx: () => prInchide(), fraza: d => { prFilm.f = Number(d.i); prRoot(); },
+  cinapoi: () => { prFilm.i = Math.max(0, prFilm.i - 1); prRoot(); }, cfac: d => prCadruFacut(Number(d.i), d.v), filmpoza: () => { const C = prCadre(cxPost(prFilm.id)); prFilm.i = Math.max(0, C.findIndex(c => c.fac === 'poza')); prFilm.gata = 0; prRoot(); },
+  filmgata: () => { const id = prFilm.id; prFilm = null; cxWake(false); prDo(() => prSetSt(cxPost(id), 'montaj')); toast('Bun. Postarea e la „De montat”.'); },
+  st: d => { const p = cxPost(d.id); pushUndo(); if (prSetSt(p, d.v)) { prSave(); prDraw(); if (d.v === 'aprob' && p.pf !== 'carusel') toast('Uită-te la el o dată, apoi aprobă-l.'); if (d.v === 'prog') toast('Aprobat. Îl postezi ' + prCand(p.date) + ', la ' + ((p.pub && p.pub.time) || '18:17') + '.'); } },
+  montclaude: d => { cxJobCreate('montaj', cxPost(d.id)).then(() => prDraw()); },
+  postat: d => { const p = cxPost(d.id); if (prSetSt(p, 'postat')) { prSheet = p.fisa && p.fisa.story ? { t: 'story', id: p.id } : null; prSave(); prDraw(); } },
+  story: d => { prSheet = { t: 'story', id: d.id }; prRoot(); }, stok: d => { prDo(() => { cxPost(d.id).fisa.story.ok = 1; }); toast('Story-ul e aprobat.'); },
+  stpus: d => { const p = cxPost(d.id); prDo(() => { p.fisa.story.pus = new Date().toISOString(); prSetSt(p, 'story'); }); prSheet = p.fisa.kw ? { t: 'mc', id: p.id } : null; prDraw(); }, stfara: d => { const p = cxPost(d.id); prSheet = null; prDo(() => { p.fisa.faraStory = 1; }); },
+  mcok: d => { const p = cxPost(d.id); prSheet = null; prDo(() => { prP().mc[p.fisa.kw] = { post: p.id, t: cxClip(p.idea, 60), at: todayISO() }; prSetSt(p, 'mc'); }); toast(p.fisa.kw + ' răspunde acum la postarea nouă.'); },
+};
+function prHook(id, i){ const p = cxPost(id); prRoot.forta = 1; prSheet = { t: 'fisa', id: id }; prDo(() => { const F = p.fisa, vechi = p.hook; F.hi = i; const nou = F.hooks[i]; p.hook = nou; if (F.capMan) p.caption = String(p.caption || '').replace(vechi, nou); prScrie(p); if (F.coperta && p.pf === 'lista') F.coperta.text = cxClip(nou, 48); }); prRoot.forta = 0; }
+function prCadruFacut(i, v){
+  const p = cxPost(prFilm.id), C = prCadre(p); if (!C[i]) return;
+  C[i].fac = v; C[i].la = new Date().toISOString(); prSave();
+  if (v === 'poza') toast('Notat ca poză. Reel-ul rămâne „De filmat” până ai și cadrul video.', 'error');
+  const u = C.findIndex((c, k) => k > i && !c.fac); const g = u >= 0 ? u : C.findIndex(c => !c.fac);
+  if (g < 0) prFilm.gata = 1; else prFilm.i = g; prRoot();
+}
+function prRetetaPune(){
+  const g = k => ((document.getElementById('pr-r-' + k) || {}).value || '').trim(), ing = g('ing').split('\n').map(x => x.trim()).filter(Boolean);
+  const kc = Number(g('kcal')), pr = Number(g('p')), mi = Number(g('min')); const lip = !g('n') ? 'numele' : !ing.length ? 'ingredientele' : !(mi > 0) ? 'minutele' : !(kc > 0) ? 'caloriile' : !(pr > 0) ? 'proteina' : '';
+  if (lip) { toast('Mai lipsesc: ' + lip + '.', 'error'); return; }
+  prRoot.forta = 1; prSheet = null; prDo(() => prP().retete.unshift({ id: uid(), n: g('n'), ing: ing, prep: g('prep') || 'Amesteci tot și servești.', kcal: kc, p: pr, t1: mi, t2: 0, mea: 1 })); prRoot.forta = 0; toast('Rețeta e în lista ta.');
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-pr]'); if (!b || b.disabled) return;
+  const f = PR_ACT[b.dataset.pr]; if (!f) return; e.preventDefault(); e.stopPropagation(); f(b.dataset);
+}, true);
+
+/* meniul: etichete noi, fără cifre roșii */
+function prMeniu(){
+  const on = prMode() !== 'vechi'; document.body.classList.toggle('pz-nou', on);
+  const set = (A, id, l, ic) => { const x = A.find(n => n.id === id); if (x) { if (!x.l0) { x.l0 = x.label; x.i0 = x.icon; } x.label = on ? l : x.l0; if (ic) x.icon = on ? ic : x.i0; } };
+  [NAV, BOTTOM_NAV].forEach(A => { set(A, 'dashboard', 'Azi', 'flame'); set(A, 'calendar', 'Săptămâna'); set(A, 'crm', 'Oameni'); });
+  const v = NAV.findIndex(n => n.id === 'venit'); if (on && v < 0) NAV.push({ id: 'venit', label: 'Venit și progres', icon: 'gauge' }); else if (!on && v >= 0) NAV.splice(v, 1);
 }
 
 function renderCalendar(){
@@ -25302,6 +26353,7 @@ function onContentClick(e){
   else if (action === 'save-current-cta') saveCurrentCTA();
   else if (action === 'use-saved-cta') useSavedCTA(Number(el.dataset.idx));
   else if (action === 'remove-saved-cta') removeSavedCTA(Number(el.dataset.idx));
+  else if (action === 'goto-tab' && prMode() !== 'vechi' && el.dataset.tab === 'calendar') { cxView = 'azi'; prTab = 'sapt'; prWk = 0; prSapt.y = 0; switchTab('calendar'); }
   else if (action === 'goto-tab') { if (el.dataset.owe) { crmView = 'active'; urgentOnly = false; clientStageFilter = null; leadSearch = ''; crmOwe = true; } switchTab(el.dataset.tab); }
   else if (action === 'reset-all') resetAllData();
   else if (action === 'export-data') exportData();
@@ -25337,7 +26389,7 @@ function onContentClick(e){
   else if (action === 'open-more') openMoreMenu();
   else if (action === 'close-more') closeMoreMenu();
   else if (action === 'close-more-backdrop') { if (e.target === el) closeMoreMenu(); }
-  else if (action === 'more-goto') { moreMenuOpen = false; renderOverlay(); switchTab(el.dataset.tab); }
+  else if (action === 'more-goto') { moreMenuOpen = false; renderOverlay(); if (el.dataset.tab === 'calendar' && prMode() !== 'vechi') { cxView = 'azi'; prTab = 'sapt'; prWk = 0; prSapt.y = 0; } switchTab(el.dataset.tab); }
   else if (action === 'more-notes') { moreMenuOpen = false; openNotes(); }
   else if (action === 'more-sync') { moreMenuOpen = false; openSync(); }
   else if (action === 'complete-followup') completeFollowup(el.dataset.id);
@@ -25595,11 +26647,12 @@ function onGlobalBlur(e){
    INIT
 ========================================================= */
 function anyOverlayOpen(){
-  return !!(notesOpen || paymentsOpenFor || qualifyOpenFor || clientSummaryFor || outreachPickerFor || postDetailFor || prompterFor || planOpen || ideaCaptureOpen || snippetOpenFor || syncOpen || moreMenuOpen || filmingMode || fabMenuOpen || leadQuickMenuFor || ctaPickerOpen || browseOpen || cxEditId || cxSheet || cxRecState || cxShootState || (typeof appFu !== 'undefined' && !!appFu));
+  return !!(notesOpen || paymentsOpenFor || qualifyOpenFor || clientSummaryFor || outreachPickerFor || postDetailFor || prompterFor || planOpen || ideaCaptureOpen || snippetOpenFor || syncOpen || moreMenuOpen || filmingMode || fabMenuOpen || leadQuickMenuFor || ctaPickerOpen || browseOpen || cxEditId || cxSheet || cxRecState || cxShootState || (typeof appFu !== 'undefined' && !!appFu) || prSheet || prFilm);
 }
 function onGlobalKeydown(e){
   if (prompterFor && prompterKey(e)) return;
   if (e.key === 'Escape') {
+    if (prEscape()) return;
     if (cxEscape()) return;
     if (notesOpen) { closeNotes(); return; }
     if (paymentsOpenFor) { closePayments(); return; }
