@@ -10,7 +10,7 @@
    If the app hasn't shown its UI within 8s it first retries once in safe
    mode (no IndexedDB), then shows what went wrong with ways out. */
 (function(){
-  var BUILD = 'v98';
+  var BUILD = 'v99';
   window.__osaBuild = BUILD;
   window.__osaBooted = false;
   window.__osaPending = [];
@@ -2374,13 +2374,15 @@ body.pz-lock #toast-root{bottom:auto !important; top:calc(6px + env(safe-area-in
 .pz.in-bara{position:fixed; left:0; right:0; z-index:39; margin:0 auto; min-height:0; max-width:680px; background:#1B1B19; border-top:1px solid var(--l); border-radius:16px 16px 0 0; padding:6px 16px 14px;} .in-bara .pz-3{margin:0;} @media(min-width:900px){.pz.in-bara{left:246px;}}
 .in-lst{display:grid; gap:8px; margin-top:12px;} .in-lst .pz-b{margin:0; justify-content:space-between; text-align:left;} .in-lst .pz-b.on{background:var(--t); color:#141413;} .pz .in-lst .on small{color:#4A4842;}
 .in-ro{font-style:normal; font-weight:600; color:var(--o); margin-right:8px;} .cx.in-comp{margin-top:4px;}
+/* v99: imagini Facebook */
+.in-mv img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;} .in-mv iframe.fb{height:580px;} .in-fbv{display:block; width:326px; max-width:100%; height:580px; border:0; border-radius:14px; background:var(--p); margin:12px auto 0;} .in-fbi{display:block; width:100%; max-width:326px; border-radius:14px; margin:12px auto 0;}
 </style>
 </head>
 <body>
 
 <div id="loading" class="flex flex-col items-center justify-center gap-3" style="min-height:100vh;">
   <div class="spinner"></div>
-  <p class="text-xs mute2">Se încarcă OS Antrenor… v98</p>
+  <p class="text-xs mute2">Se încarcă OS Antrenor… v99</p>
 </div>
 
 <div id="app" class="app-shell hidden">
@@ -2411,7 +2413,7 @@ body.pz-lock #toast-root{bottom:auto !important; top:calc(6px + env(safe-area-in
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           Backup și transfer
         </button>
-        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v98</p>
+        <p class="text-xs mute3" style="text-align:center; margin-top:6px;">build v99</p>
       </div>
     </div>
   </aside>
@@ -22068,7 +22070,7 @@ PR_SH.insp = S => {
   const l = (state.links || []).find(x => x.id === S.lid); if (!l) return ''; const s = S.s, L = prInspSurse(s), x = L[(S.k || 0) % Math.max(1, L.length)];
   const ch = (k, o) => '<div class="pz-chips">'+Object.keys(o).map(v => prBtn('inspset', o[v], String(s[k]) === String(v) ? 'on' : '', prD({ k: k, v: v }))).join('')+'</div>';
   let hk = '', kw = ''; if (x) { const F = prFisa(s.fmt, x, prKwViu(x.kw)), i = prHkAlege(F, s.hook); hk = F.hooks[Math.max(0, i)]; kw = F.kw; }
-  return prCap('Transformă în postarea mea', 'Iei doar structura. Textul, cifrele și cadrele sunt ale tale.') + (cxSafeUrl(l.embedUrl) ? '<iframe class="pz-emb" src="'+cxA(cxSafeUrl(l.embedUrl))+'" loading="lazy" title="Materialul salvat"></iframe>' : '') + (cxSafeUrl(l.url) ? '<a class="pz-lk" href="'+cxA(cxSafeUrl(l.url))+'" target="_blank" rel="noopener">Deschide materialul</a>' : '') +
+  return prCap('Transformă în postarea mea', 'Iei doar structura. Textul, cifrele și cadrele sunt ale tale.') + (cxSafeUrl(l.embedUrl) ? '<iframe class="pz-emb" src="'+cxA(cxSafeUrl(l.embedUrl))+'" loading="lazy" title="Materialul salvat"></iframe>' : inFbVezi(l)) + (cxSafeUrl(l.url) ? '<a class="pz-lk" href="'+cxA(cxSafeUrl(l.url))+'" target="_blank" rel="noopener">Deschide materialul</a>' : '') +
     '<p class="pz-p">Instagram nu lasă aplicația să citească video-ul. Bifează ce vezi:</p><h2>Ce fel e?</h2>'+ch('fmt', { lista: 'Listă', antrenament: 'Antrenament', reteta: 'Rețetă', vorbit: 'Vorbit' })+'<h2>Cum începe?</h2>'+ch('hook', PR_HK)+(s.fmt === 'vorbit' || s.fmt === 'lista' ? '' : '<h2>'+(s.fmt === 'reteta' ? 'Câte ingrediente?' : 'Câte exerciții?')+'</h2>'+ch('n', { 1: '1', 3: '3', 4: '4', 5: '5', 6: '6' })) +
     (x ? '<div class="pz-q"><small>Postarea ta, pe aceeași structură</small><b>'+cxE(x.n)+'</b><p>'+cxE(hk)+'</p><small>'+cxE(x.s)+' · Comentează '+cxE(kw)+'</small><div class="pz-3">'+(L.length > 1 ? prBtn('inspalt', 'Alt subiect', '') : '')+'</div></div>' + prBtn('inspfa', 'Pune în săptămână', 'pri lat', prD({ id: l.id, v: 'sapt' })) + prBtn('inspfa', 'Pune în bancă', 'lat', prD({ id: l.id, v: 'banca' })) : '<p class="pz-av">Nu mai ai subiecte libere pentru formatul ales.</p>');
 };
@@ -22526,7 +22528,7 @@ function inPagina(){
   c.innerHTML = '<div class="pz in-pag"><div class="pz-top"><h1>Inspirație</h1>'+prBtn('inadd', 'Adaugă', 'mic')+'</div>' +
     '<div class="pz-seg">'+prBtn('inv', 'Conturi ' + inConturi().length, inV === 'cont' ? 'on' : '', prD({ v: 'cont' }))+prBtn('inv', 'Materiale ' + (state.links || []).length, inV === 'mat' ? 'on' : '', prD({ v: 'mat' }))+prBtn('inv', 'Competitori ' + cxSafe(() => cxComp().length, 0), inV === 'comp' ? 'on' : '', prD({ v: 'comp' }))+'</div>' +
     (inV === 'mat' ? inMatHtml() : inV === 'comp' ? '' : inContHtml()) + '</div>' + (inV === 'comp' ? inCompHtml() : inV === 'mat' ? inBara() : '');
-  const r = c.querySelector('.in-rail'), t = c.querySelector('.in-tg'); if (r) r.scrollLeft = y.r; if (t) t.scrollLeft = y.t; inZoom(); inJos();
+  const r = c.querySelector('.in-rail'), t = c.querySelector('.in-tg'); if (r) r.scrollLeft = y.r; if (t) t.scrollLeft = y.t; inZoom(); inJos(); if (inV === 'mat') inAduFb();
 }
 function inPlaci(s, act){
   const P = (k, nume, st) => { const L = inGrup(k), v = L.filter(a => !checkedToday(a)).length; return '<button type="button" class="in-pl'+(s === k ? ' on' : '')+(k === 'toate' || k === 'fav' ? ' mare' : '')+'" data-pr="'+act+'"'+prD({ v: k })+' aria-pressed="'+(s === k)+'"><b>'+(st || '')+cxE(nume)+'</b><small>'+(!L.length ? (k === 'fav' ? 'niciunul încă' : 'gol') : v ? v + ' de văzut' : 'văzute azi')+'</small></button>'; };
@@ -22718,7 +22720,7 @@ function inMats(faraEt){
   if (inSt) L = L.filter(l => inStare(l) === inSt);
   if (faraEt) return L;
   if (inT === '-') L = L.filter(l => !inEt(l).length); else if (inT) L = L.filter(l => inEt(l).indexOf(inT) >= 0);
-  if (q) L = L.filter(l => { const a = l.sourceAccountId && inCont(l.sourceAccountId); return normalize([l.url, l.hook, l.angle, l.nota, a ? a.handle : ''].concat(inEt(l), l.tagsV || []).join(' ')).indexOf(q) >= 0; });
+  if (q) L = L.filter(l => { const a = l.sourceAccountId && inCont(l.sourceAccountId); return normalize([l.url, l.hook, l.angle, l.nota, a ? a.handle : '', (inFbD(l) || {}).t, (inFbD(l) || {}).a].concat(inEt(l), l.tagsV || []).join(' ')).indexOf(q) >= 0; });
   return L;
 }
 function inMatHtml(){
@@ -22734,8 +22736,8 @@ function inMatHtml(){
 }
 function inGrila(){
   const L = inMats(); if (!L.length) return '<p class="pz-gol in-ind">'+(inSt === 'folosit' && !inT && !inMq ? 'Niciunul încă. Când transformi un material în postarea ta, ajunge singur aici.' : 'Niciun material aici.')+'</p>';
-  return '<div class="in-gr'+(inAl ? ' al' : '')+'">'+L.slice(0, inN).map(l => { const a = l.sourceAccountId && inCont(l.sourceAccountId), E = inEt(l), u = cxSafeUrl(l.embedUrl), s = inStare(l), nm = l.hook || E.join(', ') || 'Fără etichetă', on = !!(inAl && inAl.has(l.id));
-    return '<div class="in-m'+(on ? ' ales' : '')+'"><div class="in-mv'+(u ? '' : ' fara')+'"><span class="gl">'+(inUnde(l) === 'browser' ? 'Link' : inUnde(l))+'</span>'+(u ? '<iframe src="'+cxA(u)+'" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe>' : '')+'<em class="'+s+'">'+IN_STARI[s]+'</em><i aria-hidden="true"></i></div><b>'+cxE(nm)+'</b><small>'+cxE(l.nota || [a ? inNume(a) : '', l.addedAt ? cxDateShort(dateToISO(new Date(l.addedAt))) : ''].filter(Boolean).join(' · '))+'</small><button type="button" data-pr="inmat"'+prD({ id: l.id })+(inAl ? ' aria-pressed="'+on+'"' : '')+' aria-label="'+(inAl ? 'Alege' : 'Deschide')+' materialul: '+cxA(nm)+'"></button></div>'; }).join('')+'</div>' +
+  return '<div class="in-gr'+(inAl ? ' al' : '')+'">'+L.slice(0, inN).map(l => { const a = l.sourceAccountId && inCont(l.sourceAccountId), E = inEt(l), u = cxSafeUrl(l.embedUrl), s = inStare(l), fb = inFbD(l), nm = l.hook || fb && fb.t || E.join(', ') || (fb && fb.a) || 'Fără etichetă', on = !!(inAl && inAl.has(l.id));
+    return '<div class="in-m'+(on ? ' ales' : '')+'"><div class="in-mv'+(u || inFb(l) ? '' : ' fara')+'"><span class="gl">'+(inUnde(l) === 'browser' ? 'Link' : inUnde(l))+'</span>'+(u ? '<iframe src="'+cxA(u)+'" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe>' : fb && fb.m ? '<img alt="" loading="lazy" src="'+cxA(fb.m)+'">' : inFbU(l) ? '<iframe class="fb" src="'+cxA(inFbU(l))+'" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe>' : '')+'<em class="'+s+'">'+IN_STARI[s]+'</em><i aria-hidden="true"></i></div><b>'+cxE(nm)+'</b><small>'+cxE(l.nota || [a ? inNume(a) : fb && fb.t && fb.a || '', fb && fb.v ? fb.v + ' vizualizări' : l.addedAt ? cxDateShort(dateToISO(new Date(l.addedAt))) : ''].filter(Boolean).join(' · '))+'</small><button type="button" data-pr="inmat"'+prD({ id: l.id })+(inAl ? ' aria-pressed="'+on+'"' : '')+' aria-label="'+(inAl ? 'Alege' : 'Deschide')+' materialul: '+cxA(nm)+'"></button></div>'; }).join('')+'</div>' +
     (L.length > inN ? prBtn('inmai', 'Arată încă ' + Math.min(12, L.length - inN) + ' din ' + (L.length - inN), 'lat') : '');
 }
 
@@ -22767,7 +22769,7 @@ PR_SH.imat = S => {
     '<h2>Ce iau de aici</h2><div class="in-dc">'+inp('nota', 'O propoziție, pentru tine')+'</div>' +
     '<h2>Stare</h2><div class="pz-chips">'+Object.keys(IN_STARI).map(k => prBtn('inmst', IN_STARI[k], st === k ? 'on' : '', prD({ id: l.id, v: k })+' aria-pressed="'+(st === k)+'"')).join('')+'</div>' +
     '<h2>Etichete</h2><div class="pz-chips">'+IN_ET.map(t => prBtn('inmt', cxE(t), E.indexOf(t) >= 0 ? 'on' : '', prD({ id: l.id, v: t })+' aria-pressed="'+(E.indexOf(t) >= 0)+'"')).join('')+'</div>'+(l.tagsV && l.tagsV.length ? '<p class="pz-gol in-ind">Înainte: '+cxE(l.tagsV.join(', '))+'</p>' : '') +
-    (u ? '<iframe class="pz-emb in-emb" src="'+cxA(u)+'" loading="lazy" title="Materialul salvat"></iframe>' : '') +
+    (u ? '<iframe class="pz-emb in-emb" src="'+cxA(u)+'" loading="lazy" title="Materialul salvat"></iframe>' : inFbVezi(l)) +
     '<h2>De la ce cont e</h2><select data-in-m="sourceAccountId" data-id="'+cxA(l.id)+'" aria-label="Contul de la care e"><option value="">Nu e ales</option>'+inConturi().slice().sort((x, y) => inNume(x).localeCompare(inNume(y))).map(x => '<option value="'+cxA(x.id)+'"'+(x.id === l.sourceAccountId ? ' selected' : '')+'>'+cxE(inNume(x))+'</option>').join('')+'</select>' +
     '<h2>De ce merge</h2><div class="in-dc">'+inp('hook', 'Cum începe')+inp('angle', 'Ideea')+inp('cta', 'Ce cere la final')+'</div>' +
     '<div class="pz-3">'+(shot ? '<button type="button" class="pz-b" disabled>E la filmat</button>' : prBtn('inshot', 'Pune la filmat', '', prD({ id: l.id })))+prBtn('incop', 'Copiază linkul', '', prD({ v: l.url }))+'</div>'+prBtn('inmsterge', 'Șterge materialul', 'lat rau', prD({ id: l.id }));
@@ -22792,6 +22794,31 @@ Object.assign(PR_ACT, {
   inalstp: d => { const L = inAlese(); pushUndo(); L.forEach(l => { l.stare = d.v; }); prSheet = null; inAl = null; inSav('links'); toast(cxDe(L.length, 'material', 'materiale') + ': ' + IN_STARI[d.v] + '.'); },
   inrol: d => { const a = inCont(d.id); if (!a) return; pushUndo(); const R = a.roluri = (a.roluri || []).slice(), i = R.indexOf(d.v); if (i < 0) R.push(d.v); else R.splice(i, 1); inSav('trackedAccounts'); },
 });
+
+/* =========================================================
+   PRODUCȚIE · v99: imagini la materialele salvate de pe Facebook
+   Imaginile și titlurile stau în repo-ul privat (date/facebook-mini.json), nu în aplicație.
+   Un link nou, fără imagine acolo, folosește previzualizarea oficială Facebook.
+========================================================= */
+let inFbM = {};
+const inFbK = l => { const m = String(l && l.url || '').match(/(?:reel\/|reels\/|videos\/|[?&]v=|\/posts\/)(\w+)/); return inFb(l) && m ? m[1] : ''; };
+const inFbD = l => { const k = inFbK(l); return k && inFbM[k] || null; };
+/* previzualizarea oficială; la cele marcate x nu există una */
+function inFbU(l){ if (!inAduFb.gata && !inFbD(l) || !inFb(l) || !/\/reels?\/|\/videos\/|[?&]v=|fb\.watch/.test(l.url)) return ''; const d = inFbD(l); return d && (d.x || !d.e) ? '' : 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(String(l.url).replace(/^https?:\/\/(m\.)?facebook/, 'https://www.facebook')) + '&show_text=false&width=326'; }
+/* în fișă: video-ul, dacă autorul îl lasă; altfel imaginea */
+function inFbVezi(l){
+  const d = inFbD(l), u = inFbU(l), t = d && d.t ? '<p class="pz-p">'+cxE(d.t)+(d.a ? ' · ' + cxE(d.a) : '')+'</p>' : '';
+  return u ? '<iframe class="in-fbv" src="'+cxA(u)+'" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Video-ul de pe Facebook"></iframe>' + t : d && d.m ? '<img class="in-fbi" alt="" src="'+cxA(d.m)+'">' + t : '';
+}
+function inAduFb(){
+  if (inAduFb.b || !(state.links || []).some(inFb)) return; inAduFb.b = 1;
+  const pune = t => { const f = (JSON.parse(t) || {}).fb; if (!f || typeof f !== 'object') return false; inFbM = f; const x = document.getElementById('in-mats'); if (x && activeTab === 'library' && inV === 'mat') { x.innerHTML = inGrila(); inZoom(); } if (prSheet && prSheet.t === 'imat') prRoot(); return true; };
+  (async () => {
+    let v = ''; try { const r = await idbGet('osa_fb_mini'); v = r && r.v || ''; if (v) pune(v); } catch (e) {}
+    try { const t = await cxGhRaw('date/facebook-mini.json'); if (t && t !== v && pune(t)) await idbSet('osa_fb_mini', { t: Date.now(), v: t }); } catch (e) { inAduFb.b = 0; }
+    if (!inAduFb.gata) { inAduFb.gata = 1; const x = document.getElementById('in-mats'); if (x && !Object.keys(inFbM).length && activeTab === 'library' && inV === 'mat') { x.innerHTML = inGrila(); inZoom(); } }
+  })();
+}
 
 function renderCalendar(){
   renderStudio();
